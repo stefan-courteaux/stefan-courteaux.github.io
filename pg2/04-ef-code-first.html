@@ -472,6 +472,25 @@ public class VetDbContext : DbContext <i class="conum" data-value="1"></i><b>(1)
 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">dotnet ef database update</code></pre>
 </div>
 </div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Bij executie van de eerste migration, is de kans groot dat je een foutmelding krijgt omdat onderstaande query niet uitgevoerd kan worden. Dat is "normaal". Bij volgende migrations zou dit niet meer mogen gebeuren.
+</td>
+</tr>
+</table>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sql hljs" data-lang="sql">SELECT "MigrationId", "ProductVersion"
+FROM "Pets"."__EFMigrationsHistory"
+ORDER BY "MigrationId";</code></pre>
+</div>
+</div>
 <div class="paragraph">
 <p>Merk op dat er een tabel gemaakt werd voor <code>Owners</code>, <code>Pets</code> en <code>Notes</code>.</p>
 </div>

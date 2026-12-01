@@ -594,9 +594,10 @@ const settings: UserManagerSettings = { <i class="conum" data-value="2"></i><b>(
   response_type: "code",
   scope: "openid profile shipit.pricequotes.api.read",
   monitorSession: true,
+  loadUserInfo: true <i class="conum" data-value="3"></i><b>(3)</b>
 };
 
-const onSigninCallback = (): void =&gt; { <i class="conum" data-value="3"></i><b>(3)</b>
+const onSigninCallback = (): void =&gt; { <i class="conum" data-value="4"></i><b>(4)</b>
   window.history.replaceState({},
   document.title,
   window.location.pathname);
@@ -604,7 +605,7 @@ const onSigninCallback = (): void =&gt; { <i class="conum" data-value="3"></i><b
 
 createRoot(document.getElementById("root")!).render(
   &lt;StrictMode&gt;
-    &lt;AuthProvider {...settings} <i class="conum" data-value="4"></i><b>(4)</b>
+    &lt;AuthProvider {...settings} <i class="conum" data-value="5"></i><b>(5)</b>
         onSigninCallback={onSigninCallback}&gt;
       &lt;App /&gt;
     &lt;/AuthProvider&gt;
@@ -624,11 +625,15 @@ createRoot(document.getElementById("root")!).render(
 </tr>
 <tr>
 <td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>Wanneer IS de gebruiker terugbrengt naar onze app, zal er achteraan de url authenticate <em>foefelare</em> hangen. Gooi dit weg zodat de gebruiker het niet ziet en we, naargelang implementatie, niet in een login loop belanden.</td>
+<td>Zo ben je zeker dat de user info geladen wordt, bv <code>user?.profile?.name</code>.</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="4"></i><b>4</b></td>
-<td>Wrap je app in de <code>AuthProvider</code> zodat je overal op de relevante context kan inhaken via de <code>useAuth()</code> hook.</td>
+<td>Wanneer IS de gebruiker terugbrengt naar onze app, zal er achteraan de url authenticate <em>foefelare</em> hangen. Gooi dit weg zodat de gebruiker het niet ziet en we, naargelang implementatie, niet in een login loop belanden.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="5"></i><b>5</b></td>
+<td>Wrap je app in de <code>AuthProvider</code> zodat je overal op de relevante <a href="https://davidbr89.github.io/web3-cursus/react/context">context</a> kan inhaken via de <code>useAuth()</code> hook.</td>
 </tr>
 </table>
 </div>
@@ -990,10 +995,7 @@ go</code></pre>
     {
         new IdentityResources.OpenId(),
         new IdentityResources.Profile(),
-        new IdentityResource( <i class="conum" data-value="1"></i><b>(1)</b>
-            name: "roles",
-            userClaims: new[] { JwtClaimTypes.Role }
-        )
+        new IdentityResource("roles", "Roles", [JwtClaimTypes.Role])<i class="conum" data-value="1"></i><b>(1)</b>
     };
 
 //...
@@ -1027,44 +1029,20 @@ public static IEnumerable&lt;Client&gt; Clients =&gt;
 </tr>
 </table>
 </div>
-<div class="paragraph">
-<p>Gezien het userprofile endpoint meer informatie moet meegeven dan standaard, overschrijven we de implementatie. Dit is een standaard template implementatie. Er is niets specifiek ShipIt aan het verhaal.</p>
-</div>
-<div class="listingblock">
-<div class="title">ShipIt.IdentityServer/ProfileService.cs</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-csharp hljs" data-lang="csharp">public class ShipItProfileService(UserManager&lt;ShipItUser&gt; users) : IProfileService
-{
-    public async Task GetProfileDataAsync(ProfileDataRequestContext context)
-    {
-        var user = await users.GetUserAsync(context.Subject)
-            ?? throw new Exception("Cannot map roles for (null) user!");
-
-        var roles = await users.GetRolesAsync(user);
-
-        var claims = roles.Select(role =&gt; new Claim("role", role));
-        context.IssuedClaims.AddRange(claims); <i class="conum" data-value="1"></i><b>(1)</b>
-    }
-
-    public async Task IsActiveAsync(IsActiveContext context)
-    {
-        var existing = await users
-            .FindByIdAsync(context.Subject.GetSubjectId());
-        context.IsActive = existing?.LockoutEnd is null;
-    }
-}</code></pre>
-</div>
-</div>
-<div class="colist arabic">
+<div class="admonitionblock important">
 <table>
 <tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>AspNetUserRoles in de bestaande lijst van claims duwen.</td>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+De custom <code>ProfileService</code> implementatie is niet meer nodig.
+</td>
 </tr>
 </table>
 </div>
 <div class="paragraph">
-<p>Remember, we geven die mee vanuit de UI!</p>
+<p>Remember, we gaan die ook moeten opvragen vauit de (React) UI!</p>
 </div>
 <div class="listingblock">
 <div class="title">main.tsx</div>
@@ -1074,27 +1052,6 @@ public static IEnumerable&lt;Client&gt; Clients =&gt;
   scope: "openid profile roles shipit.pricequotes.api.read"
 };</code></pre>
 </div>
-</div>
-<div class="paragraph">
-<p>We activeren de toegevoegde profile service in IS</p>
-</div>
-<div class="listingblock">
-<div class="title">ShipIt.IdentityServer/HostingExtensions.cs</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-csharp hljs" data-lang="csharp">//...
-    ...
-    .AddAspNetIdentity&lt;ShipItUser&gt;()
-    .AddProfileService&lt;ShipItProfileService&gt;() <i class="conum" data-value="1"></i><b>(1)</b>
-//...</code></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Hier gebeurt het.</td>
-</tr>
-</table>
 </div>
 </div>
 <div class="sect2">

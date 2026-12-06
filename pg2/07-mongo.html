@@ -249,7 +249,7 @@
 <div class="sect2">
 <h3 id="_database_toevoegen"><a class="anchor" href="#_database_toevoegen"></a>Database Toevoegen</h3>
 <div class="paragraph">
-<p>Klik op de <code>+</code> naast de locale MongoDB server om een nieuwe database te maken. Noem deze <code>pg2</code> en voeg een <code>testcolletion</code> toe.</p>
+<p>Klik op de <code>+</code> naast de locale MongoDB server om een nieuwe database te maken. Noem deze <code>pg2</code> en voeg een <code>testcollection</code> toe.</p>
 </div>
 <div class="paragraph">
 <p><span class="image"><img src="_images/mongo/mongo-new-db.png" alt="mongo new db"></span></p>
@@ -317,6 +317,18 @@
 <div class="sect1">
 <h2 id="_net_mongodb"><a class="anchor" href="#_net_mongodb"></a>.Net MongoDB</h2>
 <div class="sectionbody">
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Wis eerst de test documentjes dat je via Compass toevoegde, maar laat de <code>testcollection</code> zelf bestaan. Waarom? De driver koppelt veldnamen letterlijk aan de C# properties. Wannee de casing bijvoorbeeld niet matcht, zal je foutmelding krijgen.
+</td>
+</tr>
+</table>
+</div>
 <div class="paragraph">
 <p>De MongoDB driver wordt - uiteraard - aangeleverd als een <a href="https://www.nuget.org/packages/MongoDB.Driver">nuget package</a>, genaamd <code>MongoDB.Driver</code>.</p>
 </div>
@@ -330,7 +342,7 @@
 var mongoClient = new MongoClient("mongodb://localhost:27017");
 
 // Connect to MongoDB Database
-const string databaseName = "pg2gent";
+const string databaseName = "pg2";
 var dbExists = mongoClient.ListDatabaseNames().ToList().Contains(databaseName);
 if(!dbExists)
     throw new Exception($"Database '{databaseName}' not found");
@@ -338,12 +350,12 @@ var database = mongoClient.GetDatabase(databaseName);
 Console.WriteLine("Connected to database " + database.DatabaseNamespace);
 
 // Obtain handle to collection
-const string collectionName = "voorbeeldcollection";
+const string collectionName = "testcollection";
 var collectionExists = database.ListCollectionNames().ToList().Contains(collectionName);
 if(!collectionExists)
     throw new Exception($"Collection '{collectionName}' not found");
-var collection = database.GetCollection&lt;GentModel&gt;(collectionName);
-Console.WriteLine("Obtained handle to collection " + collection.CollectionNamespace);</code></pre>
+var coll = database.GetCollection&lt;DemoModel&gt;(collectionName);
+Console.WriteLine("Obtained handle to collection " + coll.CollectionNamespace);</code></pre>
 </div>
 </div>
 <div class="sect2">

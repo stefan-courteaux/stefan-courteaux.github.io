@@ -225,7 +225,7 @@
 <div class="ulist">
 <ul>
 <li>
-<p>Datum</p>
+<p>DatumUtc (Mongo bewaart standaard alles in UTC)</p>
 </li>
 <li>
 <p>Score 1..5/5</p>
@@ -239,15 +239,18 @@
 </dl>
 </div>
 <div class="paragraph">
-<p>Implementeer dit met een <em>Repository</em> gebaseerd op <code>MongoDB.Driver</code>.</p>
+<p>Implementeer dit gebruik makende van <code>MongoDB.EntityFrameworkCore</code>.</p>
 </div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_fase_2"><a class="anchor" href="#_fase_2"></a>Fase 2</h2>
-<div class="sectionbody">
 <div class="paragraph">
-<p>Herwerk de oplossing naar EF Core, gebruik makende van <code>MongoDB.EntityFrameworkCore</code>.</p>
+<p>Het kan lastig zijn om met een <code>ObjectId</code> te leren werken overheen een web api. Onderstaande is waar je naar op zoek bent.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-csharp hljs" data-lang="csharp">//...
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string Id { get; set; } = ObjectId.GenerateNewId().ToString();
+//...</code></pre>
+</div>
 </div>
 </div>
 </div>

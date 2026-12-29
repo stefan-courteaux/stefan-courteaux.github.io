@@ -36,9 +36,9 @@ const INFLUENCES = [
     lens: [1, 2, 2, 3, 3], rest: .22, swing: .12, ost: "kora",
     perc: [["bell", "x..x..x...x.x...", .22], ["djembe", "x..o..x.o..xo.x.", .5], ["shaker", "o.xoo.xoo.xoo.xo", .45]] },
   { id: "native", name: "Native American", detail: "Cedar flute, frame drum, rattle",
-    modes: ["aeolian"], mel: { aeolian: [0, 3, 5, 7, 10] },
-    leads: [["cedar", "Cedar flute", 62, 79]],
-    lens: [2, 4, 6, 8, 8, 12], rest: .3, swing: .1,
+    modes: ["aeolian", "dorian"], mel: { aeolian: [0, 3, 5, 7, 10], dorian: [0, 3, 5, 7, 10] },
+    leads: [["cedar", "Cedar flute", 62, 79], ["cedar", "Low cedar flute", 53, 70]],
+    lens: [2, 4, 6, 8, 8, 12], rest: .3, swing: .1, ost: "low",
     perc: [["frame", "x...o...x...o...", .7], ["shaker", "..x...x...x...x.", .32]] },
   { id: "chip", name: "Chiptune", detail: "Pulse waves, arpeggios",
     modes: ["aeolian", "ionian"], mel: null,
@@ -74,7 +74,7 @@ const INFLUENCES = [
   { id: "jazz", name: "Jazz", detail: "Vibraphone, muted horn, ride",
     modes: ["dorian", "ionian"], mel: null,
     leads: [["vibes", "Vibraphone", 65, 86], ["horn", "Muted horn", 62, 79]],
-    lens: [1, 2, 2, 3, 3, 4, 6], rest: .28, swing: .32, walk: true,
+    lens: [1, 2, 2, 3, 3, 4, 6], rest: .28, swing: .32, walk: true, ost: "stabs",
     perc: [["ride", "x...x.o.x...x.o.", .8], ["brush", "o.o.x.o.o.o.x.o.", .6]] },
   { id: "reggae", name: "Reggae / dub", detail: "Melodica, organ skank, tape echo",
     modes: ["aeolian", "dorian"], mel: { aeolian: [0, 3, 5, 7, 10], dorian: [0, 2, 3, 7, 9, 10] },
@@ -108,6 +108,33 @@ const INFLUENCES = [
     lens: [2, 2, 2, 4, 4, 6, 8], rest: .3, swing: .38, ost: "boogie",
     perc: [["stomp", "x.......x.......", .7], ["wash", "o.o.x.o.o.o.x.oo", .4]] },
 ];
+/* two more beats per influence, besides the one above: whatever a beat does not name stays as it is above */
+const BEATS = {
+  asian: [{ perc: [["taiko", "x.....o...x.....", .7], ["rim", "....o.......o..o", .25]] }, { perc: [["taiko", "x...............", .75], ["block", "..o...o...o...x.", .3], ["shaker", "....x.......x...", .35]] }],
+  african: [{ perc: [["bell", "x.x..x.x..x.x..x", .18], ["djembe", "x.....xox..o..x.", .5]] }, { perc: [["djembe", "x...o.x...x.o.oo", .55], ["shaker", "x..ox..ox..ox..o", .5]] }],
+  native: [{ perc: [["frame", "x.x.....x.x.....", .65], ["shaker", "x...x...x...x...", .3]] }, { perc: [["frame", "x...............", .8], ["shaker", "xoooxoooxoooxooo", .22]] }],
+  chip: [{ perc: [["blip", "....x.......x.x.", .6]] }, { perc: [["blip", "x..x..x...o.o...", .5]] }],
+  mideast: [{ perc: [["dum", "x..x....x.......", .6], ["tek", "......x.o.x.x.oo", .4]] }, { perc: [["dum", "x.....x...x.....", .65], ["tek", "...x.o..x...xo..", .38], ["tamb", "....x.......x...", .3]] }],
+  classical: [{ kick: "x...............", snare: "................", hat: "....o.......o...", perc: [] }, { kick: "x.......o.......", snare: "............o...", hat: "o.o.o.o.o.o.o.o.", perc: [["rim", "......o.......o.", .2]] }],
+  cuban: [{ kick: "x..x....x..x....", snare: "................", bass: [[[3, 3], [6, 5], [12, 4]]], perc: [["conga", "x.o...xxo.o...xx", .5], ["clave", "..x.x...x..x..x.", .3]] },
+    { kick: "x...x...x...x...", snare: "................", bass: [[[0, 5], [6, 2], [8, 3], [12, 4]]], perc: [["conga", "..o.x...o.o.x.o.", .5], ["shaker", "x.xxx.xxx.xxx.xx", .28]] }],
+  celtic: [{ perc: [["bodhran", "x.ox.ox.x.ox.o..", .5]] }, { perc: [["bodhran", "x.......x...o.o.", .6], ["tamb", "....x.......x...", .25]] }],
+  indian: [{ perc: [["ge", "x..o......x.....", .6], ["na", "..x.x.xo..x.x.x.", .3]] }, { perc: [["ge", "x...............", .6], ["na", "....x...x.x...oo", .28]] }],
+  jazz: [{ perc: [["brush", "x...o.o.x...o.o.", .65], ["rim", "............x...", .25]] }, { perc: [["ride", "x...x...x...x...", .7], ["rim", "......x...x.....", .22]] }],
+  reggae: [{ kick: "x.......x.......", snare: "............o...", perc: [["dubrim", "....x.......x..o", .5], ["shaker", "x.o.x.o.x.o.x.o.", .4]] }, { kick: "x...x...x...x...", snare: "........x.......", perc: [["dubrim", "......x...x...o.", .5]] }],
+  anime: [{ kick: "x.....x.x.......", hat: "..x...x...x...x.", perc: [["clap", "....x.......x...", 1.2], ["tamb", "x.xxx.xxx.xxx.xx", .3]] }, { kick: "x..x..x...x..x..", hat: "x...x...x...x...", perc: [["clap", "....x..x....x...", 1.1], ["shaker", "xoxoxoxoxoxoxoxo", .3]] }],
+  balkan: [{ kick: "x.......x.......", snare: "....o.......o...", bass: [[[0, 4], [8, 4]]], perc: [["dum", "x.......x.....o.", .45], ["tek", "..x.x.xo..x.x.xo", .3]] }, { kick: "x..x..x...x.x...", snare: "......o.......o.", bass: [[[0, 3], [3, 3], [6, 4], [10, 2], [12, 4]]], perc: [["dum", "x..x..x...x.x...", .35], ["tamb", "..x..x..x...x...", .3]] }],
+  synthwave: [{ kick: "x...x...x...x...", hat: "..x...x...x...x.", bass: [[[0, 7], [8, 7]]], perc: [["gate", "....x.......x...", .55]] }, { kick: "x.....x...x.....", hat: "x.o.x.o.x.o.x.o.", bass: [[[0, 5], [6, 3], [10, 5]]], perc: [["gate", "........x.......", .65], ["tamb", "..x...x...x...x.", .25]] }],
+  blues: [{ perc: [["stomp", "x.....x.x.......", .65], ["clap", "....x.......x...", .5]] }, { perc: [["stomp", "x...............", .7], ["brush", "x...o.o.x...o.o.", .55]] }],
+};
+const KICKS = ["x......x..x.....", "x.....x...x.....", "x..x......x.....", "x.........xx....", "x......xx......."];
+/* The arrangement a tune keeps from start to end: full = everything; airy = no backing figure; strip = no chords, only the figure;
+   bare = no drum kit; build = drums and bass begin, then the backing, then the melody; half = half-time beat and backing */
+const arrangements = L => ["full", "build", ...(L.ost ? ["airy", "strip"] : []), ...(L.upbeat ? [] : ["bare", "half"])];
+const FEELS = ["plain", "plain", "short", "long", "riff"]; /* how the melody moves */
+/* how much two tunes sound alike, 0 to about 11 */
+const alike = (a, b) => { const same = a.id === b.id;
+  return (a.lead === b.lead ? 2.2 : 0) + (a.mode === b.mode ? .7 : 0) + ("" + a.degs === "" + b.degs ? 1 : 0) + (a.arr === b.arr ? 2.2 : 0) + (same && a.ost === b.ost && a.arr !== "airy" && b.arr !== "airy" ? 1.8 : 0) + (same && a.beat === b.beat && a.arr !== "bare" ? 1.3 : 0) + (a.kick === b.kick ? .4 : 0) + (a.feel === b.feel ? 1 : 0) + (a.reg === b.reg ? .4 : 0); };
 const byId = Object.fromEntries([BASE, ...INFLUENCES].map(i => [i.id, i]));
 
 const R = Math.random, pick = a => a[Math.floor(R() * a.length)], chance = p => R() < p;
@@ -149,14 +176,19 @@ function createEngine(ctx, dest) {
   sat.connect(post);
   const drive = G(1, sat);
   const duck = G(1, drive), drums = G(.8, drive);
-  const keysBus = G(.5, duck), bassBus = G(.21, duck), leadBus = G(.62, duck), ostBus = G(.72, duck), percBus = G(.55, drive);
+  const near = G(1, duck); /* the direct sound of the melody instruments: steps back as Space goes up */
+  const keysBus = G(.5, near), bassBus = G(.21, duck), leadBus = G(.62, near), ostBus = G(.72, near), percBus = G(.55, drive);
 
-  const conv = ctx.createConvolver();
-  { const n = Math.floor(sr * 1.9), b = ctx.createBuffer(2, n, sr);
-    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { l += ((R() * 2 - 1) - l) * .35; d[i] = l * (1 - i / n) ** 2.8; } }
-    conv.buffer = b; }
-  const verb = G(.55, duck), repeats = G(.4, duck); conv.connect(verb);
+  /* two rooms: a small one, and a long, dark hall that opens up in the upper half of the Space slider */
+  const room = (secs, bend, soft, wait) => {
+    const c = ctx.createConvolver(), n = Math.floor(sr * secs), b = ctx.createBuffer(2, n, sr), w = Math.floor(sr * wait);
+    for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let l = 0; for (let i = w; i < n; i++) { const q = (i - w) / (n - w); l += ((R() * 2 - 1) - l) * soft * (1 - q * .6); d[i] = l * (1 - q) ** bend; } }
+    c.buffer = b; return c;
+  };
+  const conv = room(1.9, 2.8, .35, 0), hall = room(5, 3.2, .3, .03), hallIn = F("highpass", 220, .5, hall);
+  const verb = G(.55, duck), far = G(0, duck), repeats = G(.4, duck); conv.connect(verb); hall.connect(far);
   leadBus.connect(G(.4, conv)); keysBus.connect(G(.22, conv)); ostBus.connect(G(.35, conv)); percBus.connect(G(.18, conv));
+  leadBus.connect(G(.5, hallIn)); keysBus.connect(G(.4, hallIn)); ostBus.connect(G(.45, hallIn)); percBus.connect(G(.3, hallIn)); drums.connect(G(.09, hallIn));
   const echo = ctx.createDelay(2); echo.delayTime.value = .5;
   const fb = G(.32, echo); const dub = G(.55, echo); /* extra send for dub throws */ echo.connect(fb); echo.connect(repeats); leadBus.connect(G(.28, echo));
 
@@ -368,8 +400,10 @@ function createEngine(ctx, dest) {
   };
 
   /* ---------- composition ---------- */
-  const st = { on: [], bpm: 76, tonic: Math.floor(R() * 12), sec: null, bar: 0, step: 0, next: 0, count: 0, turn: 0, force: null, voicing: null, beat: 0, energy: .5, space: .5, drift: false, stay: 0 /* sections this pair has played */, fresh: false /* New tune was pressed: make the next section as different as possible */ };
-  const lastInst = {}; /* the instrument each influence last played */
+  const st = { on: [], bpm: 76, tonic: Math.floor(R() * 12), sec: null, bar: 0, step: 0, next: 0, count: 0, turn: 0, force: null, voicing: null, beat: 0, energy: .5, space: .5, drift: false, stay: 0 /* sections this pair has played */, pads: null /* the listener's own rhythm: eight half-beats, true where the leader plays; null = Auto */, tapped: -99, slow: false, led: 0 /* sections in a row for this leader */, soon: null /* what Drift plays next, known one bar ahead */, fresh: false /* New tune was pressed: make the next section as different as possible */ };
+  const past = []; /* the last four tunes, latest first */
+  const keysPast = []; /* and their keys */
+  const lastVar = {}; /* the backing and beat each influence last had */
   const queue = [];
   const emit = (t, kind, inf, midi, vel) => { queue.push({ t, kind, inf, midi, vel }); if (queue.length > 900) queue.splice(0, 300); };
 
@@ -388,60 +422,98 @@ function createEngine(ctx, dest) {
     return st.voicing = v;
   }
   function ladder(scale, lo, hi) { const o = []; for (let m = lo; m <= hi; m++) if (scale.includes(mod(m - st.tonic, 12))) o.push(m); return o; }
-  function motif(inf, lad) {
-    const notes = []; let p = pick([0, 0, 2, 4]), i = Math.floor(lad.length * (.35 + R() * .3));
-    while (p < 26) {
-      const len = pick(inf.lens);
-      if (!chance(inf.rest) || !notes.length) notes.push({ p, len, i });
+  function motif(inf, lad, feel, reg) {
+    const byLen = inf.lens.slice().sort((a, b) => a - b), mid = byLen.length >> 1;
+    const lens = feel === "short" || feel === "riff" ? byLen.slice(0, mid + 1) : feel === "long" ? byLen.slice(mid).map(l => Math.max(4, l * 1.5 | 0)) : inf.lens;
+    const rest = inf.rest + (feel === "long" ? .06 : feel === "short" ? -.05 : 0), stop = feel === "riff" ? 13 : 26;
+    const notes = []; let p = pick([0, 0, 2, 4]), i = Math.floor(lad.length * ([.15, .35, .55][reg] + R() * .25));
+    while (p < stop) {
+      const len = pick(lens);
+      if (!chance(rest) || !notes.length) notes.push({ p, len, i });
       i += pick([-2, -1, -1, 1, 1, 2, chance(.25) ? 4 : -1]);
       if (i < 1 || i > lad.length - 2) i = clamp(i, 2, lad.length - 3) + pick([-1, 0, 1]);
       p += len;
     }
+    if (feel === "riff") { const up = pick([-1, 0, 0, 1]); for (const n of notes.slice()) notes.push({ p: n.p + 16, len: n.len, i: clamp(n.i + up, 0, lad.length - 1) }); } /* one bar, said twice */
     return notes;
   }
   const melScale = (inf, mode) => (inf.mel && inf.mel[mode]) || MODES[mode].s;
 
+  /* A tune: the choices that last until New tune, Drift's next influence, or six sections. The first is always full. */
+  const sketch = L => { const lead = pick(L.leads), mode = pick(L.modes);
+    return { id: L.id, lead: lead[1], leadOf: lead, mode, degs: pick(MODES[mode].progs), arr: st.count ? pick(arrangements(L)) : "full", ost: Math.floor(R() * 3), beat: Math.floor(R() * 3), feel: pick(FEELS), reg: Math.floor(R() * 3), kick: L.kick || pick(KICKS) }; };
+  function newTune(L) { /* of many sketches, take the one least like the last four tunes; the latest counts most */
+    let best, low = 1e9;
+    for (let n = 0; n < 40; n++) { const c = sketch(L), x = past.reduce((a, q, i) => a + alike(c, q) ** 2 * [1, .7, .5, .35][i], R()); if (x < low) { low = x; best = c; } }
+    past.unshift(best); past.length = Math.min(4, past.length);
+    lastVar[L.id] = [best.ost, best.beat];
+    let at = 0; const riff = Array.from({ length: 8 }, () => { const x = at; at = clamp(at + pick([-2, -1, -1, 1, 1, 2]), -4, 4); return x; }); /* the pitches behind the listener's pads, as steps on the leader's scale */
+    return { ...best, riff, k: 0, vars: { [L.id]: [best.ost, best.beat] }, bass: pick([[[0, 6], [6, 3], [10, 5]], [[0, 9], [10, 5]], [[0, 5], [7, 2], [10, 4], [14, 2]], [[0, 12]]]), comp: pick([[[0, 13]], [[0, 8], [10, 5]], [[0, 5], [6, 9]], [[2, 12]]]) };
+  }
+  /* the backing and beat an influence has in this tune; guests sometimes leave their backing out (-1) */
+  const varsOf = (T, inf) => { if (!T.vars[inf.id]) { const l = lastVar[inf.id] || [-1, -1], o = x => pick([0, 1, 2].filter(y => y !== x)); lastVar[inf.id] = [o(l[0]), o(l[1])]; T.vars[inf.id] = [chance(.3) ? -1 : lastVar[inf.id][0], lastVar[inf.id][1]]; } return T.vars[inf.id]; };
+  const beatOf = (T, inf) => { const n = varsOf(T, inf)[1]; return n && BEATS[inf.id] ? { ...inf, ...BEATS[inf.id][n - 1] } : inf; };
+
+  /* what Drift plays after this section, or null for the same again: a second influence joins the opening one, later one of the pair is swapped every four sections, or eight when Drift is slow */
+  function comingUp() {
+    if (!st.drift || st.force !== null || st.fresh) return null;
+    if (st.on.length === 1) return st.stay >= 2 ? [st.on[0], partner(st.on[0])] : null;
+    if (st.on.length < 2 || st.stay < (st.slow ? 8 : 4)) return null;
+    const [gone, stays] = st.on; hear(st.on); return [stays, partner(stays, gone)];
+  }
+
   function newSection() {
-    if (st.drift && st.force === null && st.stay >= 2 && st.on.length === 1) { st.on = [st.on[0], partner(st.on[0])]; st.turn = 1; st.stay = 0; } /* the opening: one influence alone, then a second joins and leads */
-    if (st.drift && st.force === null && st.stay >= 4 && st.on.length > 1) { const [gone, stays] = st.on; hear(st.on); st.on = [stays, partner(stays, gone)]; st.turn = st.stay = 0; } /* the one that stays leads first */
+    let swap = false;
+    const next = st.soon || comingUp(); st.soon = null;
+    if (next) { swap = st.on.length > 1; st.on = next; st.turn = swap ? 0 : 1; st.stay = 0; } /* after a swap the one that stays leads first; in the opening the one that joins does */
     st.stay++;
     const act = st.on.map(id => byId[id]);
     let L = BASE;
     if (act.length) L = (st.force && act.find(a => a.id === st.force)) || act[st.turn++ % act.length];
+    /* slow Drift: each leads for two sections in a row */
+    if (st.drift && st.slow && !next && !st.fresh && st.force === null && st.led < 2 && st.sec && act.includes(st.sec.L)) { L = st.sec.L; st.turn--; st.led++; } else st.led = 1;
     st.force = null;
     const guests = act.filter(a => a !== L).sort(() => R() - .5).slice(0, 2);
-    const fresh = st.fresh, old = st.sec, other = (a, x) => { const o = a.filter(y => y !== x); return pick(fresh && o.length ? o : a); }; st.fresh = false;
-    const mode = other(L.modes, old && old.mode); if (st.count && !fresh && chance(L.upbeat ? .5 : .35)) st.tonic = mod(st.tonic + pick(L.upbeat ? [1, 2] : [5, 7, -2, 3]), 12);
-    const degs = other(MODES[mode].progs, old && old.degs), prog = degs.map(d => chordOf(mode, d));
+    const fresh = st.fresh; st.fresh = false;
+    if (st.tune) st.tune.k++;
+    const turn = !st.tune || fresh || swap || (!st.drift && st.tune.k >= 6); if (turn) st.tune = newTune(L);
+    const T = st.tune, arr = arrangements(L).includes(T.arr) ? T.arr : "full";
+    const mode = turn ? T.mode : pick(L.modes); if (st.count && !fresh && chance(L.upbeat ? .5 : .35)) st.tonic = mod(st.tonic + pick(L.upbeat ? [1, 2] : [5, 7, -2, 3]), 12);
+    const degs = turn ? T.degs : pick(MODES[mode].progs), prog = degs.map(d => chordOf(mode, d));
     const cast = [L, ...guests].map(inf => {
-      const [inst, label, lo, hi] = other(inf.leads, inf.leads.find(l => l[0] === lastInst[inf.id])), lad = ladder(melScale(inf === L ? L : L.mel ? L : inf, mode), lo, hi);
-      lastInst[inf.id] = inst; return { inf, inst, label, lad, m: motif(inf, lad) };
+      const [inst, label, lo, hi] = turn && inf === L ? T.leadOf : pick(inf.leads), lad = ladder(melScale(inf === L ? L : L.mel ? L : inf, mode), lo, hi);
+      return { inf, inst, label, lad, m: motif(inf, lad, T.feel, T.reg) };
     });
-    const energy = (L.upbeat && st.count) || fresh ? "full" : st.count % 5 === 0 ? "warm" : st.count % 5 === 3 ? "thin" : "full";
-    st.sec = { L, guests, mode, degs, prog, fresh, cast, energy, slow: !L.upbeat && prog.length === 4 && chance(.4),
-      kick: L.kick || pick(["x......x..x.....", "x.....x...x.....", "x..x......x.....", "x.........xx....", "x......xx......."]),
-      hat: L.hat || pick(["x.x.x.x.x.x.x.x.", "x.o.x.oox.o.x.o.", "o.x.o.x.o.x.o.xo", "x.ooxoo.x.ooxoo."]),
-      bass: pick(L.bass || [[[0, 6], [6, 3], [10, 5]], [[0, 9], [10, 5]], [[0, 5], [7, 2], [10, 4], [14, 2]], [[0, 12]]]),
-      comp: L.comp || pick([[[0, 13]], [[0, 8], [10, 5]], [[0, 5], [6, 9]], [[2, 12]]]) };
+    const energy = (L.upbeat && st.count) || (st.count && !T.k) ? "full" : st.count % 5 === 0 ? "warm" : st.count % 5 === 3 ? "thin" : "full";
+    const B = beatOf(T, L), half = arr === "half";
+    st.sec = { L, guests, mode, degs, prog, fresh, cast, energy, arr, k: T.k, slow: !L.upbeat && prog.length === 4 && (half || chance(.4)),
+      kick: B.kick || T.kick, snare: B.snare || "....x.......x...", beats: [B, ...guests.map(g => beatOf(T, g))],
+      hat: B.hat || pick(["x.x.x.x.x.x.x.x.", "x.o.x.oox.o.x.o.", "o.x.o.x.o.x.o.xo", "x.ooxoo.x.ooxoo."]),
+      bass: half ? pick([[[0, 14]], [[0, 9], [10, 5]]]) : B.bass ? pick(B.bass) : T.bass, comp: half ? [[0, 15]] : L.comp || T.comp };
     st.count++; st.bar = 0;
   }
 
-  const tail = L => (L && L.echo || .32) * (.6 + st.space * .8); /* echo feedback */
+  const tail = L => Math.min(.74, (L && L.echo || .32) * (.3 + st.space * 1.4)); /* echo feedback */
 
   /* one bar becomes a list of [step, play(time, stepDuration)] */
   function planBar() {
     const S = st.sec, b = st.bar, ev = [], ch = S.prog[(S.slow ? b >> 1 : b) % S.prog.length], e = st.energy,
       /* the Energy slider: no drums, then hats only, then sections as composed, then always full, then busy */
-      still = e < .2, thin = still || (S.energy === "thin" && e < .7), warm = !thin && (e < .38 || (S.energy === "warm" && b < 4 && e < .7)), busy = e > .85, hit = .6 + e * .8;
+      still = e < .2, thin = still || (S.energy === "thin" && e < .7), warm = !thin && (e < .38 || (S.energy === "warm" && b < 4 && e < .7)), busy = e > .85, hit = .6 + e * .8,
+      arr = S.arr === "bare" && e >= .7 ? "full" : S.arr, bare = arr === "bare", half = arr === "half",
+      intro = S.k || thin || warm ? 9 : arr === "build" ? b >> 1 : 9; /* build: 0 = drums and bass, 1 = backing too, 2 and up = melody too */
     const add = (s, f) => ev.push([s, f]);
+    /* in half-time a one-bar pattern is stretched over two bars */
+    const wide = !half ? add : (s, f) => { const q = s * 2 - b % 2 * 16; if (q >= 0 && q < 16) add(q, (t, d) => f(t, d * 2)); };
     const v = voice(ch);
-    if (st.drift) add(0, t => emit(t, "cast", S.L.id, 0, st.on.slice()));
+    add(0, t => emit(t, "cast", S.L.id, 0, st.on.slice()));
     add(0, t => emit(t, "chord", S.L.id, ch.root, ch.name));
-    if (!b) add(0, t => { emit(t, "mood", S.L.id, 0, thin ? "thin" : warm ? "warm" : "full"); fb.gain.setTargetAtTime(tail(S.L), t, .2); });
-    for (const [s, len] of S.comp) add(s, (t, d) => v.forEach((m, i) => { const at = t + i * .012 + R() * .006, k = .5 + R() * .18; if (S.L.piano) mallet("piano", at, m, k, keysBus); else if (S.L.pad) sing("pad", at, m, k, len * d, pan); else ep(at, m, k, len * d); emit(t, "keys", S.L.id, m, .5); }));
+    if (!b) add(0, t => { emit(t, "mood", S.L.id, 0, thin || bare ? "thin" : warm ? "warm" : "full"); fb.gain.setTargetAtTime(tail(S.L), t, .2); });
+    if (intro > 0 && arr !== "strip") for (const [s, len] of S.comp) add(s, (t, d) => v.forEach((m, i) => { const at = t + i * .012 + R() * .006, k = .5 + R() * .18; if (S.L.piano) mallet("piano", at, m, k, keysBus); else if (S.L.pad) sing("pad", at, m, k, len * d, pan); else ep(at, m, k, len * d); emit(t, "keys", S.L.id, m, .5); }));
 
     const root = 33 + mod(ch.root - 33, 12) - (mod(ch.root - 33, 12) > 8 ? 12 : 0);
-    if (S.L.walk && !thin) {
+    if (bare && !S.k && b < 2) { /* melody and backing open alone */ }
+    else if (S.L.walk && !thin && !half) {
       const nx = S.prog[(S.slow ? (b + 1) >> 1 : b + 1) % S.prog.length].root, app = 33 + mod(nx - 33, 12) + pick([-1, 1]);
       [root, ch.pcs[0], ch.pcs[2], app].forEach((m, i) => { const n = i && i < 3 ? 33 + mod(m - 33, 12) : m; add(i * 4, (t, d) => { bass(t, n, .7, 3.6 * d); emit(t, "bass", S.L.id, n, .7); }); });
     } else for (const [s, len] of thin ? [[0, 14]] : S.bass) {
@@ -449,52 +521,111 @@ function createEngine(ctx, dest) {
       add(s, (t, d) => { bass(t, m, .8, len * d); emit(t, "bass", S.L.id, m, .8); });
     }
 
-    const pat = (str, name, vel, inf) => [...str].forEach((c, s) => { if (c === ".") return; const x = vel * hit * (c === "x" ? 1 : .5) * (.82 + R() * .3); add(s, t => { HIT[name](t, x); emit(t, HIT[name] && ["kick", "snare", "hat", "open"].includes(name) ? name : "perc", inf || "base", 0, x); }); });
-    if (!b && S.fresh && !still) pat("x...............", "open", .9);
-    if (!thin) {
-      if (!warm) { pat(S.kick, "kick", .9); pat(S.L.snare || "....x.......x...", "snare", .7); if (chance(.35)) pat(pick([".......o........", ".........o......", "...............o"]), "snare", .4); }
+    const pat = (str, name, vel, inf, put = add) => [...str].forEach((c, s) => { if (c === ".") return; const x = vel * hit * (c === "x" ? 1 : .5) * (.82 + R() * .3); put(s, t => { HIT[name](t, x); emit(t, HIT[name] && ["kick", "snare", "hat", "open"].includes(name) ? name : "perc", inf || "base", 0, x); }); });
+    if (!b && S.fresh && !still && !bare) pat("x...............", "open", .9);
+    if (bare) { if (S.k > 2 && !still) pat("....x.......x...", "hat", .4); }
+    else if (!thin) {
+      if (!warm) { pat(S.kick, "kick", .9, 0, wide); pat(S.snare, "snare", .7, 0, wide); if (chance(.35)) pat(pick([".......o........", ".........o......", "...............o"]), "snare", .4); }
       pat(S.hat, "hat", warm ? .5 : .8); if (chance(.25)) pat("..............x.", "open", .8);
       if (b === 7) pat(pick(["..........x.xx.x", "............xoxx"]), "snare", .5);
       if (e > .7) pat("..x...x...x...x.", "shaker", .22);
       if (busy) { pat(".o.o.o.o.o.o.o.o", "hat", .55); pat("..x...x...x...x.", "open", .45); if (!warm) pat(".......o......o.", "kick", .8); if (b === 3) pat("............x.xx", "snare", .45); }
     } else if (!still) pat("....x.......x...", "hat", .5);
-    if (!still) [S.L, ...S.guests].forEach((inf, i) => { for (const [n, str, vel] of inf.perc) if (!i || n !== "shaker") pat(str, n, vel * (i ? .7 : 1) * (thin ? .8 : 1), inf.id); });
+    if (!still && !(bare && !S.k)) S.beats.forEach((inf, i) => { for (const [n, str, vel] of inf.perc) if (!i || n !== "shaker") pat(str, n, vel * (i ? .7 : 1) * (thin || bare ? .8 : 1), inf.id, wide); });
 
+    /* The pads: looked up as each note is due, so a tap is heard at once. The leader plays them in its own phrases, and for two bars after a tap. A note lasts until the next pad that is on. */
+    const byHand = () => !!st.pads && (b % 4 < 2 || S.cast.length < 2 || st.next - st.tapped < 120 * 4 / st.bpm);
+    for (let i = 0; i < 8; i++) add(i * 2, (t, d) => {
+      if (!st.pads || !st.pads[i] || !byHand()) return;
+      const { inst, lad, inf } = S.cast[0]; let gap = 1; while (gap < 5 && !st.pads[(i + gap) % 8]) gap++;
+      let m = lad[clamp(Math.round(lad.length * [.3, .45, .6][st.tune.reg]) + st.tune.riff[i] + [0, 1, 0, -1][b >> 1], 0, lad.length - 1)];
+      if (gap > 1 || i % 4 === 0) m = lad.reduce((a, q) => ch.tones.includes(q % 12) && Math.abs(q - m) < Math.abs(a - m) ? q : a, 99);
+      const vel = .62 + (i % 2 ? 0 : .12) + R() * .14; lead(inst, t, m, vel, gap * 2 * d, leadBus); emit(t, "lead", inf.id, m, vel);
+    });
     /* phrases are two bars long and pass between the leader and its guests */
-    const ph = b >> 1, half = b % 2;
+    const ph = b >> 1, side = b % 2;
     const who = ph % 2 && S.cast.length > 1 ? S.cast[1 + (ph >> 1) % (S.cast.length - 1)] : S.cast[0];
-    if (!(thin && ph % 2 && S.cast.length < 2)) {
+    if (intro > 1 && !(thin && ph % 2 && S.cast.length < 2)) {
       const shift = [0, 1, 0, -1][ph], last = who.m[who.m.length - 1];
       for (const n of who.m) {
-        if ((n.p >= 16 ? 1 : 0) !== half) continue;
+        if ((n.p >= 16 ? 1 : 0) !== side) continue;
         const s = n.p % 16; let i = clamp(n.i + shift + (n === last && ph === 3 ? -1 : 0), 0, who.lad.length - 1), m = who.lad[i];
         if (n.len >= 4 || s % 8 === 0 || n === last) { let best = 99; for (const q of who.lad) if (ch.tones.includes(q % 12) && Math.abs(q - m) < Math.abs(best - m)) best = q; if (Math.abs(best - m) < 5) m = best; }
         const vel = .62 + (s % 4 ? 0 : .12) + R() * .14;
-        add(s, (t, d) => { lead(who.inst, t, m, vel, n.len * d, leadBus); emit(t, "lead", who.inf.id, m, vel); });
+        add(s, (t, d) => { if (byHand()) return; lead(who.inst, t, m, vel, n.len * d, leadBus); emit(t, "lead", who.inf.id, m, vel); });
       }
     }
-    if (half === 0) add(0, t => emit(t, "who", who.inf.id, 0, who.label));
+    if (side === 0) add(0, t => emit(t, "who", who.inf.id, 0, who.label));
 
-    [S.L, ...S.guests].filter(i => i.ost).slice(0, 2).forEach((inf, k) => ostinato(inf, ch, v, b, add, k ? .7 : 1, thin));
+    if (intro > 0 && arr !== "airy") [S.L, ...S.guests].filter(i => i.ost && varsOf(st.tune, i)[0] >= 0).slice(0, 2).forEach((inf, k) => ostinato(inf, varsOf(st.tune, inf)[0], ch, v, half ? b >> 1 : b, wide, k ? .7 : 1, thin, half ? b % 2 === 0 : true, add));
     return ev;
   }
-  function ostinato(inf, ch, v, b, add, g, thin) {
+  /* The figure behind the melody: three versions (k) per influence. b counts bars of the pattern; first: its first bar in half-time; raw: add without stretching. */
+  function ostinato(inf, k, ch, v, b, add, g, thin, first, raw) {
     const near = (pc, c) => pc + 12 * Math.round((c - pc) / 12), up = c => ch.tones.map(p => near(p, c)).sort((a, b) => a - b);
-    const P = (s, inst, m, vel, len) => add(s, (t, d) => { lead(inst, t, m, vel * g, len * d, ostBus); emit(t, "ost", inf.id, m, vel * g); });
-    const T = up(66);
-    if (inf.ost === "arp") for (let s = 0; s < 16; s += thin ? 2 : 1) P(s, "pulse", T[(s + b) % T.length] + 12 * (s >> 2 & 1), .55, 1);
-    if (inf.ost === "kora") [0, 3, 6, 8, 11, 14].forEach((s, i) => P(s, "kora", T[(i * 2 + b) % T.length] + (i % 3 ? 0 : -12), .8, 3));
-    if (inf.ost === "harp") [0, 2, 4, 6, 8, 11, 14].forEach((s, i) => P(s, "harp", T[i % T.length] + (i > 3 ? 12 : 0), .6, 5));
-    if (inf.ost === "skank") { const wet = chance(.4); [2, 6, 10, 14].forEach(s => add(s, (t, d) => { const o = G(1, ostBus); if (wet && s === 14) o.connect(dub); v.forEach(m => { organ(t, m + (m < 60 ? 12 : 0), .62 * g, .7 * d, o); pluck("nylon", t, m, .34 * g, .1, o); emit(t, "ost", inf.id, m, .5 * g); }); })); }
-    if (inf.ost === "boogie") { const r0 = near(ch.root, 45); for (let i = 0; i < 8; i++) { P(i * 2, "steel", r0, .62, 1.6); P(i * 2, "steel", r0 + (i % 4 === 2 ? 9 : 7), .5, 1.6); } }
-    if (inf.ost === "nocturne") { const N = [near(ch.root, 43), near(ch.pcs[2], 50), near(ch.root, 56), near(ch.pcs[0], 62)]; [0, 1, 2, 3, 2, 1, 2, 3].forEach((k, i) => { if (!thin || i % 2 === 0) P(i * 2, "piano", N[k], i ? .48 : .66, 4); }); }
-    if (inf.ost === "montuno") [0, 3, 4, 6, 7, 10, 11, 14].forEach((s, i) => { const m = up(66)[[0, 2, 1, 3, 0, 2, 1, 3][i] % T.length]; P(s, "piano", m, .36, 1.5); P(s, "piano", m + 12, .3, 1.5); });
-    if (inf.ost === "oompah") { [0, 6, 12].forEach((s, i) => P(s, "tres", near(i % 2 ? ch.pcs[2] : ch.root, 47), .6, 2)); [3, 5, 9, 11, 14].forEach(s => v.forEach(m => P(s, "accordion", m, .42, 1))); }
-    if (inf.ost === "seq") for (let s = 0; s < 16; s += thin ? 2 : 1) P(s, "seq", up(60)[[0, 1, 2, 3, 2, 1][(s + b * 4) % 6] % T.length] + (s % 8 > 5 ? 12 : 0), s % 4 ? .5 : .68, 1);
-    if (inf.ost === "sparkle") [0, 2, 3, 6, 8, 10, 11, 14].forEach((s, i) => P(s, "glock", up(78)[[0, 1, 2, 3, 1, 2, 3, 2][(i + b) % 8] % T.length] + (s === 14 ? 12 : 0), .42, 2));
-    if (inf.ost === "drone") [7, 12, 12, 0].forEach((x, i) => P(i * 4, "tanpura", 48 + mod(st.tonic, 12) - (st.tonic > 6 ? 12 : 0) + x, .75, 10));
-    if (inf.ost === "riff") [[0, 0], [3, 0], [6, 1], [8, 0], [11, 2], [14, 1]].forEach(([s, i]) => P(s, "oud", near([ch.root, ch.pcs[2], ch.pcs[0]][i], 50), .7, 2));
-    if (inf.ost === "gliss" && b % 2 === 0) { const l = ladder(melScale(inf, st.sec.mode), 60, 84); for (let i = 0; i < 6; i++) add(12, t => { pluck("koto", t + i * .07, l[Math.min(l.length - 1, i + 3)], .5 * g, .8, ostBus); emit(t + i * .07, "ost", inf.id, l[i], .5); }); }
+    const P = (s, inst, m, vel, len, late = 0) => add(s, (t, d) => { lead(inst, t + late, m, vel * g, len * d, ostBus); emit(t + late, "ost", inf.id, m, vel * g); });
+    const T = up(66), at = (a, i) => a[mod(i, a.length)];
+    const run = (steps, f) => steps.forEach((s, i) => { if (!thin || i % 2 === 0) f(s, i); });
+    ({
+      arp: [
+        () => { for (let s = 0; s < 16; s += thin ? 2 : 1) P(s, "pulse", at(T, s + b) + 12 * (s >> 2 & 1), .55, 1); },
+        () => run([0, 2, 4, 6, 8, 10, 12, 14], (s, i) => P(s, "tri", i % 2 ? at(T, i >> 1) + 12 : near(ch.root, 54), .36, 1.4)),
+        () => run([0, 3, 6, 9, 12, 14], (s, i) => P(s, "pulse", at(T, 3 - i + b) + (i < 2 ? 12 : 0), .55, 2))],
+      kora: [
+        () => [0, 3, 6, 8, 11, 14].forEach((s, i) => P(s, "kora", at(T, i * 2 + b) + (i % 3 ? 0 : -12), .8, 3)),
+        () => run([0, 2, 3, 5, 6, 8, 10, 11, 13, 14], (s, i) => P(s, "kora", at(T, 9 - i) + (i < 4 ? 12 : i > 7 ? -12 : 0), .65, 2)),
+        () => [0, 6, 8, 14].forEach((s, i) => { P(s, "kora", near(i % 2 ? ch.pcs[2] : ch.root, 52), .75, 4); if (i % 2 === 0) P(s, "kora", at(T, b + i), .6, 4, .03); })],
+      harp: [
+        () => [0, 2, 4, 6, 8, 11, 14].forEach((s, i) => P(s, "harp", at(T, i) + (i > 3 ? 12 : 0), .6, 5)),
+        () => run([0, 3, 6, 8, 11, 14], (s, i) => P(s, "harp", at(T, 5 - i) + (i < 2 ? 12 : i > 3 ? -12 : 0), .6, 5)),
+        () => [0, 8].forEach((s, i) => { if (!i || !thin) [near(ch.root, 50), ...T].forEach((m, n) => P(s, "harp", m + (i ? 12 : 0), i ? .4 : .55, 7, n * .05)); })],
+      skank: [0, 1, 2].map(n => () => { const wet = chance(.4), hits = [[2, 6, 10, 14], [2, 3, 6, 7, 10, 11, 14, 15], [4, 12]][n], end = hits[hits.length - 1];
+        hits.forEach((s, i) => add(s, (t, d) => { const o = G(1, ostBus), q = n === 1 && i % 2 ? .6 : 1; if ((wet || n === 2) && s === end) o.connect(dub); v.forEach(m => { organ(t, m + (m < 60 ? 12 : 0), .62 * g * q, (n === 2 ? 1.6 : .7) * d, o); if (q === 1) pluck("nylon", t, m, .34 * g, .1, o); emit(t, "ost", inf.id, m, .5 * g); }); })); }),
+      boogie: [
+        () => { const r0 = near(ch.root, 45); for (let i = 0; i < 8; i++) { P(i * 2, "steel", r0, .62, 1.6); P(i * 2, "steel", r0 + (i % 4 === 2 ? 9 : 7), .5, 1.6); } },
+        () => { const r0 = near(ch.root, 45), third = mod(ch.pcs[0] - ch.root, 12); run([0, third, 7, 9, 10, 9, 7, third].map((_, i) => i * 2), (s, i) => P(s, "steel", r0 + [0, third, 7, 9, 10, 9, 7, third][i], .62, 1.8)); },
+        () => { P(0, "steel", near(ch.root, 45), .7, 5); if (b % 2) [6, 8, 10].forEach((s, i) => P(s, "steel", near(ch.root, 60) + [10, 7, 5][i], .5, 2)); else [6, 7].forEach(s => v.forEach(m => P(s, "nylon", m, .4, 1.5))); }],
+      nocturne: [
+        () => { const N = [near(ch.root, 43), near(ch.pcs[2], 50), near(ch.root, 56), near(ch.pcs[0], 62)]; run([0, 2, 4, 6, 8, 10, 12, 14], (s, i) => P(s, "piano", N[[0, 1, 2, 3, 2, 1, 2, 3][i]], i ? .48 : .66, 4)); },
+        () => { P(0, "piano", near(ch.root, 41), .66, 8); (thin ? [8] : [4, 12]).forEach(s => v.forEach(m => P(s, "piano", m, .32, 6))); },
+        () => { P(0, "piano", near(ch.root, 43), .6, 8); run([2, 3, 4, 5, 6], (s, i) => P(s, "piano", at(up(62), i) + (i > 3 ? 12 : 0), .42, 5)); if (b % 2) [10, 12].forEach((s, i) => P(s, "piano", at(up(76), 2 - i), .36, 4)); }],
+      montuno: [
+        () => [0, 3, 4, 6, 7, 10, 11, 14].forEach((s, i) => { const m = at(T, [0, 2, 1, 3, 0, 2, 1, 3][i]); P(s, "piano", m, .36, 1.5); P(s, "piano", m + 12, .3, 1.5); }),
+        () => [0, 2, 5, 7, 10, 13].forEach((s, i) => { if (i % 2) P(s, "piano", near(ch.root, 54), .42, 1.5); else [at(T, 1), at(T, 2)].forEach(m => P(s, "piano", m, .36, 1.5)); }),
+        () => [0, 3, 4, 7, 8, 10, 12, 15].forEach((s, i) => P(s, "tres", at(up(62), [0, 1, 2, 1, 3, 2, 1, 0][i]), .7, 1.6))],
+      oompah: [
+        () => { [0, 6, 12].forEach((s, i) => P(s, "tres", near(i % 2 ? ch.pcs[2] : ch.root, 47), .6, 2)); [3, 5, 9, 11, 14].forEach(s => v.forEach(m => P(s, "accordion", m, .42, 1))); },
+        () => { [0, 8].forEach((s, i) => P(s, "tres", near(i ? ch.pcs[2] : ch.root, 47), .65, 3)); [4, 12].forEach(s => v.forEach(m => P(s, "accordion", m, .45, 1.6))); },
+        () => { v.forEach(m => P(0, "accordion", m, .3, 11)); [12, 13, 14, 15].forEach((s, i) => P(s, "tres", at(up(62), 3 - i), .45, 1)); }],
+      seq: [
+        () => { for (let s = 0; s < 16; s += thin ? 2 : 1) P(s, "seq", at(up(60), [0, 1, 2, 3, 2, 1][(s + b * 4) % 6]) + (s % 8 > 5 ? 12 : 0), s % 4 ? .5 : .68, 1); },
+        () => run([0, 3, 6, 8, 11, 14], (s, i) => P(s, "seq", at(up(60), i) + (i > 3 ? 12 : 0), .7, 2)),
+        () => run([0, 2, 4, 6, 8, 10, 12, 14], (s, i) => P(s, "hollow", at(up(60), b % 2 ? 7 - i : i) + (((b % 2 ? 7 - i : i) >> 2) * 12), .38, 1.6))],
+      sparkle: [
+        () => [0, 2, 3, 6, 8, 10, 11, 14].forEach((s, i) => P(s, "glock", at(up(78), [0, 1, 2, 3, 1, 2, 3, 2][(i + b) % 8]) + (s === 14 ? 12 : 0), .42, 2)),
+        () => [0, 4, 7, 12].forEach((s, i) => P(s, "glock", at(up(84), 3 - i), .46, 3)),
+        () => [0, 3, 6, 10, 12].forEach((s, i) => { P(s, "synth", at(T, i + b), .3, 1.2); P(s, "synth", at(T, i + b + 1), .26, 1.2); })],
+      drone: (() => { const sa = 48 + mod(st.tonic, 12) - (st.tonic > 6 ? 12 : 0); return [
+        () => [7, 12, 12, 0].forEach((x, i) => P(i * 4, "tanpura", sa + x, .75, 10)),
+        () => [0, 7].forEach((x, i) => P(i * 8, "tanpura", sa + x, .85, 14)),
+        () => run([0, 2, 4, 6, 8, 10, 12, 14], (s, i) => P(s, "tanpura", sa + [0, 12, 12, 7, 12, 12, 7, 12][i], i % 4 ? .42 : .7, 5))]; })(),
+      riff: [
+        () => [[0, 0], [3, 0], [6, 1], [8, 0], [11, 2], [14, 1]].forEach(([s, i]) => P(s, "oud", near([ch.root, ch.pcs[2], ch.pcs[0]][i], 50), .7, 2)),
+        () => run([0, 2, 3, 6, 8, 10, 11, 14], (s, i) => P(s, "oud", i % 2 ? near(at(ch.pcs, i >> 1), 57) : near(ch.root, 45), i % 2 ? .5 : .65, 1.6)),
+        () => [0, 8, 12, 14].forEach((s, i) => { const m = near(i === 2 ? ch.pcs[2] : ch.root, 45); P(s, "oud", m, .65, 4); P(s, "oud", m + 12, .5, 4); })],
+      gliss: (() => { const l = ladder(melScale(inf, st.sec.mode), 60, 84), K = (s, i, vel, late) => raw(s, t => { pluck("koto", t + late, at(l, i), vel * g, .8, ostBus); emit(t + late, "ost", inf.id, at(l, i), vel); }); return [
+        () => { if (b % 2 === 0 && first) for (let i = 0; i < 6; i++) K(12, Math.min(l.length - 1, i + 3), .5, i * .07); },
+        () => run([0, 4, 6, 8, 12, 14], (s, i) => P(s, "koto", at(up(i % 3 ? 62 : 50), i), i % 3 ? .4 : .55, 4)),
+        () => { if (b % 2 === 0 && first) { const n = Math.floor(l.length / 2) + b % 3; [0, .34, .6, .8, .95, 1.06, 1.15].forEach((late, i) => K(8, n, .5 - i * .05, late)); } else if (first) P(0, "koto", near(ch.root, 50), .55, 8); }]; })(), /* a run, a slow broken chord, a note that repeats faster and faster */
+      stabs: [
+        () => (b % 2 ? [6] : [6, 14]).forEach(s => v.forEach(m => P(s, "piano", m, .34, 1.4))),
+        () => run([0, 3, 6, 10], (s, i) => P(s, "vibes", at(up(72), i + b), .36, 4)),
+        () => [0, 4, 8, 12].forEach((s, i) => v.forEach((m, n) => P(s, "nylon", m, i % 2 ? .36 : .26, 1.2, n * .012)))],
+      low: [
+        () => P(0, "cedar", near(ch.root, 55), .3, 14),
+        () => { P(0, "cedar", near(b % 2 ? ch.pcs[2] : ch.root, 55), .29, 7); P(8, "cedar", near(b % 2 ? ch.root : ch.pcs[2], 55), .26, 7); },
+        () => { if (b % 2) [8, 10, 12].forEach((s, i) => P(s, "cedar", at(up(62), 2 - i), .3, i < 2 ? 1.8 : 4)); else P(0, "cedar", near(ch.root, 50), .31, 10); }],
+    })[inf.ost][k]();
   }
 
   let plan = [];
@@ -502,7 +633,8 @@ function createEngine(ctx, dest) {
     if (st.next < ctx.currentTime - .3) st.next = ctx.currentTime + .06; /* woke up late: pick up from now */
     while (st.next < until) {
       const d = 60 / st.bpm / 4;
-      if (st.step === 0) { if (st.sec && (st.bar >= 8 || st.fresh)) emit(st.next, "section", st.sec.L.id, 0, 0); if (!st.sec || st.bar >= 8 || st.force !== null) newSection(); plan = planBar(); }
+      if (st.step === 0) { if (st.sec && (st.bar >= 8 || st.fresh)) emit(st.next, "section", st.sec.L.id, 0, 0); if (!st.sec || st.bar >= 8 || st.force !== null) newSection(); if (st.bar === 7) st.soon = comingUp(); plan = planBar(); }
+      if (st.step % 2 === 0) emit(st.next, "step", "base", st.step / 2, 1);
       if (st.step % 4 === 0) emit(st.next, "beat", st.sec.L.id, st.beat++, 1);
       const base = st.next + (st.step % 2 ? st.sec.L.swing * d : 0);
       for (const [s, f] of plan) if (s === st.step) f(Math.max(ctx.currentTime, base + R() * .008), d);
@@ -517,17 +649,25 @@ function createEngine(ctx, dest) {
     if (st.energy < .2) return; /* no drums at this energy */
     const id = st.sec.L.id; for (const [s, n, v] of [[10, "snare", .3], [12, "snare", .45], [13, "snare", .4], [14, "snare", .6], [14, "kick", .6], [15, "snare", .75]]) if (s >= st.step) plan.push([s, t => { HIT[n](t, v); emit(t, n, id, 0, v); }]);
   }
+  function newKey() { /* at least a whole tone away, and none of the last four */
+    keysPast.unshift(st.tonic); keysPast.length = Math.min(4, keysPast.length);
+    st.tonic = pick([2, 3, 4, 5, 6, 7, 8, 9, 10].map(x => mod(st.tonic + x, 12)).filter(k => !keysPast.includes(k)));
+  }
   const glide = (p, v) => p.setTargetAtTime(v, ctx.currentTime, .08);
   return {
     analyser, queue, state: st, schedule, buses: { drums, keysBus, bassBus, leadBus, ostBus, percBus, vinylBus },
     begin(t = ctx.currentTime + .08) { st.next = t; },
-    setInfluences(ids, added) { st.on = ids.slice(); st.force = added || ""; st.stay = 0; },
-    setDrift(x) { st.drift = x; }, /* swap one influence of the pair every four sections */
-    reroll() { if (st.fresh) return; /* a change is already on its way */ turnOver(); st.tonic = mod(st.tonic + 1 + Math.floor(R() * 11), 12); st.voicing = null; st.force = ""; if (st.drift) { hear(st.on); st.on = newPair(); st.turn = st.stay = 0; } },
+    setInfluences(ids, added) { st.on = ids.slice(); st.force = added || ""; st.stay = 0; st.soon = null; },
+    setMelody(bits, tapped) { st.pads = bits.some(x => x) ? bits : null; if (tapped) st.tapped = st.next; },
+    setPace(slow) { st.slow = slow; }, /* half as many changes */
+    setDrift(x) { st.drift = x; if (!x) st.soon = null; }, /* swap one influence of the pair every four sections */
+    changeAt: () => st.next + (st.step ? 16 - st.step : 0) * 15 / st.bpm, /* when the next bar, and so a new tune, begins */
+    reroll() { if (st.fresh) return; /* a change is already on its way */ st.soon = null; turnOver(); newKey(); st.voicing = null; st.force = ""; if (st.drift) { hear(st.on); st.on = newPair(); st.turn = st.stay = 0; } },
     setBpm(b) { st.bpm = b; glide(echo.delayTime, 60 / b * .75); },
     setWarmth(w) { glide(tone.frequency, 15000 * (1000 / 15000) ** w); glide(shelf.gain, w * 5); glide(drive.gain, .3 + w * .4); glide(post.gain, 1.1 - w * .35); },
     setEnergy(x) { st.energy = x; }, /* heard from the next bar */
-    setSpace(x) { st.space = x; glide(verb.gain, .55 * (x * 2) ** 1.3); glide(repeats.gain, .4 * (x * 2) ** 1.1); glide(fb.gain, tail(st.sec && st.sec.L)); },
+    /* 0 = dry and close, .5 = a room, 1 = a far-off hall with long echoes */
+    setSpace(x) { st.space = x; glide(near.gain, 1 - .5 * x * x); glide(verb.gain, 1.05 * x ** 1.3); glide(far.gain, 1.35 * x ** 3); glide(repeats.gain, .9 * x ** 1.4); glide(fb.gain, tail(st.sec && st.sec.L)); },
     setVinyl(x) { glide(vinylBus.gain, x ** 1.3 * 2); glide(wow.gain, x * .0017); glide(flutter.gain, x * .00006); },
     setVolume(x) { glide(volume.gain, x * x * 1.2); },
   };

@@ -5,7 +5,7 @@
   const TIP_URL = "https://buy.stripe.com/bJeeV652C1zw84r9wG9fW00", ANDROID_URL = "", PAGE_URL = "https://claude.ai/artifact/57vTiT4U4c99PP4rBEmGDW";
 
   const $ = id => document.getElementById(id), KEY = "lofi-drift-1";
-  const S = { on: ["asian"], bpm: 60, warmth: 55, vinyl: 35, energy: 50, space: 50, volume: 75, scene: "journey", scenes: [], auto: false, drift: false, color: "auto", pin: "", back: null, tab: "inf-pick", seen: false, shown: [] }; /* shown: scenes in the order they were last on screen, most recent last; kept between visits */ /* color: a PALS id, or auto to follow the leading influence; pin: the colours showing when everything was pinned, or ""; back: what was chosen before Drift, to return to; tab: the panel last opened; seen: a panel has been opened, so the settings button need not beckon */ /* scenes: the chosen ones; scene: the one showing; auto: scenes are chosen to suit the influences; drift: influences come and go by themselves, two at a time */
+  const S = { on: ["asian"], bpm: 60, warmth: 55, vinyl: 35, energy: 50, space: 50, volume: 75, scene: "journey", scenes: [], auto: false, drift: false, slow: true, melody: "00000000", color: "auto", pin: "", back: null, tab: "inf-pick", seen: false, shown: [] }; /* shown: scenes in the order they were last on screen, most recent last; kept between visits */ /* color: a PALS id, or auto to follow the leading influence; pin: the colours showing when everything was pinned, or ""; back: what was chosen before Drift, to return to; tab: the panel last opened; seen: a panel has been opened, so the settings button need not beckon */ /* scenes: the chosen ones; scene: the one showing; auto: scenes are chosen to suit the influences; drift: influences come and go by themselves, two at a time; slow: the pace of Drift, one wave on its button or two; melody: the pads that are on, none = Auto */
   try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; for (const k in S) if (typeof o[k] === typeof S[k]) S[k] = o[k]; } catch {}
   S.on = [...new Set((Array.isArray(S.on) ? S.on : []).map(id => ({ renaissance: "classical", bossa: "cuban" })[id] || id))].filter(id => INFLUENCES.some(i => i.id === id));
   if (!PALS[S.pin]) S.pin = "";
@@ -46,6 +46,7 @@
 
   const shown = id => { S.shown = [...S.shown.filter(x => x !== id), id]; };
   const drifting = () => S.drift && S.auto && S.color === "auto" && !S.pin;
+  const slowly = () => drifting() && S.slow; /* only the whole of Drift has a slow pace */
   const snap = () => { const { on, drift, scenes, scene, auto, color } = S; return { on: [...on], drift, scenes: [...scenes], scene, auto, color }; };
   const keep = () => { if (!S.pin && !drifting()) S.back = snap(); }; /* call before Drift or Pin takes over */
   const mark = (...keys) => { if (S.pin && S.back) { const m = snap(); for (const k of keys) S.back[k] = m[k]; save(); } }; /* a choice made while pinned is the listener's own too */
@@ -61,11 +62,12 @@
     $("color-hint").textContent = S.color !== "auto" ? "Pick Auto to follow the music" : S.pin ? "Pinned: won't follow the music" : "Auto follows the leading influence";
     for (const [k, on] of [["inf-pick", S.drift], ["scene-pick", S.auto], ["color-pick", S.color === "auto"], ["settings", drifting()]]) $(k).classList.toggle("auto", on && !S.pin);
     $("pin").setAttribute("aria-pressed", !!S.pin); $("pin").title = S.pin ? "Pinned to this mix. Tap to go back to your own settings" : "Pin: stay with this mix";
-    $("drift").setAttribute("aria-pressed", drifting()); $("drift").title = drifting() ? "Everything is on Auto. Tap to go back to your own settings" : "Drift: put everything on Auto";
+    $("drift").setAttribute("aria-pressed", drifting()); $("drift").dataset.fast = drifting() && !S.slow; $("drift").title = !drifting() ? "Drift: put everything on Auto, slowly" : S.slow ? "Drifting slowly. Tap to drift faster" : "Drifting fast. Tap to go back to your own settings"; $("drift").setAttribute("aria-label", !drifting() ? "Drift" : S.slow ? "Drift, slow" : "Drift, fast");
+    eng?.setPace(slowly());
     $("scene-auto").setAttribute("aria-pressed", S.auto);
     $("scene-hint").textContent = S.auto ? S.pin ? "Pinned: won't follow the music" : "Auto picks scenes to suit the music" : S.pin && n > 1 ? "Pinned: won't change by itself" : n > 1 ? "Changes every 8 bars. Hold to solo" : "Pick more than one to cycle through them";
     $("inf-auto").setAttribute("aria-pressed", S.drift);
-    $("none").textContent = S.drift ? S.pin ? "Pinned: won't swap influences" : "Auto swaps one for another every 32 bars" : S.on.length > 1 ? "Hold one to keep only that" : S.on.length ? "Pick more than one to blend them" : "None picked: plain lo-fi with electric piano";
+    $("none").textContent = S.drift ? S.pin ? "Pinned: won't swap influences" : `Auto swaps one for another every ${slowly() ? 64 : 32} bars` : S.on.length > 1 ? "Hold one to keep only that" : S.on.length ? "Pick more than one to blend them" : "None picked: plain lo-fi with electric piano";
     V.infs = S.on; V.bpm = S.bpm; V.warmth = S.warmth / 100; V.vinyl = S.vinyl / 100;
   };
   const theme = id => { V.leader = id; V.scheme = S.color !== "auto" ? S.color : S.pin || id; const p = PALS[V.scheme], r = document.documentElement.style; r.setProperty("--ground", p[4]); r.setProperty("--soft", p[3]); r.setProperty("--accent", p[5]); r.setProperty("--ink", p[6]); };
@@ -92,7 +94,8 @@
   const driftInfs = () => { const on = S.on.length > 1 ? S.on.slice(-2) : S.on.length ? [S.on[0], partner(S.on[0])] : newPair(); setInfs(on, on.includes(V.leader) ? V.leader : on[0], true); };
   $("inf-auto").onclick = () => { if (S.drift) return; keep(); driftInfs(); mark("on", "drift"); };
 
-  const setScene = id => { shown(id); S.scene = vis.scene = id; paint(); save(); };
+  let held = 0; /* sections this scene has stayed */
+  const setScene = id => { held = 0; shown(id); S.scene = vis.scene = id; paint(); save(); };
   const nextScene = () => { const all = sceneList.map(s => s.id), i = all.indexOf(S.scene); for (let k = 1; k <= all.length; k++) { const id = all[(i + k) % all.length]; if (S.scenes.includes(id)) return setScene(id); } };
   /* a scene for this influence that was not among the last five: one that suits everything playing if possible, else the one unseen for longest */
   const autoScene = id => {
@@ -122,7 +125,8 @@
   $("pin").onclick = () => { if (S.pin) return release(); keep(); setPin(V.scheme); reel.freeze(true); };
   /* Drift is Pin's opposite: all three on Auto, nothing held */
   $("drift").onclick = () => {
-    if (drifting()) return release();
+    if (slowly()) { S.slow = false; paint(); save(); return; }
+    S.slow = true; if (drifting()) return release(); /* off, slow, fast, off; the next visit opens at the pace Drift was left at, or slow */
     keep(); S.color = "auto"; setPin(""); if (!S.drift) driftInfs(); if (!S.auto) driftScenes(); reel.nod(["inf", "scene", "color"], true);
   };
   const setColor = id => {
@@ -203,8 +207,19 @@
     const run = () => { S[k] = +el.value; el.style.setProperty("--p", (el.value - el.min) / (el.max - el.min) * 100 + "%"); SL[k](S[k]); paint(); };
     el.oninput = () => { run(); save(); }; run();
   }
+  /* the pads: when the leading instrument plays, in half-beats of one bar. With none on, the app writes the melody */
+  if (!/^[01]{8}$/.test(S.melody)) S.melody = "00000000";
+  $("pads").innerHTML = [1, 2, 3, 4].flatMap(n => [`Beat ${n}`, `After beat ${n}`]).map(l => `<button type="button" aria-label="${l}" title="${l}"></button>`).join("");
+  const pads = [...$("pads").children], setMelody = (m, tapped) => {
+    S.melody = m; pads.forEach((b, i) => b.setAttribute("aria-pressed", m[i] === "1")); $("melody-auto").hidden = !+m; $("melody-v").hidden = !!+m; /* the button is there only when there is something to clear */
+    eng?.setMelody([...m].map(c => c === "1"), tapped); if (tapped) save();
+  };
+  let padLit = -1; const lightPad = i => { if (i === padLit) return; pads[padLit]?.classList.remove("now"); pads[padLit = i]?.classList.add("now"); };
+  $("pads").onclick = e => { const i = pads.indexOf(e.target); if (i >= 0) setMelody([...S.melody].map((c, k) => k === i ? 1 - c : c).join(""), true); };
+  $("melody-auto").onclick = () => { setMelody("00000000", true); pads[0].focus({ focusVisible: false }); };
+  setMelody(S.melody);
   const RESET = { bpm: 60, warmth: 75, volume: 80, energy: 50, space: 50, vinyl: 50 }; /* slow and warm */
-  $("reset").onclick = () => { for (const k in RESET) { $(k).value = RESET[k]; $(k).oninput(); } };
+  $("reset").onclick = () => { for (const k in RESET) { $(k).value = RESET[k]; $(k).oninput(); } setMelody("00000000", true); };
 
   /* ---------- transport ---------- */
   const status = () => { $("now").textContent = playing ? [now.who, now.key, now.chord].filter(Boolean).join(" · ") || "Tuning up" : "Paused"; };
@@ -214,7 +229,7 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) { $("now").textContent = "This browser can't play generated audio."; return; }
       ctx = new AC({ latencyHint: "playback" }); eng = createEngine(ctx, ctx.destination); spec = new Uint8Array(eng.analyser.frequencyBinCount);
-      eng.setInfluences(S.on, V.leader === "base" ? "" : V.leader); for (const k in SL) SL[k](S[k]); eng.setDrift(S.drift && !S.pin); eng.begin(); window.lofi = { eng, ctx, vis };
+      eng.setInfluences(S.on, V.leader === "base" ? "" : V.leader); for (const k in SL) SL[k](S[k]); eng.setDrift(S.drift && !S.pin); eng.setPace(slowly()); setMelody(S.melody); eng.begin(); window.lofi = { eng, ctx, vis };
     }
     clearTimeout(off); playing = !playing; V.playing = playing;
     $("play").dataset.on = playing; $("play").title = playing ? "Pause" : "Play"; $("play").setAttribute("aria-label", $("play").title); status();
@@ -224,7 +239,30 @@
     } else { reel.rest(); clearInterval(timer); eng.setVolume(0); off = setTimeout(() => ctx.suspend(), 350); }
   }
   $("play").onclick = toggle;
-  $("reroll").onclick = () => { if (!playing) { opening = false; toggle(); } eng?.reroll(); };
+  $("reroll").onclick = () => { if (!playing) { opening = false; toggle(); } if (!eng) return; if (!eng.state.fresh && turnFrom === null) turnFrom = heard(); eng.reroll(); };
+  /* New tune waits for the end of the bar: its button fills from left to right until the new tune is heard */
+  let turnFrom = null, filled = 0;
+  const heard = () => ctx.currentTime - (ctx.outputLatency || 0);
+  function fillTurn(at) {
+    if (turnFrom === null) return;
+    const end = eng.state.fresh ? eng.changeAt() : eng.queue.find(e => e.kind === "section" && e.t > at)?.t, b = $("reroll"); /* once scheduled, it waits in the queue */
+    const px = end === undefined ? 0 : Math.round((b.clientWidth + 4) * Math.min(1, Math.max(0, (at - turnFrom) / Math.max(.05, end - turnFrom))) / 4) * 4;
+    if (end === undefined) turnFrom = null;
+    if (px !== filled) b.style.setProperty("--fill", (filled = px) + "px");
+  }
+  /* influences also change at the end of the bar: a card fills until its influence joins, and drains until it stops. Drift's own swaps show one bar ahead */
+  let sounding = S.on; const waits = new Map(); /* id -> { on, from, px } */
+  function fillInfs(at) {
+    const goal = eng.state.soon || eng.state.on, cast = eng.queue.find(e => e.kind === "cast" && e.t > at && e.vel.join() === goal.join()), end = cast ? cast.t : eng.changeAt();
+    if (!playing) { sounding = sounding.filter(id => goal.includes(id) || waits.has(id)); for (const id of goal) if (!sounding.includes(id) && !waits.has(id)) sounding = [...sounding, id]; } /* chosen while paused: nothing to wait for */
+    for (const b of $("infs").children) {
+      const id = b.dataset.id, on = goal.includes(id); let w = waits.get(id);
+      if (on === sounding.includes(id)) { if (w) { waits.delete(id); b.classList.remove("wait"); } continue; }
+      if (!w || w.on !== on) { waits.set(id, w = { on, from: at }); b.classList.add("wait"); }
+      const p = Math.min(1, Math.max(0, (at - w.from) / Math.max(.05, end - w.from))), px = Math.max(on ? 8 : 0, Math.round((b.clientWidth + 8) * (on ? p : 1 - p) / 4) * 4);
+      if (px !== w.px) b.style.setProperty("--fill", (w.px = px) + "px");
+    }
+  }
   document.addEventListener("visibilitychange", pump);
   document.addEventListener("keydown", e => { if (e.code === "Space" && !e.target.closest("button,input")) { e.preventDefault(); toggle(); } });
   const stage = $("stage");
@@ -249,7 +287,7 @@
   const motes = (() => {
     const cv = $("motes"), g = cv.getContext("2d"), P = 2, TARGETS = ["inf-pick", "scene-pick", "color-pick"].map($); let list = [], mode = "", wait = 0, due = 0;
     return dt => {
-      if ((due += dt) < .06) return; dt = due * S.bpm / 60; due = 0; /* about 15 steps a second; their pace follows the tempo */
+      if ((due += dt) < .06) return; const slow = slowly(); dt = due * S.bpm / 60 * (slow ? .55 : 1); due = 0; /* about 15 steps a second; their pace follows the tempo */
       const now = V.calm ? "" : drifting() ? "drift" : S.pin ? "pin" : "", tiny = now && small();
       if (now !== mode) { list = []; wait = .35; mode = now; } /* let the shade spread first */
       if (!now || (tiny && $("player").classList.contains("menu"))) { if (!cv.hidden) { cv.hidden = true; list = []; } return; }
@@ -257,7 +295,7 @@
       const open = TARGETS.find(b => b.getAttribute("aria-expanded") === "true"), holes = (tiny ? [$("settings"), $("drift")] : [...TARGETS, $("drift")]).filter(b => box(b).left < end - 1).map(b => { const r = b === open ? box(b) : box(b.querySelector("svg:not(.close)")), k = b === open ? 4 : 1; return [(r.left - a.left) / P, (r.top - k - a.top + 4) / P, (r.right - a.left) / P, (r.bottom + k - a.top + 4) / P]; });
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; cv.style.width = w * P + "px"; cv.style.height = h * P + "px"; list = []; }
       cv.style.left = a.left - o.left + "px"; cv.style.top = a.top - o.top - 4 + "px"; cv.hidden = false;
-      if ((wait -= dt) <= 0) { wait = (tiny ? 1.2 : .8) * (.6 + Math.random() * .8); list.push({ t: 0, y: 3 + Math.random() * (h - 7), far: w * (tiny ? .55 + Math.random() * .4 : .4 + Math.random() * .58), v: (6 + Math.random() * 3) * (tiny ? .65 : 1), ph: Math.random() * 6.3, s: Math.random() < .4 ? 2 : 1 }); }
+      if ((wait -= dt) <= 0) { wait = (tiny ? 1.2 : .8) * (slow ? 1.5 : 1) * (.6 + Math.random() * .8); list.push({ t: 0, y: 3 + Math.random() * (h - 7), far: w * (tiny ? .55 + Math.random() * .4 : .4 + Math.random() * .58), v: (6 + Math.random() * 3) * (tiny ? .65 : 1), ph: Math.random() * 6.3, s: Math.random() < .4 ? 2 : 1 }); }
       g.clearRect(0, 0, w, h); g.fillStyle = PALS[V.scheme][5];
       list = list.filter(m => {
         m.t += dt; const pin = now === "pin", life = pin ? 6.5 : m.far / m.v, k = m.t / life; if (k >= 1) return false;
@@ -272,16 +310,16 @@
     requestAnimationFrame(frame); if (t - last < 30) return; /* about 30 fps suits the pixels */
     const dt = Math.min(.1, (t - last) / 1000); last = t;
     if (eng) {
-      const at = ctx.currentTime - (ctx.outputLatency || 0), q = eng.queue, later = [], was = [S.on.join(), S.scene, V.scheme]; let began = false;
+      const at = heard(), q = eng.queue, later = [], was = [S.on.join(), S.scene, V.scheme]; let began = false;
       for (const e of q) {
         if (e.t > at) { later.push(e); continue; } if (at - e.t > .5 && !["cast", "chord", "who", "beat", "section", "mood"].includes(e.kind)) continue;
-        if (e.kind === "chord") { now.chord = e.vel; now.key = NOTE[eng.state.tonic] + " " + MODES[eng.state.sec.mode].label; if (V.leader !== e.inf) theme(e.inf); if (S.auto && !S.pin && !opening && (due || !fits(e.inf).includes(S.scene))) autoScene(e.inf); due = false; status(); }
-        else if (e.kind === "cast") { if (S.drift && e.vel.join() !== S.on.join()) { S.on = e.vel; suit(); paint(); save(); } } /* the engine moved on to another pair */
-        else if (e.kind === "who") { now.who = e.vel; status(); } else if (e.kind === "section") { opening = false; due = began = true; if (S.scenes.length > 1 && !S.pin && !S.auto) nextScene(); } else { if (e.kind === "beat" && playing) reel.beat(); vis.event(e); }
+        if (e.kind === "chord") { now.chord = e.vel; now.key = NOTE[eng.state.tonic] + " " + MODES[eng.state.sec.mode].label; if (V.leader !== e.inf) theme(e.inf); if (S.auto && !S.pin && !opening && (slowly() ? due && (held >= 4 || eng.state.sec.fresh) || !S.on.some(i => fits(i).includes(S.scene)) : due || !fits(e.inf).includes(S.scene))) autoScene(e.inf); due = false; status(); }
+        else if (e.kind === "step") lightPad(e.midi); else if (e.kind === "cast") { sounding = e.vel; if (S.drift && e.vel.join() !== S.on.join()) { S.on = e.vel; suit(); paint(); save(); } } /* the engine moved on to another pair */
+        else if (e.kind === "who") { now.who = e.vel; status(); } else if (e.kind === "section") { opening = false; due = began = true; held++; if (S.scenes.length > 1 && !S.pin && !S.auto) nextScene(); } else { if (e.kind === "beat" && playing) reel.beat(); vis.event(e); }
       }
       const news = [S.drift && was[0] !== S.on.join() && "inf", S.auto && was[1] !== S.scene && "scene", S.color === "auto" && was[2] !== V.scheme && "color"].filter(Boolean); /* what Auto just changed */
       if (news.length) reel.nod(news); if (began && !(news.length && small())) reel.turn();
-      q.length = 0; q.push(...later); if (playing) eng.analyser.getByteFrequencyData(spec);
+      q.length = 0; q.push(...later); fillTurn(at); fillInfs(at); if (!playing) lightPad(-1); if (playing) eng.analyser.getByteFrequencyData(spec);
     }
     vis.frame(dt, spec); motes(dt);
   }

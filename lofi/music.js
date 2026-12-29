@@ -400,7 +400,7 @@ function createEngine(ctx, dest) {
   };
 
   /* ---------- composition ---------- */
-  const st = { on: [], bpm: 76, tonic: Math.floor(R() * 12), sec: null, bar: 0, step: 0, next: 0, count: 0, turn: 0, force: null, voicing: null, beat: 0, energy: .5, space: .5, drift: false, stay: 0 /* sections this pair has played */, pads: null /* the listener's own rhythm: eight half-beats, true where the leader plays; null = Auto */, tapped: -99, slow: false, led: 0 /* sections in a row for this leader */, soon: null /* what Drift plays next, known one bar ahead */, fresh: false /* New tune was pressed: make the next section as different as possible */ };
+  const st = { on: [], bpm: 76, tonic: Math.floor(R() * 12), sec: null, bar: 0, step: 0, next: 0, count: 0, turn: 0, force: null, voicing: null, beat: 0, energy: .5, space: .5, drift: false, stay: 0 /* sections this pair has played */, onBeat: null /* called as each beat is scheduled: (time, number, seconds per beat) */, pads: null /* the listener's own rhythm: eight half-beats, true where the leader plays; null = Auto */, tapped: -99, slow: false, led: 0 /* sections in a row for this leader */, soon: null /* what Drift plays next, known one bar ahead */, fresh: false /* New tune was pressed: make the next section as different as possible */ };
   const past = []; /* the last four tunes, latest first */
   const keysPast = []; /* and their keys */
   const lastVar = {}; /* the backing and beat each influence last had */
@@ -635,6 +635,7 @@ function createEngine(ctx, dest) {
       const d = 60 / st.bpm / 4;
       if (st.step === 0) { if (st.sec && (st.bar >= 8 || st.fresh)) emit(st.next, "section", st.sec.L.id, 0, 0); if (!st.sec || st.bar >= 8 || st.force !== null) newSection(); if (st.bar === 7) st.soon = comingUp(); plan = planBar(); }
       if (st.step % 2 === 0) emit(st.next, "step", "base", st.step / 2, 1);
+      if (st.step % 4 === 0) st.onBeat?.(st.next, st.beat, 60 / st.bpm);
       if (st.step % 4 === 0) emit(st.next, "beat", st.sec.L.id, st.beat++, 1);
       const base = st.next + (st.step % 2 ? st.sec.L.swing * d : 0);
       for (const [s, f] of plan) if (s === st.step) f(Math.max(ctx.currentTime, base + R() * .008), d);

@@ -5,7 +5,7 @@
   const TIP_URL = "https://buy.stripe.com/bJeeV652C1zw84r9wG9fW00", ANDROID_URL = "", PAGE_URL = "https://claude.ai/artifact/57vTiT4U4c99PP4rBEmGDW";
 
   const $ = id => document.getElementById(id), KEY = "lofi-drift-1";
-  const S = { on: ["asian"], bpm: 60, warmth: 55, vinyl: 35, energy: 50, space: 50, volume: 75, scene: "journey", scenes: [], auto: false, drift: false, slow: true, melody: "00000000", color: "auto", pin: "", back: null, tab: "inf-pick", seen: false, shown: [] }; /* shown: scenes in the order they were last on screen, most recent last; kept between visits */ /* color: a PALS id, or auto to follow the leading influence; pin: the colours showing when everything was pinned, or ""; back: what was chosen before Drift, to return to; tab: the panel last opened; seen: a panel has been opened, so the settings button need not beckon */ /* scenes: the chosen ones; scene: the one showing; auto: scenes are chosen to suit the influences; drift: influences come and go by themselves, two at a time; slow: the pace of Drift, one wave on its button or two; melody: the pads that are on, none = Auto */
+  const S = { on: ["asian"], bpm: 60, warmth: 55, vinyl: 35, energy: 50, space: 50, volume: 75, ambience: 40, mix: "both", scene: "journey", scenes: [], auto: false, drift: false, slow: true, melody: "00000000", color: "auto", pin: "", back: null, tab: "inf-pick", seen: false, shown: [] }; /* shown: scenes in the order they were last on screen, most recent last; kept between visits */ /* color: a PALS id, or auto to follow the leading influence; pin: the colours showing when everything was pinned, or ""; back: what was chosen before Drift, to return to; tab: the panel last opened; seen: a panel has been opened, so the settings button need not beckon */ /* scenes: the chosen ones; scene: the one showing; auto: scenes are chosen to suit the influences; drift: influences come and go by themselves, two at a time; slow: the pace of Drift, one wave on its button or two; melody: the pads that are on, none = Auto; mix: what is heard, both, music or ambience */
   try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; for (const k in S) if (typeof o[k] === typeof S[k]) S[k] = o[k]; } catch {}
   S.on = [...new Set((Array.isArray(S.on) ? S.on : []).map(id => ({ renaissance: "classical", bossa: "cuban" })[id] || id))].filter(id => INFLUENCES.some(i => i.id === id));
   if (!PALS[S.pin]) S.pin = "";
@@ -19,7 +19,7 @@
   if (!vis.SCENES[S.scene]) S.scene = "journey";
   S.scenes = (Array.isArray(S.scenes) ? S.scenes : []).filter(id => vis.SCENES[id]);
   if (!S.scenes.includes(S.scene)) S.scenes.push(S.scene);
-  let ctx = null, eng = null, spec = null, playing = false, timer = 0, off = 0;
+  let ctx = null, eng = null, amb = null, spec = null, playing = false, timer = 0, off = 0;
   const now = { chord: "", key: "", who: "" };
 
   /* ---------- controls ---------- */
@@ -94,12 +94,14 @@
   const driftInfs = () => { const on = S.on.length > 1 ? S.on.slice(-2) : S.on.length ? [S.on[0], partner(S.on[0])] : newPair(); setInfs(on, on.includes(V.leader) ? V.leader : on[0], true); };
   $("inf-auto").onclick = () => { if (S.drift) return; keep(); driftInfs(); mark("on", "drift"); };
 
+  const suits = (...ids) => S.mix === "ambience" ? !!PLACES[S.scene] : ids.some(i => fits(i).includes(S.scene)); /* may the scene stay? */
   let held = 0; /* sections this scene has stayed */
   const setScene = id => { held = 0; shown(id); S.scene = vis.scene = id; paint(); save(); };
   const nextScene = () => { const all = sceneList.map(s => s.id), i = all.indexOf(S.scene); for (let k = 1; k <= all.length; k++) { const id = all[(i + k) % all.length]; if (S.scenes.includes(id)) return setScene(id); } };
   /* a scene for this influence that was not among the last five: one that suits everything playing if possible, else the one unseen for longest */
   const autoScene = id => {
-    const all = fits(id).filter(x => x !== S.scene), fresh = all.filter(x => !S.shown.slice(-5).includes(x)), both = fresh.filter(x => S.on.every(i => fits(i).includes(x)));
+    const other = fits(id).filter(x => x !== S.scene), heard = S.mix === "ambience" ? other.filter(x => PLACES[x]) : other, any = Object.keys(PLACES).filter(x => x !== S.scene); /* with the music off, a scene that has a sound */
+    const all = heard.length ? heard : any, fresh = all.filter(x => !S.shown.slice(-5).includes(x)), both = fresh.filter(x => S.on.every(i => fits(i).includes(x)));
     setScene((both.length ? both : fresh.length ? fresh : all).sort((a, b) => S.shown.indexOf(a) - S.shown.indexOf(b))[0]);
   };
   const driftScenes = () => { S.auto = true; suit(); if (fits(V.leader).includes(S.scene)) { paint(); save(); } else autoScene(V.leader); };
@@ -194,18 +196,20 @@
   document.addEventListener("pointerdown", e => { if (!e.target.closest(".panel,.ctl")) show(null); else if (!e.target.closest("#support-panel,#support")) heart(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("support-panel").hidden) { heart(false); $("support").focus(); return; } const p = e.key === "Escape" && picks.find(q => q.getAttribute("aria-expanded") === "true"); if (p) { show(null); (small() ? $("settings") : p).focus(); } });
 
+  const levels = () => { if (!eng) return; eng.setVolume(playing && S.mix !== "ambience" ? S.volume / 100 : 0); amb.level(playing && S.mix !== "music" ? S.ambience / 100 : 0); };
   const SL = {
     bpm: v => { $("bpm-v").textContent = v; eng?.setBpm(v); },
     warmth: v => { $("warmth-v").textContent = v + "%"; eng?.setWarmth(v / 100); },
     energy: v => { $("energy-v").textContent = v + "%"; eng?.setEnergy(v / 100); },
     space: v => { $("space-v").textContent = v + "%"; eng?.setSpace(v / 100); },
     vinyl: v => { $("vinyl-v").textContent = v + "%"; eng?.setVinyl(v / 100); },
-    volume: v => { $("volume-v").textContent = v + "%"; eng?.setVolume(v / 100); },
+    volume: v => { $("volume-v").textContent = v + "%"; levels(); },
+    ambience: v => { $("ambience-v").textContent = v + "%"; levels(); }, /* the sound of the scene, silent while paused */
   };
   for (const k in SL) {
     const el = $(k); el.value = S[k]; S[k] = +el.value;
     const run = () => { S[k] = +el.value; el.style.setProperty("--p", (el.value - el.min) / (el.max - el.min) * 100 + "%"); SL[k](S[k]); paint(); };
-    el.oninput = () => { run(); save(); }; run();
+    el.oninput = () => { run(); if (S.mix === { volume: "ambience", ambience: "music" }[k]) setMix("both"); save(); }; /* moving the slider of what is muted brings it back */ run();
   }
   /* the pads: when the leading instrument plays, in half-beats of one bar. With none on, the app writes the melody */
   if (!/^[01]{8}$/.test(S.melody)) S.melody = "00000000";
@@ -218,28 +222,36 @@
   $("pads").onclick = e => { const i = pads.indexOf(e.target); if (i >= 0) setMelody([...S.melody].map((c, k) => k === i ? 1 - c : c).join(""), true); };
   $("melody-auto").onclick = () => { setMelody("00000000", true); pads[0].focus({ focusVisible: false }); };
   setMelody(S.melody);
-  const RESET = { bpm: 60, warmth: 75, volume: 80, energy: 50, space: 50, vinyl: 50 }; /* slow and warm */
+  const RESET = { bpm: 60, warmth: 75, volume: 80, energy: 50, space: 50, vinyl: 50, ambience: 40 }; /* slow and warm */
   $("reset").onclick = () => { for (const k in RESET) { $(k).value = RESET[k]; $(k).oninput(); } setMelody("00000000", true); };
 
   /* ---------- transport ---------- */
-  const status = () => { $("now").textContent = playing ? [now.who, now.key, now.chord].filter(Boolean).join(" · ") || "Tuning up" : "Paused"; };
-  const pump = () => { if (eng && playing) eng.schedule(ctx.currentTime + (document.hidden ? 2.4 : .18)); };
+  const status = () => { $("now").textContent = playing ? S.mix === "ambience" ? PLACES[S.scene] ? `Only the sound of ${vis.SCENES[S.scene].name}` : `${vis.SCENES[S.scene].name} has no sound yet` : [now.who, now.key, now.chord].filter(Boolean).join(" · ") || "Tuning up" : "Paused"; };
+  const pump = () => { if (!eng || !playing) return; const until = ctx.currentTime + (document.hidden ? 2.4 : .18); amb.tune(eng.state.tonic); amb.scene(S.scene); amb.see(document.hidden ? null : V.pass); eng.schedule(until); amb.schedule(until); };
   async function toggle() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) { $("now").textContent = "This browser can't play generated audio."; return; }
-      ctx = new AC({ latencyHint: "playback" }); eng = createEngine(ctx, ctx.destination); spec = new Uint8Array(eng.analyser.frequencyBinCount);
-      eng.setInfluences(S.on, V.leader === "base" ? "" : V.leader); for (const k in SL) SL[k](S[k]); eng.setDrift(S.drift && !S.pin); eng.setPace(slowly()); setMelody(S.melody); eng.begin(); window.lofi = { eng, ctx, vis };
+      ctx = new AC({ latencyHint: "playback" }); eng = createEngine(ctx, ctx.destination); amb = createAmbience(ctx, ctx.destination); eng.state.onBeat = amb.beat; spec = new Uint8Array(eng.analyser.frequencyBinCount);
+      eng.setInfluences(S.on, V.leader === "base" ? "" : V.leader); for (const k in SL) SL[k](S[k]); eng.setDrift(S.drift && !S.pin); eng.setPace(slowly()); setMelody(S.melody); eng.begin(); window.lofi = { eng, amb, ctx, vis };
     }
     clearTimeout(off); playing = !playing; V.playing = playing;
     $("play").dataset.on = playing; $("play").title = playing ? "Pause" : "Play"; $("play").setAttribute("aria-label", $("play").title); status();
     if (playing) {
       try { await ctx.resume(); } catch { }
-      reel.wait(); eng.setVolume(S.volume / 100); pump(); clearInterval(timer); timer = setInterval(pump, 40);
-    } else { reel.rest(); clearInterval(timer); eng.setVolume(0); off = setTimeout(() => ctx.suspend(), 350); }
+      reel.wait(); amb.scene(S.scene, true); /* the scene may have changed during the pause */ levels(); pump(); clearInterval(timer); timer = setInterval(pump, 40);
+    } else { reel.rest(); clearInterval(timer); levels(); off = setTimeout(() => ctx.suspend(), 350); }
   }
   $("play").onclick = toggle;
-  $("reroll").onclick = () => { if (!playing) { opening = false; toggle(); } if (!eng) return; if (!eng.state.fresh && turnFrom === null) turnFrom = heard(); eng.reroll(); };
+  /* what is heard: both, music only, the sound of the scene only. The volumes keep their values; the music plays on unheard, so the picture keeps moving */
+  const MIX = { both: "Music and scene", music: "Music only", ambience: "Scene only" }, mixes = Object.keys(MIX);
+  function setMix(m) {
+    S.mix = MIX[m] ? m : "both"; $("mix").dataset.mix = S.mix; const next = mixes[(mixes.indexOf(S.mix) + 1) % 3];
+    $("mix").title = `${MIX[S.mix]}. Tap for ${MIX[next].toLowerCase()}`; $("mix").setAttribute("aria-label", "Sound: " + MIX[S.mix].toLowerCase());
+    levels(); if (S.mix === "ambience" && playing && S.auto && !S.pin && !PLACES[S.scene]) autoScene(V.leader); if (playing) status(); save();
+  }
+  $("mix").onclick = () => setMix(mixes[(mixes.indexOf(S.mix) + 1) % 3]); setMix(S.mix);
+  $("reroll").onclick = () => { if (S.mix === "ambience") setMix("both"); /* a new tune is there to be heard */ if (!playing) { opening = false; toggle(); } if (!eng) return; if (!eng.state.fresh && turnFrom === null) turnFrom = heard(); eng.reroll(); };
   /* New tune waits for the end of the bar: its button fills from left to right until the new tune is heard */
   let turnFrom = null, filled = 0;
   const heard = () => ctx.currentTime - (ctx.outputLatency || 0);
@@ -313,7 +325,7 @@
       const at = heard(), q = eng.queue, later = [], was = [S.on.join(), S.scene, V.scheme]; let began = false;
       for (const e of q) {
         if (e.t > at) { later.push(e); continue; } if (at - e.t > .5 && !["cast", "chord", "who", "beat", "section", "mood"].includes(e.kind)) continue;
-        if (e.kind === "chord") { now.chord = e.vel; now.key = NOTE[eng.state.tonic] + " " + MODES[eng.state.sec.mode].label; if (V.leader !== e.inf) theme(e.inf); if (S.auto && !S.pin && !opening && (slowly() ? due && (held >= 4 || eng.state.sec.fresh) || !S.on.some(i => fits(i).includes(S.scene)) : due || !fits(e.inf).includes(S.scene))) autoScene(e.inf); due = false; status(); }
+        if (e.kind === "chord") { now.chord = e.vel; now.key = NOTE[eng.state.tonic] + " " + MODES[eng.state.sec.mode].label; if (V.leader !== e.inf) theme(e.inf); if (S.auto && !S.pin && !opening && (slowly() ? due && (held >= 4 || eng.state.sec.fresh) || !suits(...S.on) : due || !suits(e.inf))) autoScene(e.inf); due = false; status(); }
         else if (e.kind === "step") lightPad(e.midi); else if (e.kind === "cast") { sounding = e.vel; if (S.drift && e.vel.join() !== S.on.join()) { S.on = e.vel; suit(); paint(); save(); } } /* the engine moved on to another pair */
         else if (e.kind === "who") { now.who = e.vel; status(); } else if (e.kind === "section") { opening = false; due = began = true; held++; if (S.scenes.length > 1 && !S.pin && !S.auto) nextScene(); } else { if (e.kind === "beat" && playing) reel.beat(); vis.event(e); }
       }

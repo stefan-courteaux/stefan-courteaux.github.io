@@ -79,9 +79,10 @@ button:active,a.ctl:active{transform:translateY(2px)}
 @keyframes hop{0%{transform:translateY(-2px)}20%{transform:translateY(-4px)}45%{transform:translateY(-2px)}60%{transform:none}75%{transform:translateY(-2px)}100%{transform:none}}
 #settings[aria-expanded=true] .open,#settings[aria-expanded=false] .close{display:none}
 
-/* one joined group: play, new tune */
-#transport{right:calc(var(--gut) + 4px);box-shadow:-4px 0 var(--accent),4px 0 var(--last)}
-#transport #play{--b:var(--accent);color:var(--ground);width:calc(var(--bw)*1.5 - 4px)}
+/* one joined group: what you hear, play, new tune */
+#transport{right:calc(var(--gut) + 4px);box-shadow:-4px 0 var(--second),4px 0 var(--last)}
+#transport #play{--b:var(--accent);color:var(--ground);width:calc(var(--bw)*1.5)}
+#mix svg{width:28px;height:22px}#mix[data-mix=music] .rain,#mix[data-mix=ambience] .note{opacity:.3}
 /* fills from the left while the current tune plays out its bar */
 #reroll{position:relative}#reroll svg{position:relative;z-index:1}
 #reroll::before,#reroll::after{content:"";position:absolute;background:color-mix(in srgb,var(--accent) 45%,var(--b))}
@@ -116,14 +117,15 @@ button:active,a.ctl:active{transform:translateY(2px)}
 #infs small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:13px/1.25 Figtree,system-ui,sans-serif}
 #reset,#melody-auto,#color-auto,#scene-auto,#inf-auto{margin:0 0 0 auto;padding:2px 12px;min-height:36px;font-size:16px}
 #sound-panel header,#color-panel header,#scene-panel header,#inf-panel header{align-items:center}
-.row{display:grid;grid-template-columns:1fr auto;margin:0 4px 6px}
-#melody{align-items:center;margin-bottom:0;grid-template-rows:44px}#melody>:first-child{font:500 18px/1.2 var(--px)}#melody-auto[hidden],#melody-v[hidden]{display:none}
+#melody{display:grid;grid-template:44px auto/1fr auto;align-items:center;margin:0 4px}#melody>:first-child{font:500 18px/1.2 var(--px)}#melody-auto[hidden],#melody-v[hidden]{display:none}
 #pads{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:6px -4px 0}
 #pads button{min-width:0;min-height:36px;padding:0;touch-action:manipulation}
 #pads .now{--b:color-mix(in srgb,var(--soft) 60%,var(--ink))}#pads .now[aria-pressed=true]{--b:var(--ink)}
-.row:last-child{margin-bottom:-2px}
+/* name, slider and value on one line; on low screens the lines move closer, and the panel scrolls if that is not enough */
+.line{display:grid;grid-template-columns:74px minmax(0,1fr) 44px;align-items:center;gap:0 10px;height:46px;margin:0 4px}.line output{text-align:right}
+@media(max-height:720px){.line{height:40px}}
 label{font-size:18px}output{font-variant-numeric:tabular-nums}
-input[type=range]{grid-column:1/-1;appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;--t:linear-gradient(90deg,var(--ground) 2px,transparent 2px) 0 0/10px 100%,linear-gradient(90deg,var(--accent) var(--p,50%),var(--soft) var(--p,50%))}
+input[type=range]{touch-action:pan-y;appearance:none;-webkit-appearance:none;width:100%;height:40px;margin:0;background:none;cursor:pointer;--t:linear-gradient(90deg,var(--ground) 2px,transparent 2px) 0 0/10px 100%,linear-gradient(90deg,var(--accent) var(--p,50%),var(--soft) var(--p,50%))}
 input::-webkit-slider-runnable-track{height:16px;background:var(--t)}
 input::-moz-range-track{height:16px;background:var(--t)}
 input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:32px;margin-top:-8px;background:var(--ink);border:0;border-radius:0;box-shadow:inset -4px -4px var(--accent)}
@@ -131,9 +133,9 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
 
 /* every button is --bw wide, play half as wide again; those at the ends of a group are 4px narrower because the group adds a 4px edge there, and the padding keeps their icons centred */
 #player{--bw:52px}
-#corner #support,#corner #full,#look #sound-pick,#modes #pin,#transport #reroll{width:calc(var(--bw) - 4px)}
+#corner #support,#corner #full,#look #sound-pick,#modes #pin,#transport #mix,#transport #reroll{width:calc(var(--bw) - 4px)}
 #corner:has(#full[hidden]) #support{width:calc(var(--bw) - 8px);padding:0}
-#support{padding:0 4px 0 0}#sound-pick,#play,#settings{padding-right:4px}#full,#pin,#reroll{padding-left:4px}
+#support{padding:0 4px 0 0}#sound-pick,#mix,#settings{padding-right:4px}#full,#pin,#reroll{padding-left:4px}
 
 /* the heart's menu hangs under its own corner on every screen size */
 #player #support-panel{--w:264px;left:auto;right:var(--gut);top:calc(var(--gut) + 68px);bottom:auto;max-height:calc(100% - var(--gut)*2 - 136px);padding:12px}
@@ -164,7 +166,10 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
   #infs{grid-template-columns:repeat(2,minmax(0,1fr))}
   #infs button{gap:8px;padding:4px}#infs svg{width:32px;height:32px;padding:3px}#infs b{font-size:16px}#infs small{display:none}
 }
-@media(max-width:350px){#player{--bw:44px}}
+/* six buttons and a half next to each other */
+@media(max-width:390px){#player{--bw:50px}}
+@media(max-width:368px){#player{--bw:48px}}
+@media(max-width:350px){#player{--bw:42px}}
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important}#look .ctl{animation:none!important}
   /* a still dot marks what is on Auto, in place of the hops */
@@ -198,6 +203,7 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
     <canvas id="motes" aria-hidden="true" hidden></canvas>
   </div>
   <div id="transport" role="group" aria-label="Playback">
+    <button type="button" class="ctl" id="mix"><svg viewBox="0 0 14 11" aria-hidden="true" shape-rendering="crispEdges"><path class="note" d="M2 0h4v2h-2v6h-1v1h-3v-3h2z"/><path class="rain" d="M9 2h3v1h1v1h1v2h-7v-2h1v-1h1zM7 7h1v2h-1zM10 8h1v2h-1zM13 7h1v2h-1z"/></svg></button>
     <button type="button" class="ctl" id="play" aria-label="Play" title="Play" data-on="false"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path class="go" d="M1 0h2v1h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1h-2v1h-2z"/><path class="stop" d="M1 0h3v10h-3zM6 0h3v10h-3z"/></svg></button>
     <button type="button" class="ctl" id="reroll" aria-label="New tune" title="New tune"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 0h1v1h2v1h1v1h2v1h1v2h-1v1h-2v1h-1v1h-2v1h-1zM8 0h2v10h-2z"/></svg></button>
   </div>
@@ -221,16 +227,18 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
   </section>
   <section class="panel" id="sound-panel" aria-label="Sound" hidden>
     <header><h2>Sound</h2><button type="button" id="reset" title="Back to a slow, warm mix">Reset</button></header>
-    <div class="row"><label for="bpm">Tempo</label><span><output id="bpm-v" for="bpm"></output> bpm</span><input type="range" id="bpm" min="50" max="120" value="60"></div>
-    <div class="row"><label for="energy">Energy</label><output id="energy-v" for="energy"></output><input type="range" id="energy" min="0" max="100" value="50"></div>
-    <div class="row"><label for="warmth">Warmth</label><output id="warmth-v" for="warmth"></output><input type="range" id="warmth" min="0" max="100" value="55"></div>
-    <div class="row"><label for="space">Space</label><output id="space-v" for="space"></output><input type="range" id="space" min="0" max="100" value="50"></div>
-    <div class="row"><label for="vinyl">Vinyl</label><output id="vinyl-v" for="vinyl"></output><input type="range" id="vinyl" min="0" max="100" value="35"></div>
-    <div class="row"><label for="volume">Volume</label><output id="volume-v" for="volume"></output><input type="range" id="volume" min="0" max="100" value="75"></div>
-    <div class="row" id="melody" role="group" aria-label="Melody: tap when the lead should play"><span>Melody</span><span id="melody-v">Auto</span><button type="button" id="melody-auto" title="Let the app write the melody" hidden>Auto</button><div id="pads"></div></div>
+    <div class="line" title="Beats per minute"><label for="bpm">Tempo</label><input type="range" id="bpm" min="50" max="120" value="60"><output id="bpm-v" for="bpm"></output></div>
+    <div class="line"><label for="energy">Energy</label><input type="range" id="energy" min="0" max="100" value="50"><output id="energy-v" for="energy"></output></div>
+    <div class="line"><label for="warmth">Warmth</label><input type="range" id="warmth" min="0" max="100" value="55"><output id="warmth-v" for="warmth"></output></div>
+    <div class="line"><label for="space">Space</label><input type="range" id="space" min="0" max="100" value="50"><output id="space-v" for="space"></output></div>
+    <div class="line"><label for="vinyl">Vinyl</label><input type="range" id="vinyl" min="0" max="100" value="35"><output id="vinyl-v" for="vinyl"></output></div>
+    <div class="line" title="How loud the music is"><label for="volume">Music</label><input type="range" id="volume" min="0" max="100" value="75"><output id="volume-v" for="volume"></output></div>
+    <div class="line" title="How loud the sound of the scene is"><label for="ambience">Scene</label><input type="range" id="ambience" min="0" max="100" value="40"><output id="ambience-v" for="ambience"></output></div>
+    <div id="melody" role="group" aria-label="Melody: tap when the lead should play"><span>Melody</span><span id="melody-v">Auto</span><button type="button" id="melody-auto" title="Let the app write the melody" hidden>Auto</button><div id="pads"></div></div>
   </section>
 </div>
 <script src="music.js"></script>
+<script src="ambience.js"></script>
 <script src="scenes.js"></script>
 <script src="app.js"></script>
 </body>

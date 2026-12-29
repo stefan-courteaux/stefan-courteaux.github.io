@@ -328,7 +328,7 @@ function createVisuals(canvas) {
       },
       note(e) { const p = clamp((e.midi - 55) / 34, 0, 1), s = this.side = -(this.side || 1); this.lit[Math.round(p * (Math.floor(W / 11) - 1))] = 1; this.lit[Math.round(p * 15)] = 1; this.hum = 1; P.push({ x: W / 2 + s * 27 - 2, y: H * (W > 130 ? .74 : .66) - 30, vx: s * (4 + R() * 6), vy: -7 - p * 9, life: 2, c: css(PRGB[e.inf][5]), spr: NOTE_SPR[R() * 2 | 0] }); } },
 
-    arcade: { name: "Game", x: 0, last: 0, h: 0, vy: 0, on: true, mode: "run", bub: 0, coins: [], got: 0, marks: [{ c: -9, th: 0 }], turn: -1, flat: {}, boxes: {}, bump: 0, cape: null, fire: null, rested: -99, run: 0, seenKick: 0,
+    arcade: { name: "Game", x: 0, last: 0, h: 0, vy: 0, on: true, mode: "run", bub: 0, coins: [], got: 0, marks: [{ c: -9, th: 0 }], turn: -1, flat: {}, boxes: {}, bump: 0, cape: null, fire: null, rested: -99, run: 0, seenKick: 0, jumps: 0, lands: 0, bubbles: 0, steps: 0, foot: 0,
       /* an endless platformer. The level comes in chunks of 96 pixels, each with one feature at a fixed spot; notes add coins at their pitch, the kick makes the hero hop for them,
          a new section is a new level, and a quiet one starts with a rest by the fire */
       kind(c) { return c < 2 ? "" : this.fire === c ? "fire" : ["slime", "box", "gap", "steps", "pipe", "slime", "gap", "box"][(c + Math.floor(c / 8) * 3) % 8]; },
@@ -346,15 +346,17 @@ function createVisuals(canvas) {
         const hop = V.kick > this.seenKick + .2; this.seenKick = V.kick;
         for (let left = V.playing ? go : 0; left > 0; left -= .02) { const s = Math.min(.02, left), c = Math.floor(this.x / 96), u = mod(this.x, 96), k = this.kind(c); if (!rest) this.x += 30 * s;
           if (this.mode === "bubble") { this.bub += s; this.h += (30 + Math.sin(this.bub * 4) * 2 - this.h) * Math.min(1, s * 3); if (this.bub > 1.2 && u > 2 && u < 16) { this.mode = "run"; this.vy = 0; this.on = false; spark(hx, gy - this.h - 6, 10, C[6], 26); } continue; }
-          const jump = v => { this.vy = v; this.on = false; };
+          const jump = v => { this.vy = v; this.on = false; this.jumps++; };
           if (this.on && !rest) { const at = { slime: 26, gap: 38, pipe: 37, steps: 35, box: 43 }[k], oops = k === "gap" && hash(c + 5) > .66; /* now and then the hero misjudges it */
             if (at && !oops && u >= at && u < at + 3) jump(k === "gap" ? 86 : 80); else if (k === "steps" && this.h === 14 && u >= 55) jump(78);
             else if (hop && left === go && (u >= 82 || (u < 6 && k !== "slime"))) { const q = this.coins.find(q => !q.got && q.x > this.x + 6 && q.x < this.x + 22 && q.h > 12); if (q) jump(clamp(Math.sqrt(360 * Math.max(6, q.h - 6)), 60, 100)); } }
           const was = this.h; if (!this.on) { this.vy -= 180 * s; this.h += this.vy * s; }
           if (k === "slime" && u > 45 && u < 57 && this.vy < 0 && this.h < 7 && this.h > 1 && !this.flat[c]) { this.flat[c] = V.t; jump(58); this.h = 7; spark(hx + 2, gy - 4, 6, C[6], 20); }
           if (k === "box" && !this.boxes[c] && u > 45 && u < 60 && this.vy > 0 && this.h + 13 > 21) { this.boxes[c] = V.t; this.vy = -12; this.h = Math.min(this.h, 8); }
-          const f = this.floor(this.x, was + 1); if (!this.on && this.vy <= 0 && f > -9 && this.h <= f && was >= f - 3) { this.h = f; this.vy = 0; this.on = true; } else if (this.on && f < this.h - 1) { this.on = false; this.vy = 0; }
-          if (this.h < -26) { this.mode = "bubble"; this.bub = 0; this.vy = 0; } }
+          const f = this.floor(this.x, was + 1); if (!this.on && this.vy <= 0 && f > -9 && this.h <= f && was >= f - 3) { if (this.vy < -20) this.lands++; this.h = f; this.vy = 0; this.on = true; } else if (this.on && f < this.h - 1) { this.on = false; this.vy = 0; }
+          if (this.h < -26) { this.mode = "bubble"; this.bub = 0; this.vy = 0; this.bubbles++; } }
+        const foot = Math.floor(this.x / 10); if (foot !== this.foot) { this.foot = foot; if (this.on && this.mode === "run") this.steps++; }
+        V.pass = { jumps: this.jumps, lands: this.lands, bubbles: this.bubbles, steps: this.steps, fire: this.fire === null ? 0 : clamp(1.2 - Math.abs(this.fire * 96 + 54 - this.x) / 70, 0, 1) }; /* for the ear, see PLACES.arcade */
         const cam = Math.round(this.x) - hx, c0 = Math.floor(cam / 96), here = this.theme(Math.floor((this.x + W * .2) / 96));
         for (const o of [this.flat, this.boxes]) for (const k in o) if (k < c0 - 1) delete o[k];
         /* the look of each level: sky top, sky low, back, ground, ground top */
@@ -427,7 +429,7 @@ function createVisuals(canvas) {
         for (let l = 0; l < 2; l++) { const bw = l ? 17 : 12, n = Math.ceil(W / bw) + 1; for (let i = 0; i < n; i++) { const hb = V.bands[Math.floor(i / n * 20)], h = Math.round(H * (l ? .2 : .4) + hash(i + l * 40) * H * .26), x = i * bw; px(x, gy - h, bw - 1, h, l ? C[4] : C[3]); if (hash(i + 5) > .7) px(x + bw / 2, gy - h - 6, 1, 6, l ? C[4] : C[3]);
           const f = Math.floor((h - 4) / 5), cw = Math.floor((bw - 3) / 3); for (let r = 0; r < f; r++) for (let c = 0; c < cw; c++) { const lit = (f - r) / f < hb * 1.35; if (lit || hash(i * 91 + r * 7 + c + l * 13) > .72) px(x + 2 + c * 3, gy - h + 3 + r * 5, 2, 3, lit ? C[5] : css(mix(pal[l ? 4 : 3], pal[1], .45))); } } }
         const nx = Math.round(W * .62), ny = Math.round(H * .3), on = V.kick > .15 || Math.floor(V.t * 3) % 7; px(nx + 8, ny + 18, 2, H * .2, C[4]); px(nx, ny, 18, 18, on ? C[5] : C[3]); px(nx + 1, ny + 1, 16, 16, css(mix(pal[4], [0, 0, 0], .3))); if (on) icon(V.leader, nx + 4, ny + 4);
-        const tx = mod(V.go * 26, W + 260) - 110; px(0, gy - 5, W, 1, C[4]); for (let k = 0; k < 4; k++) { px(tx + k * 25, gy - 14, 24, 9, C[2]); px(tx + k * 25, gy - 14, 24, 2, C[6]); for (let j = 0; j < 4; j++) px(tx + k * 25 + 2 + j * 6, gy - 11, 4, 3, C[5]); }
+        const tx = mod(V.go * 26, W + 260) - 110; V.pass = [clamp((tx + 50) / W * 2 - 1, -1, 1), clamp(Math.min(tx + 100, W - tx) / 50, 0, 1)]; /* the train is heard while it is seen */ px(0, gy - 5, W, 1, C[4]); for (let k = 0; k < 4; k++) { px(tx + k * 25, gy - 14, 24, 9, C[2]); px(tx + k * 25, gy - 14, 24, 2, C[6]); for (let j = 0; j < 4; j++) px(tx + k * 25 + 2 + j * 6, gy - 11, 4, 3, C[5]); }
         px(0, gy, W, H, css(mix(pal[4], [6, 6, 16], .45)));
         const im = g.getImageData(0, Math.max(0, 2 * gy - H), W, Math.min(gy, H - gy)), d = im.data, dst = g.getImageData(0, gy, W, H - gy), e = dst.data;
         for (let y = 0; y < H - gy; y++) { const sh = Math.round(Math.sin(y * 1.3 + V.t * 3) * (1 + V.low * 3)); for (let x = 0; x < W; x++) { const s = ((im.height - 1 - y) * W + clamp(x + sh, 0, W - 1)) * 4, q = (y * W + x) * 4; for (let k = 0; k < 3; k++) e[q + k] = e[q + k] * .5 + d[s + k] * .42; } } g.putImageData(dst, 0, gy);
@@ -864,7 +866,7 @@ function createVisuals(canvas) {
         return this.worlds[a] = { a, id: infAt(a), seeds, land: ["shores", "isles", "one", "bands", "ice"][a * 2 % 5], sky: ["moon", "", "ring", "moons"][a % 4], map: null };
       },
       draw() {
-        const since = Math.max(0, V.beat - V.beat0), p = since % 32, age = V.turns + Math.floor(since / 32), ease = q => { q = clamp(q, 0, 1); return q * q * (3 - 2 * q); }, wide = W > 130;
+        const since = Math.max(0, V.beat - V.beat0), p = since % 32, age = V.turns + Math.floor(since / 32), ease = q => { q = clamp(q, 0, 1); return q * q * (3 - 2 * q); }, wide = W > 130; V.pass = p; /* for the ear, see PLACES.cataclysm */
         const R0 = Math.min(W * .44, H * .41), cx = Math.round(W / 2), cy = Math.round(H * (wide ? .48 : .45)), r = R0 * .56, night = [10, 8, 24], dark = ease((p - 12) / 4) * (1 - ease((p - 28.5) / 3));
         sky(mix(mix(pal[0], night, .7), night, dark * .75), mix(mix(pal[1], night, .6), night, dark * .8), 0, H, 9); stars(wide ? 45 : 60, H, 0);
         /* the serpent that eats its own tail: a quiet frame, lit only by the melody */
@@ -963,7 +965,7 @@ function createVisuals(canvas) {
       for (let i = 0; i < 24; i++) { let v = 0; if (spec && V.playing) { const a = Math.floor(1.5 * 1.24 ** i), b = Math.max(a + 1, Math.floor(1.5 * 1.24 ** (i + 1))); for (let k = a; k < b; k++) v = Math.max(v, spec[Math.min(k, spec.length - 1)] / 255); v = clamp((v - .36) * 1.3 * (1 + i * .024), 0, 1) ** 1.35; } else v = .07 + .05 * Math.sin(V.t * .8 + i * .6); V.bands[i] += (v - V.bands[i]) * Math.min(1, dt * (v > V.bands[i] ? 22 : 7)); }
       V.low = (V.bands[0] + V.bands[1] + V.bands[2]) / 3; V.mid = V.bands[10]; V.high = V.bands[19];
       pal = pal.map((c, i) => mix(c, PRGB[V.scheme][i], Math.min(1, dt * 1.6))); C = pal.map(css);
-      SCENES[cur].draw(); particles(dt); finish();
+      V.pass = null; SCENES[cur].draw(); particles(dt); finish();
       const gone = (performance.now() - melt) / 700;
       if (old && gone < 1 && old.width === W && old.height === H) {
         const a = g.buf, b = new Uint32Array(old.data.buffer);

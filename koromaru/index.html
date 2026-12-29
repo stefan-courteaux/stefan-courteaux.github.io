@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koromaru: freelance IT, apps and teaching</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Koromaru is a one-person company in Aalst, Belgium: freelance IT, home-made apps and teaching at HOGENT.">
+<meta name="theme-color" content="#3a2740">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23241c35' d='M0 0h12v12H0z'/%3E%3Cpath fill='%23fbe7b8' d='M4 1h4v1h2v2h1v4h-1v2H8v1H4v-1H2V8H1V4h1V2h2z'/%3E%3Cpath fill='%23ef6f5e' d='M3 4h2v1h2V4h2v2H8v1H7v1H5V7H4V6H3z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Pixelify+Sans:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ground:#241c35;--soft:#47335a;--accent:#ffce7a;--coral:#ef6f5e;--ink:#fff1d0;--gut:max(20px,5vw);--px:"Pixelify Sans","Courier New",monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.btn{font-family:var(--px);font-variant-ligatures:none;line-height:1.1;margin:0}
+h1{font-size:clamp(52px,9vw,104px);font-weight:600}
+h2{font-size:34px;font-weight:600}
+h3{font-size:25px;font-weight:500}
+p{margin:0;text-wrap:pretty}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:7px}
+
+/* hero: the drawing fills it, the words stand in its sky */
+#hero{position:relative;height:clamp(560px,88vh,860px);overflow:hidden;background:#3a2740}
+#hero canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#hero div{position:relative;padding:calc(var(--gut) * .8) var(--gut);max-width:760px;text-shadow:2px 0 #3a2740,-2px 0 #3a2740,0 2px #3a2740,0 -2px #3a2740,3px 3px #3a2740}
+#hero p{font-size:clamp(18px,2vw,22px);line-height:1.45;margin:10px 0 24px;max-width:min(21em,48vw)}
+/* same chunky corners as the app's buttons */
+.btn{--b:var(--accent);display:inline-block;margin:4px;padding:11px 18px;font-size:20px;color:var(--ground);background:var(--b);text-decoration:none;text-shadow:none;box-shadow:0 -4px var(--b),0 4px var(--b),-4px 0 var(--b),4px 0 var(--b)}
+.btn:hover{color:var(--ground);filter:brightness(1.1)}
+.btn:active{transform:translateY(2px)}
+
+section{padding:72px var(--gut);max-width:1240px;margin:auto}
+#work{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px}
+#work svg{display:block;width:60px;height:60px;margin-bottom:18px}
+#work p{margin-top:10px}
+.band{background:#32264a}
+#app{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:56px;align-items:center}
+#app img{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;margin:4px 0;box-shadow:0 -4px #3a2740,0 4px #3a2740,-4px 0 #3a2740,4px 0 #3a2740}
+#app p,#contact p{margin-top:14px;max-width:38em}
+#contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px}
+@media(max-width:760px){
+  section{padding-block:52px}
+  #hero p{max-width:none}
+  #work,#app,#contact{grid-template-columns:minmax(0,1fr);gap:40px}
+  #work article{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:18px}
+  #work svg{width:48px;height:48px;margin:0;grid-row:1/3}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header id="hero">
+  <canvas id="view" role="img" aria-label="Pixel art: a dog walks at dusk past a server house, a giant phone and a school"></canvas>
+  <div>
+    <h1>Koromaru</h1>
+    <p>Freelance IT, home-made apps and teaching.</p>
+    <a class="btn" href="#contact">Get in touch</a>
+  </div>
+</header>
+
+<main>
+  <section id="work" aria-label="What I do">
+    <article>
+      <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8c5a7c" d="M1 0h10v12H1z"/><path fill="#241c35" d="M2 1h8v2H2zM2 5h8v2H2zM2 9h8v2H2z"/><path fill="#ffce7a" d="M3 2h1V1H3zM3 6h1V5H3zM3 10h1V9H3z"/><path fill="#ef6f5e" d="M5 1h1v1H5zM5 9h1v1H5z"/><path fill="#fff1d0" d="M7 2h2v1H7zM7 6h2v1H7zM7 10h2v1H7z"/></svg>
+      <h3>Freelance IT</h3>
+      <p>Consultancy and programming for a single question or a whole project.</p>
+    </article>
+    <article>
+      <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff1d0" d="M2 0h8v12H2z"/><path fill="#5b3a5e" d="M3 1h6v9H3z"/><path fill="#ef6f5e" d="M4 3h1V2H4zM4 3h4v2H7v1H5V5H4zM7 2h1v1H7z"/><path fill="#ffce7a" d="M4 8h4v1H4z"/><path fill="#8c5a7c" d="M5 11h2v1H5z"/></svg>
+      <h3>Apps</h3>
+      <p>Small apps of my own, made with care and a sense of play.</p>
+    </article>
+    <article>
+      <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff1d0" d="M5 1h2v1h2v1h2v1h1v1h-1v1H9v1H7v1H5V7H3V6H1V5H0V4h1V3h2V2h2z"/><path fill="#8c5a7c" d="M3 8h1v1h4V8h1v3H8v1H4v-1H3z"/><path fill="#ffce7a" d="M10 6h1v4h-1z"/><path fill="#ef6f5e" d="M10 10h1v2h-1z"/></svg>
+      <h3>Teaching</h3>
+      <p>I teach at HOGENT, University of Applied Sciences and Arts.</p>
+    </article>
+  </section>
+
+  <div class="band"><section id="app">
+    <img src="lofi-drift.png" width="64" height="64" alt="Pixel art of a small cat walking under a big moon with a heart in it">
+    <div>
+      <h2>Lo-fi Drift</h2>
+      <p>A web app that composes mellow lo-fi music while you listen and draws it as chunky pixel art. You pick the influences and the scenery, or let it drift.</p>
+      <p><strong>Lo-fi Drift is free.</strong> If you enjoy it, you can leave a tip: a one-off amount of your choice, in euros (EUR). A tip is voluntary and unlocks nothing extra.</p>
+      <p>Tips are paid on a secure page by Stripe, and I never see your card details.</p>
+    </div>
+  </section></div>
+
+  <section id="contact">
+    <div>
+      <h2>Contact</h2>
+      <p>For a project or questions:</p>
+      <p><a href="mailto:koromaru.bv@proton.me">koromaru.bv@proton.me</a></p>
+      <p>Koromaru BV<br>Hekelgemstraat 82<br>9320 Aalst, Belgium<br>VAT <a href="https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?ondernemingsnummer=1044800559">BE1044800559</a></p>
+    </div>
+    <div>
+      <h2>Privacy</h2>
+      <p>This page sets no cookies and does not track you. It is hosted by GitHub, and its lettering comes from Google Fonts, so both receive your IP address when you visit. If you leave a tip, Stripe handles your payment details under its <a href="https://stripe.com/privacy">privacy policy</a>. If you write to me, I use your details only to answer you.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+{
+  /* The drawing: a dusk landscape painted once per size, with a dog that walks past three places and sits down at each for a while. */
+  const view = document.getElementById("view"), out = view.getContext("2d"), back = document.createElement("canvas"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+  const DOG = [
+    "...............kk.......|..............kkkbbw....|..............kbcebww...|..............kbbccwwwn.|...b.........bkccccwwww.|..bbbbbkbbbkbbrccwwwwp..|.bbbbkkbbblkkbrrrww..p..|..bbbbkblbbbbbwrrrw.....|..bbblblbkkblwwrrww.....|..bbbbbkbkbblbwwwww.....|...bkb.bbbblwwwww.......|...bb...lll.wwww........",
+    ".......kk........|......kkkbbw.....|......kbcebww....|......kbbccwwwn..|.....bkccccwwww..|.....bbrccwwwpp..|.....bbrrrww.pp..|.....kbrrrrww....|....bkbwwwwww....|....kbbbwwwww....|...bbbblcwwcc....|..bbblbbccwcc....|..bkbbkbcc.cc....|..bbkbcccc.cc....|..bbbccccw.ww....|...bbwwwwww.ww..."];
+  const COAT = { b: "#8796b3", l: "#b4c0d6", k: "#2b2d42", w: "#fbf6ea", c: "#c8743a", e: "#7fe0ff", n: "#16161f", p: "#ff7f93", r: "#ef6f5e" };
+  let W = 0, H = 0, gy = 0, g = out, spots = [], x = 0, wait = 3, next = 0, t = 0, last = 0, seen = true, timer = 0;
+  const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const disc = (cx, cy, r, c) => { for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r - j * j + r * .5)); px(cx - w, cy + j, w * 2 + 1, 1, c); } };
+  const bits = (s, x, y) => s.split("|").forEach((row, j) => [...row].forEach((c, i) => { if (COAT[c]) px(x + i, y + j, 1, 1, COAT[c]); }));
+
+  /* the three places; lit from 0 to 1 */
+  const DARK = "#2d1f33", WALL = "#5b3a5e", SIDE = "#47294b", CREAM = "#fbe7b8", GOLD = "#ffce7a", CORAL = "#ef6f5e", OFF = "#3a2740";
+  const places = [
+    (x, on) => { /* server house */
+      px(x - 13, gy - 34, 26, 34, WALL); px(x + 9, gy - 34, 4, 34, SIDE); px(x - 15, gy - 36, 30, 2, DARK); px(x + 5, gy - 48, 1, 12, DARK); px(x + 2, gy - 46, 7, 1, DARK); px(x + 3, gy - 43, 5, 1, DARK);
+      for (let r = 0; r < 4; r++) { px(x - 10, gy - 31 + r * 7, 16, 5, DARK); for (let k = 0; k < 6; k++) px(x - 8 + k * 2, gy - 29 + r * 7, 1, 1, on && hash(r * 9 + k + Math.floor(t * 3 + hash(r + k) * 9)) > .4 ? [GOLD, CORAL, "#7fe0ff"][(r + k) % 3] : OFF); } px(x + 5, gy - 49, 1, 1, on && t % 1.6 < .8 ? CORAL : OFF); },
+    (x, on) => { /* giant phone */
+      px(x - 11, gy - 42, 22, 41, DARK); px(x - 10, gy - 43, 20, 43, DARK); px(x - 9, gy - 39, 18, 33, on ? "#8c5a7c" : OFF); px(x - 2, gy - 4, 4, 2, WALL); px(x - 2, gy - 41, 4, 1, WALL);
+      if (on) { for (let k = 0; k < 9; k++) px(x - 7 + k % 3 * 5, gy - 20 + (k / 3 | 0) * 4, 4, 3, [GOLD, CREAM, "#f4b896"][(k * 2 + (k / 3 | 0)) % 3]); const up = Math.sin(t * 3) > 0 ? 1 : 0; ["11.11", "11111", "11111", ".111.", "..1.."].forEach((r, j) => [...r].forEach((c, i) => { if (c === "1") px(x - 5 + i * 2, gy - 36 + j * 2 - up, 2, 2, CORAL); })); } },
+    (x, on) => { /* school */
+      px(x - 17, gy - 22, 34, 22, WALL); px(x - 19, gy - 24, 38, 2, DARK); px(x - 7, gy - 34, 14, 34, SIDE); for (let k = 0; k < 9; k++) px(x - 9 + k, gy - 35 - k * .8, 19 - k * 2, 1, DARK); px(x, gy - 52, 1, 10, DARK); px(x + 1, gy - 52 + (on && t % 1 < .5 ? 1 : 0), 6, 4, CORAL);
+      disc(x, gy - 28, 3, on ? CREAM : OFF); px(x, gy - 30, 1, 3, DARK); px(x, gy - 28, 2, 1, DARK); for (const wx of [-15, 11]) for (const wy of [-19, -10]) { px(x + wx, gy + wy, 4, 6, on ? GOLD : OFF); px(x + wx, gy + wy + 3, 4, 1, WALL); } for (const wx of [-10.4, 8]) px(x + wx, gy - 19, 1, 1, SIDE); px(x - 3, gy - 11, 6, 11, on ? GOLD : DARK); px(x, gy - 11, 1, 11, DARK); }];
+
+  const paint = () => { /* everything that stands still */
+    g = back.getContext("2d"); const sky = ["#3a2740", "#5b3b4e", "#8a5560", "#b8736a", "#dd9376", "#eda184"];
+    for (let y = 0; y < gy; y++) for (let k = 0; k < 4; k++) { const q = y / gy * 5, i = Math.min(5, Math.floor(q)), c = q - i > (BAYER[y % 4 * 4 + k] + .5) / 16 ? Math.min(5, i + 1) : i; g.fillStyle = sky[c]; for (let x = k; x < W; x += 4) g.fillRect(x, y, 1, 1); }
+    for (let i = 0; i < W * .3; i++) px(hash(i) * W, hash(i + 99) * gy * .45, 1, 1, i % 3 ? "#c9a08c" : CREAM);
+    const big = W > 150, mx = Math.round(W * (big ? .74 : .66)), r = big ? 21 : 17, my = Math.round(big ? H * .3 : H * .5); disc(mx, my, r + 3, "#f4b896"); disc(mx, my, r, CREAM);
+    for (const [q, h, w] of [[.03, .47, 26], [.5, .36, 20], [.85, .5, 30]]) { px(W * q, H * h, w, 2, "#f4b896"); px(W * q + 5, H * h - 1, w * .5, 1, "#f4b896"); }
+    for (let x = 0; x < W; x++) { px(x, gy - 17 + Math.sin(x * .045 + 1) * 5 + Math.sin(x * .11) * 2, 1, H, "#a56a70"); } for (let x = 0; x < W; x++) px(x, gy - 8 + Math.sin(x * .07 + 4) * 3, 1, H, "#875a66");
+    px(0, gy, W, H, "#241c35"); px(0, gy, W, 1, "#47335a"); for (let i = 0; i < W / 9; i++) { px(hash(i + 5) * W, gy + 4 + hash(i + 50) * (H - gy - 5), 3 + hash(i) * 4, 1, "#47335a"); px(i * 9 + hash(i + 7) * 6, gy - 2, 1, 2, "#47335a"); } g = out; };
+
+  const draw = () => {
+    out.drawImage(back, 0, 0); const at = calm.matches ? 1 : wait > 0 ? next : -1;
+    places.forEach((f, i) => f(spots[i], calm.matches || i === at || i < next));
+    const y = gy + 5, tail = (tx, ty, lift) => { for (let k = 0; k < 7; k++) { const h = [2, 3, 3, 3, 3, 2, 2][k], yy = ty - lift * (k / 6) ** 1.4; px(tx - k, yy, 1, h, k > 4 ? COAT.w : k === 2 || k === 3 ? COAT.k : COAT.b); } };
+    if (at >= 0) { const dx = calm.matches ? spots[1] - 34 : x; px(dx + 1, y, 16, 1, "#1a1428"); tail(dx + 2, y - 4, 2 + (Math.floor(t * 5) % 2) * 2); bits(DOG[1], dx, y - 16); }
+    else { const a = t * 7, bob = Math.abs(Math.sin(a)) * 1.3, top = y - 17 - bob; px(x + 2, y, 18, 1, "#1a1428"); const leg = (lx, ph, far) => { const sw = Math.sin(a + ph) * 3, len = 5 - Math.max(0, Math.cos(a + ph)) * 1.6 + bob; for (let q = 0; q <= len; q++) px(x + lx + sw * q / 5, top + 11 + q, 2, 1, q > len - 2.5 ? (far ? "#c9c3bd" : COAT.w) : far ? "#8a4d2a" : COAT.c); }; leg(4, 3.4, 1); leg(15, .4, 1); leg(2, 0, 0); leg(13, 2.9, 0); tail(x + 2, top + 5, 4 + Math.sin(a * 2) * 2); bits(DOG[0], x, top); } };
+
+  const step = now => { timer = 0; if (!seen || document.hidden) return; timer = requestAnimationFrame(step); if (now - last < 40) return; const dt = Math.min(.1, (now - last) / 1000); last = now; t += dt;
+    if (wait > 0) { wait -= dt; if (wait <= 0) next++; } else { x += dt * 19; if (next < 3 && x >= spots[next] - 8) { x = spots[next] - 8; wait = 4.5; } if (x > W + 12) { x = -30; next = 0; } } draw(); };
+  const go = () => { if (calm.matches) draw(); else if (!timer) timer = requestAnimationFrame(step); };
+  new ResizeObserver(() => { const w = view.clientWidth, h = view.clientHeight, s = Math.max(3, Math.round(w / 200)); W = Math.ceil(w / s); H = Math.ceil(h / s); for (const c of [view, back]) { c.width = W; c.height = H; } gy = H - (W > 150 ? 20 : 26); spots = [.2, .5, .8].map(q => Math.round(W * q)); if (next < 3 && wait > 0) x = spots[next] - 8; else next = spots.filter(q => q - 8 <= x).length; paint(); draw(); go(); }).observe(view);
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) go(); }).observe(view);
+  document.addEventListener("visibilitychange", go); calm.addEventListener("change", go);
+}
+</script>
+</body>
+</html>

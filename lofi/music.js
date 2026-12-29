@@ -206,12 +206,12 @@ function createEngine(ctx, dest) {
   }
 
   /* plucked strings: Karplus-Strong, rendered once per note and cached */
-  const STR = {
+  const STR = { /* soft: seconds the pluck takes to swell, so that it does not hit hard; lv: level */
     koto:  { b: .3, T: 2.0, br: .85, pick: .1 },  tres: { b: .4, T: 1.1, br: .75, pick: .13 },
     nylon: { b: .5, T: 1.7, br: .3, pick: .3 },   kora: { b: .4, T: 1.6, br: .6, pick: .2 },
     oud:   { b: .5, T: 1.0, br: .5, pick: .07 },  harp: { b: .5, T: 2.4, br: .35, pick: .5 },
     steel: { b: .38, T: 2.2, br: .65, pick: .12 },
-    sitar: { b: .2, T: 2.4, br: .9, pick: .09, buzz: 1 }, tanpura: { b: .18, T: 3.6, br: .6, pick: .3, buzz: .7 },
+    sitar: { b: .34, T: 2.4, br: .4, pick: .18, buzz: .5, soft: .014, lv: .45 }, tanpura: { b: .18, T: 3.6, br: .6, pick: .3, buzz: .7 },
   };
   const cache = new Map();
   function string(type, m) {
@@ -227,10 +227,11 @@ function createEngine(ctx, dest) {
       const y = line[k]; const f = g * ((1 - p.b) * y + p.b * prev); prev = y;
       const a = C * f + ax - C * ay; ax = f; ay = a; line[k] = a; k = k + 1 === L ? 0 : k + 1;
       out[i] = p.buzz ? y + p.buzz * .35 * Math.sin(y * 7) : y;
+      if (p.soft && i < p.soft * sr) out[i] *= Math.sin(i / (p.soft * sr) * 1.5708) ** 2;
       const q = Math.abs(out[i]); if (q > peak) peak = q;
     }
     const fade = Math.floor(sr * .15);
-    for (let i = 0; i < n; i++) out[i] *= .8 / peak * Math.min(1, i / 40, (n - i) / fade);
+    for (let i = 0; i < n; i++) out[i] *= .8 * (p.lv || 1) / peak * Math.min(1, i / 40, (n - i) / fade);
     const b = ctx.createBuffer(1, n, sr); b.copyToChannel(out, 0); cache.set(key, b); return b;
   }
   function pluck(type, t, m, v, dur, to, bend = 0) {

@@ -206,19 +206,20 @@ function createAmbience(ctx, dest) {
   const master = G(0, guard), soften = F("lowpass", 7500, .5, master);
 
   /* two seconds of fade over the seam keep the slow, low noises from clicking when they come round */
-  const patter = wet => { /* some sixteen small drops a second, most of them faint, each a tiny ring of the glass; the end runs on into the start. wet: on water, where each drop is a bubble whose note rises */
+  const patter = function* (wet) { /* some sixteen small drops a second, most of them faint, each a tiny ring of the glass; the end runs on into the start. wet: on water, where each drop is a bubble whose note rises */
     const n = Math.floor(sr * 14), b = ctx.createBuffer(2, n, sr), L = b.getChannelData(0), Q = b.getChannelData(1); let sum = 0;
-    for (let k = 0; k < (wet ? 130 : 225); k++) {
+    for (let k = 0; k < (wet ? 130 : 225); k++) { if (k % 60 === 59) yield;
       const at = Math.floor(R() * n), f = wet ? 550 * 3.4 ** R() : 900 * 3.6 ** R(), d = (wet ? rnd(.004, .012) : rnd(.0008, .0032)) * sr, v = .12 + .6 * R() ** 3, x = R(), m = Math.min(n, Math.floor(d * 7)), w = 2 * Math.PI * f / sr;
       for (let i = 0; i < m; i++) { const y = v * Math.exp(-i / d) * Math.sin(w * i * (wet ? 1 + .35 * i / m : 1)) * Math.min(1, i / (wet ? 30 : 8)), p = (at + i) % n; L[p] += y * Math.sqrt(1 - x); Q[p] += y * Math.sqrt(x); }
     }
     for (let i = 0; i < n; i++) sum += L[i] ** 2 + Q[i] ** 2; const g = .2 / Math.sqrt(sum / n / 2); for (let i = 0; i < n; i++) { L[i] *= g; Q[i] *= g; }
     return b;
   };
-  const noise = kind => {
-    if (kind === "patter" || kind === "plips") return patter(kind === "plips");
+  /* made in pieces, resting at each yield: see buf */
+  const noise = function* (kind) {
+    if (kind === "patter" || kind === "plips") return yield* patter(kind === "plips");
     const n = Math.floor(sr * 8), x = Math.floor(sr * 2), b = ctx.createBuffer(2, n, sr);
-    for (let c = 0; c < 2; c++) {
+    for (let c = 0; c < 2; c++) { if (c) yield;
       const raw = new Float32Array(n + x), d = b.getChannelData(c); let l = 0, p0 = 0, p1 = 0, p2 = 0, sum = 0;
       for (let i = 0; i < n + x; i++) { const w = R() * 2 - 1;
         if (kind === "brown") { l = (l + .02 * w) / 1.02; raw[i] = l; }
@@ -229,7 +230,10 @@ function createAmbience(ctx, dest) {
     }
     return b;
   };
-  const made = {}, buf = kind => made[kind] || (made[kind] = noise(kind));
+  const made = {}, busy = {}, more = kind => { const r = (busy[kind] ||= noise(kind)).next(); if (r.done) made[kind] = r.value; return made[kind]; };
+  const buf = kind => { while (!made[kind]) more(kind); return made[kind]; };
+  /* get them ready a piece at a time, so that the picture does not stall when a scene first needs one */
+  if (ctx.startRendering === undefined) { const todo = ["white", "pink", "brown", "patter", "plips"], prep = () => { while (made[todo[0]]) todo.shift(); if (!todo.length) return; more(todo[0]); setTimeout(prep, 250); }; setTimeout(prep, 1500); }
 
   let key = 0; const note = (s, o) => 261.63 * 2 ** ((key + s) / 12 + o); /* key: semitones above C */
 

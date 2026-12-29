@@ -256,19 +256,35 @@
   /* ---------- transport ---------- */
   const status = () => { $("now").textContent = playing ? S.mix === "ambience" ? PLACES[S.scene] ? `Only the sound of ${vis.SCENES[S.scene].name}` : `${vis.SCENES[S.scene].name} has no sound yet` : [now.who, now.key, now.chord].filter(Boolean).join(" · ") || "Tuning up" : "Paused"; };
   const pump = () => { if (!eng || !playing) return; const until = ctx.currentTime + (document.hidden ? 2.4 : .18); amb.tune(eng.state.tonic); amb.scene(S.scene); amb.see(document.hidden ? null : V.pass); eng.schedule(until); amb.schedule(until); };
-  async function toggle() {
-    if (!ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) { $("now").textContent = "This browser can't play generated audio."; return; }
-      ctx = new AC({ latencyHint: "playback" }); eng = createEngine(ctx, ctx.destination); amb = createAmbience(ctx, ctx.destination); eng.state.onBeat = amb.beat; spec = new Uint8Array(eng.analyser.frequencyBinCount);
-      eng.setInfluences(S.on, V.leader === "base" ? "" : V.leader); for (const k in SL) SL[k](S[k]); eng.setDrift(S.drift && !S.pin); eng.setPace(slowly()); setMelody(S.melody); eng.begin(); window.lofi = { eng, amb, ctx, vis };
-    }
+  /* Phones interrupt the sound (a lock, a call, another app) and do not always give it back. The sound clock tells: when it stands still while we play, ask for the sound again, then show Play; the next tap builds the sound anew */
+  let clock = 0, ticked = 0, asked = 0, broken = false;
+  const fresh = () => { clock = ctx ? ctx.currentTime : 0; ticked = performance.now(); asked = 0; };
+  const stuck = () => performance.now() - ticked;
+  const wake = () => { try { ctx.resume().catch(() => {}); } catch {} };
+  const watch = () => {
+    if (!playing || document.hidden) return ticked = performance.now();
+    if (ctx.currentTime !== clock) return fresh();
+    if (stuck() < 1200) return; if (!asked) { asked = 1; ticked = performance.now(); return wake(); }
+    broken = true; toggle();
+  };
+  function build() {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    if (ctx) { ctx.onstatechange = null; ctx.close().catch(() => {}); turnFrom = null; if (filled) $("reroll").style.setProperty("--fill", (filled = 0) + "px"); for (const b of $("infs").children) b.classList.remove("wait"); waits.clear(); sounding = S.on; broken = false; }
+    ctx = new AC({ latencyHint: "playback" }); eng = createEngine(ctx, ctx.destination); amb = createAmbience(ctx, ctx.destination); eng.state.onBeat = amb.beat; spec = new Uint8Array(eng.analyser.frequencyBinCount);
+    eng.setInfluences(S.on, V.leader === "base" ? "" : V.leader); for (const k in SL) SL[k](S[k]); eng.setDrift(S.drift && !S.pin); eng.setPace(slowly()); setMelody(S.melody); eng.begin(); window.lofi = { eng, amb, ctx, vis };
+    ctx.onstatechange = () => { if (playing && ctx.state !== "running" && !document.hidden) wake(); }; return true;
+  }
+  function toggle() {
+    if (playing && !broken && !document.hidden && stuck() > 400 && ctx.currentTime === clock) { build(); wake(); levels(); fresh(); return pump(); } /* a tap while it hangs asks for sound, not for a pause */
+    /* a music player to the phone: heard with the silent switch on, and with the volume keys of music (Safari 16.4 and up) */
+    if (!playing) try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
+    if (!playing && (!ctx || broken || !["running", "suspended"].includes(ctx.state)) && !build()) { $("now").textContent = "This browser can't play generated audio."; return; }
     clearTimeout(off); playing = !playing; V.playing = playing;
     $("play").dataset.on = playing; $("play").title = playing ? "Pause" : "Play"; $("play").setAttribute("aria-label", $("play").title); status();
     if (playing) {
-      try { await ctx.resume(); } catch { }
-      reel.wait(); amb.scene(S.scene, true); /* the scene may have changed during the pause */ levels(); pump(); clearInterval(timer); timer = setInterval(pump, 40);
-    } else { reel.rest(); clearInterval(timer); levels(); off = setTimeout(() => ctx.suspend(), 350); }
+      wake(); fresh();
+      reel.wait(); amb.scene(S.scene, true); /* the scene may have changed during the pause */ levels(); pump(); clearInterval(timer); timer = setInterval(() => { watch(); pump(); }, 40);
+    } else { reel.rest(); clearInterval(timer); levels(); off = setTimeout(() => ctx.suspend().catch(() => {}), 350); }
   }
   $("play").onclick = toggle;
   /* what is heard: both, music only, the sound of the scene only. The volumes keep their values; the music plays on unheard, so the picture keeps moving */
@@ -303,7 +319,7 @@
       if (px !== w.px) b.style.setProperty("--fill", (w.px = px) + "px");
     }
   }
-  document.addEventListener("visibilitychange", pump);
+  document.addEventListener("visibilitychange", () => { if (playing && !document.hidden) { fresh(); if (ctx.state !== "running") wake(); } pump(); });
   document.addEventListener("keydown", e => { if (e.code === "Space" && !e.target.closest("button,input")) { e.preventDefault(); toggle(); } });
   const stage = $("stage");
   $("full").hidden = !document.fullscreenEnabled;

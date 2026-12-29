@@ -187,8 +187,11 @@ function createEngine(ctx, dest) {
   };
   const conv = room(1.9, 2.8, .35, 0), hall = room(5, 3.2, .3, .03), hallIn = F("highpass", 220, .5, hall);
   const verb = G(.55, duck), far = G(0, duck), repeats = G(.4, duck); conv.connect(verb); hall.connect(far);
-  leadBus.connect(G(.4, conv)); keysBus.connect(G(.22, conv)); ostBus.connect(G(.35, conv)); percBus.connect(G(.18, conv));
-  leadBus.connect(G(.5, hallIn)); keysBus.connect(G(.4, hallIn)); ostBus.connect(G(.45, hallIn)); percBus.connect(G(.3, hallIn)); drums.connect(G(.09, hallIn));
+  const small = G(1, conv), big = G(1, hallIn); /* the ways into the two rooms, see rooms() */
+  leadBus.connect(G(.4, small)); keysBus.connect(G(.22, small)); ostBus.connect(G(.35, small)); percBus.connect(G(.18, small));
+  leadBus.connect(G(.5, big)); keysBus.connect(G(.4, big)); ostBus.connect(G(.45, big)); percBus.connect(G(.3, big)); drums.connect(G(.09, big));
+  /* the rooms cost more than everything else together, so each is shut off while it cannot be heard: a silent input lets the browser put it to sleep */
+  const open = [true, true], rooms = () => [[small, conv, st.loud && st.space > 0], [big, hallIn, st.loud && st.space > .18]].forEach(([a, b, on], i) => { on = !!on; if (on === open[i]) return; open[i] = on; on ? a.connect(b) : a.disconnect(); });
   const echo = ctx.createDelay(2); echo.delayTime.value = .5;
   const fb = G(.32, echo); const dub = G(.55, echo); /* extra send for dub throws */ echo.connect(fb); echo.connect(repeats); leadBus.connect(G(.28, echo));
 
@@ -668,8 +671,8 @@ function createEngine(ctx, dest) {
     setWarmth(w) { glide(tone.frequency, 15000 * (1000 / 15000) ** w); glide(shelf.gain, w * 5); glide(drive.gain, .3 + w * .4); glide(post.gain, 1.1 - w * .35); },
     setEnergy(x) { st.energy = x; }, /* heard from the next bar */
     /* 0 = dry and close, .5 = a room, 1 = a far-off hall with long echoes */
-    setSpace(x) { st.space = x; glide(near.gain, 1 - .5 * x * x); glide(verb.gain, 1.05 * x ** 1.3); glide(far.gain, 1.35 * x ** 3); glide(repeats.gain, .9 * x ** 1.4); glide(fb.gain, tail(st.sec && st.sec.L)); },
+    setSpace(x) { st.space = x; glide(near.gain, 1 - .5 * x * x); glide(verb.gain, 1.05 * x ** 1.3); glide(far.gain, 1.35 * x ** 3); glide(repeats.gain, .9 * x ** 1.4); glide(fb.gain, tail(st.sec && st.sec.L)); rooms(); },
     setVinyl(x) { glide(vinylBus.gain, x ** 1.3 * 2); glide(wow.gain, x * .0017); glide(flutter.gain, x * .00006); },
-    setVolume(x) { glide(volume.gain, x * x * 1.2); },
+    setVolume(x) { st.loud = x; glide(volume.gain, x * x * 1.2); rooms(); },
   };
 }

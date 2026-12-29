@@ -19,7 +19,7 @@ h1,h2,label,button{font-family:var(--px);font-variant-ligatures:none}
 h1{font-size:34px;line-height:1.05;font-weight:600;margin:0}
 h2{font-size:21px;font-weight:500;line-height:1.2;margin:0}
 p{margin:4px 0 0}
-#title{position:absolute;left:var(--gut);top:calc(var(--gut) - 6px);max-width:calc(100% - var(--gut)*2 - 128px);pointer-events:none;text-shadow:2px 0 var(--ground),-2px 0 var(--ground),0 2px var(--ground),0 -2px var(--ground),3px 3px var(--ground)}
+#title{position:absolute;left:var(--gut);top:calc(var(--gut) - 6px);max-width:calc(100% - var(--gut)*2 - var(--bw)*3 - 24px);pointer-events:none;text-shadow:2px 0 var(--ground),-2px 0 var(--ground),0 2px var(--ground),0 -2px var(--ground),3px 3px var(--ground)}
 #now{min-height:1.45em}
 
 button,a.ctl{--b:var(--soft);font-size:17px;color:var(--ink);background:var(--b);border:0;border-radius:0;min-height:44px;padding:8px;margin:4px;cursor:pointer;
@@ -32,13 +32,14 @@ button:active,a.ctl:active{transform:translateY(2px)}
 .ctl svg{width:20px;height:20px;fill:currentColor}
 #player .ctl[aria-expanded=true]{--b:var(--ink);color:var(--ground)}
 /* --gut is the gap to every window edge, measured to the visible edge of a control */
-/* joined pair: support menu, full screen */
+/* one joined group: tour, support menu, full screen */
 #now{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#corner{--second:color-mix(in srgb,var(--soft) 55%,var(--ground));--last:var(--soft);position:absolute;right:calc(var(--gut) + 4px);top:calc(var(--gut) + 4px);display:flex;box-shadow:-4px 0 var(--second),4px 0 var(--last)}
+#corner{--second:color-mix(in srgb,var(--soft) 55%,var(--ground));--first:var(--second);--heart:var(--second);--last:var(--soft);position:absolute;right:calc(var(--gut) + 4px);top:calc(var(--gut) + 4px);display:flex;box-shadow:-4px 0 var(--first),4px 0 var(--last)}
 #corner .ctl{width:var(--bw);margin:0;box-shadow:0 -4px var(--b),0 4px var(--b)}
-#support{--b:var(--second)}
-#corner:has(#support[aria-expanded=true]){--second:var(--ink)}
-#corner:has(#full[hidden]){--last:var(--second)}
+#info{--b:var(--first)}#support{--b:var(--heart)}
+#corner:has(#info[aria-expanded=true]){--first:var(--ink)}#corner:has(#support[aria-expanded=true]){--heart:var(--ink)}
+#corner:has(#full[hidden]){--last:var(--heart)}
+#info.hop{animation:hop .42s steps(1)}
 #corner :focus-visible{position:relative;z-index:1}
 .full .grow,#player:not(.full) .shrink{display:none}
 /* one joined group of choosers, each opening a panel: sound, influences, scenes, colours */
@@ -133,9 +134,9 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
 
 /* every button is --bw wide, play half as wide again; those at the ends of a group are 4px narrower because the group adds a 4px edge there, and the padding keeps their icons centred */
 #player{--bw:52px}
-#corner #support,#corner #full,#look #sound-pick,#modes #pin,#transport #mix,#transport #reroll{width:calc(var(--bw) - 4px)}
-#corner:has(#full[hidden]) #support{width:calc(var(--bw) - 8px);padding:0}
-#support{padding:0 4px 0 0}#sound-pick,#mix,#settings{padding-right:4px}#full,#pin,#reroll{padding-left:4px}
+#corner #info,#corner #full,#look #sound-pick,#modes #pin,#transport #mix,#transport #reroll{width:calc(var(--bw) - 4px)}
+#corner:has(#full[hidden]) #support{width:calc(var(--bw) - 4px);padding-left:4px}
+#info,#sound-pick,#mix,#settings{padding-right:4px}#full,#pin,#reroll{padding-left:4px}
 
 /* the heart's menu hangs under its own corner on every screen size */
 #player #support-panel{--w:264px;left:auto;right:var(--gut);top:calc(var(--gut) + 68px);bottom:auto;max-height:calc(100% - var(--gut)*2 - 136px);padding:12px}
@@ -166,6 +167,14 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
   #infs{grid-template-columns:repeat(2,minmax(0,1fr))}
   #infs button{gap:8px;padding:4px}#infs svg{width:32px;height:32px;padding:3px}#infs b{font-size:16px}#infs small{display:none}
 }
+@media(max-width:600px){h1{font-size:min(34px,8.3vw);white-space:nowrap}}
+/* the tour: a dimmed layer with a hole, through which the real button can be used, and a card that points at it */
+#dim{position:absolute;inset:0;z-index:20;background:color-mix(in srgb,var(--ground) 72%,transparent);cursor:pointer}
+#card{position:absolute;z-index:21;width:min(320px,100% - var(--gut)*2);padding:12px;background:var(--ground);border:4px solid var(--accent)}
+#card p{margin:0 4px 12px;font-size:17px;line-height:1.4}#card p b{display:block;font:500 21px/1.2 var(--px);margin-bottom:4px}
+#card div{display:flex;align-items:center;gap:6px}#card div i{width:8px;height:8px;background:var(--soft)}#card div i.on{background:var(--accent)}
+#card button{padding:2px 14px;min-height:36px}#card #tour-next{--b:var(--accent);color:var(--ground)}#card i:last-of-type{margin-right:auto}#card #tour-end{margin-right:12px}
+#card>i{position:absolute;left:var(--at);bottom:-12px;width:12px;height:8px;margin-left:-6px;background:var(--accent)}
 /* six buttons and a half next to each other */
 @media(max-width:390px){#player{--bw:50px}}
 @media(max-width:368px){#player{--bw:48px}}
@@ -186,6 +195,7 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
     <canvas id="view" role="img" aria-label="Pixel art scene reacting to the music"></canvas>
     <div id="title"><h1>Lo-fi Drift</h1><p id="now">Press play and it composes as it goes</p></div>
     <div id="corner">
+      <button type="button" class="ctl" id="info" aria-label="Quick tour" title="Quick tour" aria-expanded="false" aria-controls="card"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M4 0h2v2h-2zM3 3h3v5h1v2h-4v-2h1v-3h-1z"/></svg></button>
       <button type="button" class="ctl" id="support" aria-label="Support and share" title="Support and share" aria-expanded="false" aria-controls="support-panel"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 1h3v1h2v-1h3v1h1v3h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-1h-1v-3h1z"/></svg></button>
       <button type="button" class="ctl" id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path class="grow" d="M0 0h4v2h-2v2h-2zM6 0h4v4h-2v-2h-2zM0 6h2v2h2v2h-4zM8 6h2v4h-4v-2h2z"/><path class="shrink" d="M2 0h2v4h-4v-2h2zM6 0h2v2h2v2h-4zM0 6h4v4h-2v-2h-2zM6 6h4v2h-2v2h-2z"/></svg></button>
     </div>
@@ -207,6 +217,8 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
     <button type="button" class="ctl" id="play" aria-label="Play" title="Play" data-on="false"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path class="go" d="M1 0h2v1h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1h-2v1h-2z"/><path class="stop" d="M1 0h3v10h-3zM6 0h3v10h-3z"/></svg></button>
     <button type="button" class="ctl" id="reroll" aria-label="New tune" title="New tune"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 0h1v1h2v1h1v1h2v1h1v2h-1v1h-2v1h-1v1h-2v1h-1zM8 0h2v10h-2z"/></svg></button>
   </div>
+  <div id="dim" hidden></div>
+  <div id="card" role="dialog" aria-label="Quick tour" hidden><p aria-live="polite"></p><div><button type="button" id="tour-end">Close</button><button type="button" id="tour-next">Next</button></div><i></i></div>
   <section class="panel" id="support-panel" aria-label="Support and share" hidden>
     <a id="tip" class="opt" target="_blank" rel="noopener"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M2 0h1v2h-1zM5 0h1v2h-1zM0 3h8v1h2v4h-2v1h-1v1h-6v-1h-1zM8 5v2h1v-2z"/></svg><span><b>Tip</b><small></small></span></a>
     <button type="button" id="share" class="opt"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M4 0h2v1h1v1h1v1h-2v4h-2v-4h-2v-1h1v-1h1zM0 5h2v3h6v-3h2v5h-10z"/></svg><span><b>Share</b><small aria-live="polite"></small></span></button>

@@ -5,7 +5,7 @@
   const TIP_URL = "https://buy.stripe.com/bJeeV652C1zw84r9wG9fW00", ANDROID_URL = "", PAGE_URL = "https://claude.ai/artifact/57vTiT4U4c99PP4rBEmGDW";
 
   const $ = id => document.getElementById(id), KEY = "lofi-drift-1";
-  const S = { on: ["asian"], bpm: 60, warmth: 55, vinyl: 35, energy: 50, space: 50, volume: 75, ambience: 40, mix: "both", scene: "journey", scenes: [], auto: false, drift: false, slow: true, melody: "00000000", color: "auto", pin: "", back: null, tab: "inf-pick", seen: false, shown: [] }; /* shown: scenes in the order they were last on screen, most recent last; kept between visits */ /* color: a PALS id, or auto to follow the leading influence; pin: the colours showing when everything was pinned, or ""; back: what was chosen before Drift, to return to; tab: the panel last opened; seen: a panel has been opened, so the settings button need not beckon */ /* scenes: the chosen ones; scene: the one showing; auto: scenes are chosen to suit the influences; drift: influences come and go by themselves, two at a time; slow: the pace of Drift, one wave on its button or two; melody: the pads that are on, none = Auto; mix: what is heard, both, music or ambience */
+  const S = { on: ["asian"], bpm: 60, warmth: 55, vinyl: 35, energy: 50, space: 50, volume: 75, ambience: 40, mix: "both", scene: "journey", scenes: [], auto: false, drift: false, slow: true, melody: "00000000", color: "auto", pin: "", back: null, tab: "inf-pick", seen: false, toured: false, shown: [] }; /* shown: scenes in the order they were last on screen, most recent last; kept between visits */ /* color: a PALS id, or auto to follow the leading influence; pin: the colours showing when everything was pinned, or ""; back: what was chosen before Drift, to return to; tab: the panel last opened; seen: a panel has been opened, so the settings button need not beckon */ /* scenes: the chosen ones; scene: the one showing; auto: scenes are chosen to suit the influences; drift: influences come and go by themselves, two at a time; slow: the pace of Drift, one wave on its button or two; melody: the pads that are on, none = Auto; mix: what is heard, both, music or ambience */
   try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; for (const k in S) if (typeof o[k] === typeof S[k]) S[k] = o[k]; } catch {}
   S.on = [...new Set((Array.isArray(S.on) ? S.on : []).map(id => ({ renaissance: "classical", bossa: "cuban" })[id] || id))].filter(id => INFLUENCES.some(i => i.id === id));
   if (!PALS[S.pin]) S.pin = "";
@@ -195,6 +195,34 @@
   $("settings").onclick = () => show($("settings").getAttribute("aria-expanded") === "true" ? null : picks.find(p => p.id === S.tab) || picks[0]);
   document.addEventListener("pointerdown", e => { if (!e.target.closest(".panel,.ctl")) show(null); else if (!e.target.closest("#support-panel,#support")) heart(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("support-panel").hidden) { heart(false); $("support").focus(); return; } const p = e.key === "Escape" && picks.find(q => q.getAttribute("aria-expanded") === "true"); if (p) { show(null); (small() ? $("settings") : p).focus(); } });
+
+  /* the tour: lights up the real buttons one by one. It never presses anything itself; the lit button works, a tap elsewhere goes on */
+  const tour = (() => {
+    const STEPS = [ /* what to light up, the pixel edge it has left and right, title, text */
+      [() => ["play", "reroll"], 0, 4, "Play and new tune", "The music is made up while you listen. The arrow writes a new tune."],
+      [() => ["mix"], 4, 0, "What you hear", "The music, the sound of the scene, or both."],
+      [() => ["drift"], 0, 0, "Drift", "Sit back: music, scenes and colours change by themselves. Two waves is faster."],
+      [() => ["pin"], 0, 4, "Pin", "Like what you see and hear? Pin holds on to it."],
+      [() => [small() ? "settings" : "look"], 4, 0, "Make it yours", `${$("infs").children.length} musical influences, ${$("scenes").children.length} scenes, colours and sound: mix them any way you like.`]];
+    const dim = $("dim"), card = $("card"), dots = card.querySelector("div"), next = $("tour-next"); let at = -1;
+    dots.prepend(...STEPS.map(() => document.createElement("i")));
+    const lit = () => STEPS[at][0]().map($);
+    const place = () => { if (at < 0) return; const box = $("player").getBoundingClientRect(), r = lit().map(e => e.getBoundingClientRect()), [, a, b] = STEPS[at];
+      const l = Math.min(...r.map(q => q.left)) - box.left - a, t = Math.min(...r.map(q => q.top)) - box.top - 4, x = Math.max(...r.map(q => q.right)) - box.left + b, y = Math.max(...r.map(q => q.bottom)) - box.top + 4;
+      dim.style.clipPath = `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${l}px ${t}px,${x}px ${t}px,${x}px ${y}px,${l}px ${y}px,${l}px ${t}px)`;
+      const gut = $("transport").offsetParent.clientWidth - $("transport").offsetLeft - $("transport").offsetWidth - 4, mid = (l + x) / 2, left = Math.max(gut, Math.min(box.width - gut - card.offsetWidth, mid - card.offsetWidth / 2)); card.style.left = left + "px"; card.style.bottom = box.height - t + 20 + "px"; card.style.setProperty("--at", mid - left - 4 + "px"); };
+    const go = n => { at = n; const on = at >= 0 && at < STEPS.length; if (!on) at = -1; dim.hidden = card.hidden = !on; $("info").setAttribute("aria-expanded", on); if (!on) return;
+      const p = card.querySelector("p"), b = document.createElement("b"); b.textContent = STEPS[at][3]; p.replaceChildren(b, STEPS[at][4]); [...dots.querySelectorAll("i")].forEach((d, i) => d.classList.toggle("on", i === at)); next.textContent = at === STEPS.length - 1 ? "Done" : "Next"; $("tour-end").hidden = at === STEPS.length - 1; place(); next.focus({ focusVisible: false }); };
+    const end = () => { if (at < 0) return; go(-1); $("info").focus({ focusVisible: false }); };
+    next.onclick = dim.onclick = () => at === STEPS.length - 1 ? end() : go(at + 1); $("tour-end").onclick = end;
+    $("info").onclick = () => { if (at >= 0) return end(); show(null); S.toured = true; save(); go(0); };
+    addEventListener("resize", place);
+    document.addEventListener("keydown", e => { if (at < 0) return; if (e.key === "Escape") { e.stopImmediatePropagation(); end(); } else if (e.key === "ArrowRight") next.click(); else if (e.key === "ArrowLeft" && at) go(at - 1); }, true);
+    document.addEventListener("focusin", e => { if (at >= 0 && !card.contains(e.target) && !lit().some(b => b.contains(e.target)) && e.target.id !== "info") go(-1); }); /* tabbed away */
+    for (const id of ["settings", "sound-pick", "inf-pick", "scene-pick", "color-pick"]) $(id).addEventListener("click", () => go(-1)); /* off exploring */
+    /* a new listener sees the button hop a few times */
+    let hops = 0; const hint = setInterval(() => { if (S.toured || hops++ > 3) return clearInterval(hint); if (!V.calm && !document.hidden) { $("info").classList.remove("hop"); $("info").getBoundingClientRect(); $("info").classList.add("hop"); } }, 9000);
+  })();
 
   const levels = () => { if (!eng) return; eng.setVolume(playing && S.mix !== "ambience" ? S.volume / 100 : 0); amb.level(playing && S.mix !== "music" ? S.ambience / 100 : 0); };
   const SL = {

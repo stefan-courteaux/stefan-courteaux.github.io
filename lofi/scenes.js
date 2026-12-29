@@ -462,7 +462,7 @@ function createVisuals(canvas) {
       },
       note(e) { P.push({ x: W * (.25 + R() * .3), y: H * .62, vx: 9 + R() * 12, vy: -(H * .62 - pitchY(e.midi)) / 2.4, life: 3.4, c: css(PRGB[e.inf][R() < .5 ? 5 : 4]), [R() < .3 ? "kite" : "bird"]: 1 }); } },
 
-    pond: { name: "Pond", pads: [[.3, .72, 9], [.47, .82, 11], [.62, .69, 8], [.76, .8, 10], [.4, .63, 6], [.86, .66, 7]], frog: { a: 1, b: 1, t: 1 }, fish: null,
+    pond: { name: "Pond", pads: [[.3, .72, 9], [.47, .82, 11], [.62, .69, 8], [.76, .8, 10], [.4, .63, 6], [.86, .66, 7]], frog: { a: 1, b: 1, t: 1 }, fish: null, left: 0, wake: 0,
       draw() {
         const hz = Math.ceil(H * .52), deep = [14, 40, 44], day = mix(pal[1], [205, 225, 165], .4), F = [mix(day, [60, 110, 90], .6), mix(pal[3], [30, 84, 66], .7), mix(pal[4], [14, 46, 42], .75)];
         sky(mix(pal[0], [40, 90, 100], .5), day, 0, hz); disc(W * .57, H * .24, H * .075, C[6]);
@@ -479,6 +479,18 @@ function createVisuals(canvas) {
         for (const p of P) if (p.under) ring(p.x, p.y, p.ring, p.c, p.sy);
         /* influences drift by as little floats */
         V.infs.forEach((id, i) => { const x = mod(W * (.2 + i * .31) + V.go * 1.6, W + 24) - 12, y = hz + 1 + hash(i + 2) * (H - hz) * .1 + Math.sin(V.beat * .785 + i) * 1; px(x - 1, y + 10, 12, 1, css(mix(day, deep, .25))); px(x + 1, y + 12, 8, 1, css(mix(day, deep, .55))); icon(id, x, y); });
+        /* in about one section in four a gentleman has gone for a swim, as in a certain English novel's television version: hat, coat and boots wait on the bank, rings out on the water, the owner is never seen */
+        { const gone = V.turns > 0 && hash(V.turns * 5 + 2) > .75; this.left = clamp(this.left + (gone ? 1 : -1) * V.dt * .6, 0, 1);
+          if (this.left > 0) { const x = W - Math.round(W * .055 + 3) - 34, y = hz + 4, bx = x - 6, by = y - 24, bw = Math.min(W - bx, 46), was = g.getImageData(bx, by, bw, 34), grass = css(mix([96, 132, 78], pal[1], .2)), soil = css(mix(F[2], [90, 70, 50], .35));
+            for (let i = 0; i < 40; i++) { const h = Math.min(4, 1 + i / 3) + (hash(i) > .7 ? 1 : 0); px(x - 5 + i, y - h + 3, 1, h, grass); px(x - 5 + i, y + 3, 1, i < 3 ? 1 : 2, soil); }
+            disc(x + 25, y - 1, 9, css(mix([128, 126, 122], pal[1], .15)), .55); px(x + 20, y - 6, 10, 1, css(mix([176, 172, 164], pal[1], .15)));
+            bits("tttt.|tttt.|bBbb.|bBbb.|bBbb.|bbbbb|bbbbb", x - 1, y - 6, { t: "#c08a52", b: "#33262c", B: "#6d5660" }); bits("......b|ttbbbbb|ttBBBbb|ttbbbbb", x + 3, y - 1, { t: "#c08a52", b: "#33262c", B: "#6d5660" }); /* one boot stands, one has tipped over */
+            /* the coat lies folded over the stone, one sleeve and a tail hanging, the shirt thrown across it */
+            bits("...wwwww......|.wwwwwvwww....|nnwwwvnnnnnnn.|nNnwwnnnnnnnnn|nNNnnnnNNNNNnn|nNn.......nNnn|nNn........nNn|oNn........nnn|.ww.........nn", x + 17, y - 10, { w: "#f4eee0", v: "#cfc6b8", n: "#3f568c", N: "#5f78b0", o: "#e6bf5a" });
+            bits("..kKkkk..|..kKkkk..|..kKkkk..|..kKkkk..|..rrrrr..|bbbbbbbbb", x + 8, y - 7, { k: "#625a70", K: "#a59bb6", r: "#231d2b", b: "#8a8099" });
+            if (hash(V.turns + 9) > .5) { const c = "#8fd14f"; px(x + 10, y - 9, 5, 2, c); px(x + 10, y - 10, 1, 1, c); px(x + 14, y - 10, 1, 1, c); px(x + 11, y - 8, 3, 1, "#e6f5b0"); } /* a small frog has claimed the hat */
+            if (this.left < 1) { const now = g.getImageData(bx, by, bw, 34); for (let j = 0; j < 34; j++) for (let i = 0; i < bw; i++) if (BAYER[(j & 3) * 4 + (i & 3)] >= this.left) { const q = (j * bw + i) * 4; for (let k = 0; k < 3; k++) now.data[q + k] = was.data[q + k]; } g.putImageData(now, bx, by); }
+            const k = Math.floor(V.t / 1.5); if (V.playing && gone && k !== this.wake) { this.wake = k; P.push({ x: W * (.5 + Math.sin(V.t * .13) * .13), y: hz + (H - hz) * (.24 + Math.sin(V.t * .09) * .06), ring: 1, under: 1, sy: .3, life: .8, c: css(mix(day, [255, 255, 255], .35)) }); } } }
         const pad = ([u, v, r], i) => { const x = W * u, y = H * v + Math.sin(V.t + i) * .6, c = css(mix([92, 160, 88], pal[1], .15)); disc(x, y + 1, r, css(mix(deep, [0, 0, 0], .3)), .32); disc(x, y, r, c, .3); px(x, y - r * .3, 2, r * .3 + 1, css(deep)); px(x - r + 3, y - 1, r * .6, 1, css([140, 200, 110])); if (i % 2 === 0) { px(x + r * .3, y - 3, 5, 2, "#ff9fc0"); px(x + r * .3 + 1, y - 5, 3, 2, "#ffd3e0"); px(x + r * .3 + 2, y - 3, 1, 1, "#ffd23f"); } return [x, y]; };
         const at = this.pads.map(pad), f = this.frog; f.t = Math.min(1, f.t + V.dt * 1.9);
         { const [ax, ay] = at[f.a], [bx, by] = at[f.b], up = Math.sin(f.t * 3.1416), x = Math.round(ax + (bx - ax) * f.t) - 4, y = Math.round(ay + (by - ay) * f.t - up * H * .13) - 5, c = "#8fd14f"; px(x, y, 8, 5, c); px(x + 1, y - 2, 2, 2, c); px(x + 5, y - 2, 2, 2, c); px(x + 1, y - 2, 1, 1, "#14231c"); px(x + 6, y - 2, 1, 1, "#14231c"); px(x + 1, y + 3, 6, 1, "#e6f5b0"); if (up > .15) { px(x - 2, y + 4, 3, 2, c); px(x + 7, y + 4, 3, 2, c); } else { px(x - 1, y + 3, 2, 2, "#5da23a"); px(x + 7, y + 3, 2, 2, "#5da23a"); } }

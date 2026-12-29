@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lo-fi Drift</title>
+<meta name="claude:search" content="A generative lo-fi music player that composes endless mellow beats live in the browser. Toggle influences such as Asian, African, classical piano, Cuban, Balkan and chiptune, and set tempo, energy, warmth, space and vinyl noise. A chunky pixel-art visualizer reacts to the notes, with one or several scenes that rotate, including a dog's mountain adventure, a student at a desk, snowy mountains, a platform game, jungle, rainy city, clouds, a forest pond, a night train, a night drive and underwater. Also: lofi beats generator, ambient study music, pixel music visualizer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Pixelify+Sans:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ground:#241c35;--soft:#47335a;--accent:#ffce7a;--ink:#fff1d0;--gut:max(16px,3vw);--px:"Pixelify Sans","Courier New",monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;transition:background-color 1.2s}
+#player{position:relative;height:100%;display:flex;flex-direction:column;background:var(--ground)}
+#stage{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
+canvas{display:block;image-rendering:pixelated}
+h1,h2,label,button{font-family:var(--px);font-variant-ligatures:none}
+h1{font-size:34px;line-height:1.05;font-weight:600;margin:0}
+h2{font-size:21px;font-weight:500;line-height:1.2;margin:0}
+p{margin:4px 0 0}
+#title{position:absolute;left:var(--gut);top:calc(var(--gut) - 6px);max-width:calc(100% - var(--gut)*2 - 128px);pointer-events:none;text-shadow:2px 0 var(--ground),-2px 0 var(--ground),0 2px var(--ground),0 -2px var(--ground),3px 3px var(--ground)}
+#now{min-height:1.45em}
+
+button,a.ctl{--b:var(--soft);font-size:17px;color:var(--ink);background:var(--b);border:0;border-radius:0;min-height:44px;padding:8px;margin:4px;cursor:pointer;
+  box-shadow:0 -4px var(--b),0 4px var(--b),-4px 0 var(--b),4px 0 var(--b)}
+button:hover,a.ctl:hover{filter:brightness(1.14)}
+button:active,a.ctl:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:7px}
+[aria-pressed=true]{--b:var(--accent);color:var(--ground)}
+.ctl{width:48px;height:48px;padding:0;display:grid;place-items:center}
+.ctl svg{width:20px;height:20px;fill:currentColor}
+#player .ctl[aria-expanded=true]{--b:var(--ink);color:var(--ground)}
+/* --gut is the gap to every window edge, measured to the visible edge of a control */
+/* joined pair: support menu, full screen */
+#now{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#corner{--second:color-mix(in srgb,var(--soft) 55%,var(--ground));--last:var(--soft);position:absolute;right:calc(var(--gut) + 4px);top:calc(var(--gut) + 4px);display:flex;box-shadow:-4px 0 var(--second),4px 0 var(--last)}
+#corner .ctl{width:var(--bw);margin:0;box-shadow:0 -4px var(--b),0 4px var(--b)}
+#support{--b:var(--second)}
+#corner:has(#support[aria-expanded=true]){--second:var(--ink)}
+#corner:has(#full[hidden]){--last:var(--second)}
+#corner :focus-visible{position:relative;z-index:1}
+.full .grow,#player:not(.full) .shrink{display:none}
+/* one joined group of choosers, each opening a panel: sound, influences, scenes, colours */
+#look{--first:var(--soft);position:absolute;left:calc(var(--gut) + 4px);bottom:calc(var(--gut) + 4px);display:flex;box-shadow:-4px 0 var(--first)}
+#look .ctl{width:var(--bw);margin:0;box-shadow:0 -4px var(--b),0 4px var(--b)}
+#look:has(#sound-pick[aria-expanded=true]){--first:var(--ink)}
+#look :focus-visible{position:relative;z-index:1}
+#scene-pick svg{width:24px}
+/* joined to the end of that group, in another colour: drift (every setting wanders), pin (every setting stays) */
+#modes,#transport{--second:var(--tone);--last:var(--second);position:absolute;bottom:calc(var(--gut) + 4px);display:flex}
+#modes{--before:calc(var(--bw)*4 - 4px);left:calc(var(--gut) + 4px + var(--before));box-shadow:4px 0 var(--last)}
+#modes .ctl,#transport .ctl{--b:var(--second);width:var(--bw);margin:0;box-shadow:0 -4px var(--b),0 4px var(--b)}
+#modes [aria-pressed=true]{--b:var(--accent)}
+#modes:has(#pin[aria-pressed=true]){--last:var(--accent)}
+/* while drift or pin is on, the settings it looks after take on its shade, one after another from its side outwards */
+#player{--tone:color-mix(in srgb,var(--accent) 32%,var(--ground))}
+#player:has(#modes [aria-pressed=true]) :is(#inf-pick,#scene-pick,#color-pick,#settings):not([aria-expanded=true]){--b:var(--tone)}
+#player:has(#modes [aria-pressed=true]) :is(#inf-pick,#scene-pick,#color-pick){--was:var(--soft);animation:keep .1s}
+#player:has(#modes [aria-pressed=true]) #scene-pick{animation-duration:.2s}
+#player:has(#modes [aria-pressed=true]) #inf-pick{animation-duration:.3s}
+#look [aria-expanded=true]{--was:var(--ink)!important}
+#motes{position:absolute;pointer-events:none;image-rendering:pixelated}
+@keyframes keep{from,to{--b:var(--was)}}
+
+#settings{display:none}
+/* the gear sits in a reel with the four tab icons, which roll past now and then to show what is inside */
+.reel{display:block;width:100%;height:48px;overflow:hidden}
+.reel>span{display:block;transform:translateY(calc(var(--at,0)*-48px))}
+.reel.roll>span{transition:transform .24s steps(8)}
+.reel i{display:grid;place-items:center;height:48px}
+.reel .gear{width:22px;height:22px;transition:transform .4s steps(4)}
+.reel .wide{width:24px}
+.nod{animation:hop .42s steps(1)}
+/* Pin: an icon shivers, then stops dead */
+.freeze{animation:freeze .4s steps(1)}
+@keyframes freeze{0%,40%,80%{translate:2px 0}20%,60%{translate:-2px 0}100%{translate:0 0}}
+#settings.hop{animation:hop .42s .2s steps(1)}
+@keyframes hop{0%{transform:translateY(-2px)}20%{transform:translateY(-4px)}45%{transform:translateY(-2px)}60%{transform:none}75%{transform:translateY(-2px)}100%{transform:none}}
+#settings[aria-expanded=true] .open,#settings[aria-expanded=false] .close{display:none}
+
+/* one joined group: play, new tune */
+#transport{right:calc(var(--gut) + 4px);box-shadow:-4px 0 var(--accent),4px 0 var(--last)}
+#transport #play{--b:var(--accent);color:var(--ground);width:calc(var(--bw)*1.5 - 4px)}
+#modes :focus-visible,#transport :focus-visible{position:relative;z-index:1}
+#play[data-on=true] .go,#play[data-on=false] .stop{display:none}
+
+.panel{position:absolute;z-index:5;left:var(--gut);bottom:calc(var(--gut) + 68px);width:min(var(--w),100% - var(--gut)*2);max-height:calc(100% - var(--gut)*2 - 68px);overflow-y:auto;padding:16px;background:var(--ground);border:4px solid var(--soft)}
+.panel header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin:0 4px 12px}
+.panel header p{margin:0}
+#scene-panel{--w:660px}#color-panel{--w:740px}#inf-panel{--w:760px}#sound-panel{--w:360px}
+#scenes,#colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:8px}
+#scenes button{position:relative}
+#scenes button,#infs button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#scenes .live::after{content:"";position:absolute;left:50%;bottom:1px;width:20px;height:4px;margin-left:-10px;background:var(--ground)}
+#colors{grid-template-columns:repeat(6,minmax(0,1fr))}#colors button{padding:6px 2px;font-size:14px}
+@media (min-width:361px) and (max-width:600px),(min-width:800px){#colors button{padding:6px 4px;font-size:16px}}
+#colors i{display:block;height:16px;margin-bottom:6px;border:2px solid var(--ground)}
+#infs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+#infs button{display:flex;align-items:center;gap:12px;text-align:left}
+#infs svg{width:40px;height:40px;flex:none;padding:5px;background:var(--ground)}
+#infs b{display:block;font-size:18px;font-weight:500;line-height:1.15}
+#infs span{flex:1;min-width:0}
+#infs small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:13px/1.25 Figtree,system-ui,sans-serif}
+#reset,#color-auto,#scene-auto,#inf-auto{margin:0 0 0 auto;padding:2px 12px;min-height:36px;font-size:16px}
+#sound-panel header,#color-panel header,#scene-panel header,#inf-panel header{align-items:center}
+.row{display:grid;grid-template-columns:1fr auto;margin:0 4px 6px}
+.row:last-child{margin-bottom:-2px}
+label{font-size:18px}output{font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;--t:linear-gradient(90deg,var(--ground) 2px,transparent 2px) 0 0/10px 100%,linear-gradient(90deg,var(--accent) var(--p,50%),var(--soft) var(--p,50%))}
+input::-webkit-slider-runnable-track{height:16px;background:var(--t)}
+input::-moz-range-track{height:16px;background:var(--t)}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:32px;margin-top:-8px;background:var(--ink);border:0;border-radius:0;box-shadow:inset -4px -4px var(--accent)}
+input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;border-radius:0;box-shadow:inset -4px -4px var(--accent)}
+
+/* every button is --bw wide, play half as wide again; those at the ends of a group are 4px narrower because the group adds a 4px edge there, and the padding keeps their icons centred */
+#player{--bw:52px}
+#corner #support,#corner #full,#look #sound-pick,#modes #pin,#transport #reroll{width:calc(var(--bw) - 4px)}
+#corner:has(#full[hidden]) #support{width:calc(var(--bw) - 8px);padding:0}
+#support{padding:0 4px 0 0}#sound-pick,#play,#settings{padding-right:4px}#full,#pin,#reroll{padding-left:4px}
+
+/* the heart's menu hangs under its own corner on every screen size */
+#player #support-panel{--w:264px;left:auto;right:var(--gut);top:calc(var(--gut) + 68px);bottom:auto;max-height:calc(100% - var(--gut)*2 - 136px);padding:12px}
+.opt{display:flex;align-items:center;gap:12px;width:calc(100% - 8px);min-height:48px;padding:4px 8px;margin:4px;text-align:left;text-decoration:none;color:var(--ink);background:var(--b);--b:var(--soft);box-shadow:0 -4px var(--b),0 4px var(--b),-4px 0 var(--b),4px 0 var(--b);cursor:pointer}
+.opt+.opt{margin-top:16px}
+.opt:hover{filter:brightness(1.14)}
+.opt svg{width:20px;height:20px;flex:none;fill:var(--accent)}
+.opt b{display:block;font:500 18px/1.15 var(--px)}
+.opt small{display:block;font:13px/1.25 Figtree,system-ui,sans-serif;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.opt[aria-disabled=true]{--b:color-mix(in srgb,var(--soft) 55%,var(--ground));cursor:default;filter:none}
+.opt[aria-disabled=true] svg{fill:currentColor}
+
+/* small screens: one settings button; the choosers become tabs, joined to the foot of the open panel so that they stay put as panels change height */
+@media(max-width:600px){
+  #settings{box-shadow:0 -4px var(--b),0 4px var(--b),-4px 0 var(--b);display:grid;position:absolute;left:calc(var(--gut) + 4px);bottom:calc(var(--gut) + 4px);width:calc(var(--bw) - 4px);margin:0}
+  #modes{--before:calc(var(--bw) - 4px)}
+  #look{display:none;z-index:6;right:calc(var(--gut) + 4px);bottom:calc(var(--gut) + 72px)}
+  .menu #look{display:flex}
+  #look .ctl{flex:none;width:calc(25% + 2px);padding:0}#sound-pick{order:1}
+  #look #inf-pick,#look #sound-pick{width:calc(25% - 2px)}#look #inf-pick{padding-right:4px}#look #sound-pick{padding-left:4px}
+  #look{--last:var(--soft);box-shadow:-4px 0 var(--first),4px 0 var(--last)}
+  #look:has(#sound-pick[aria-expanded=true]){--first:var(--soft);--last:var(--ink)}
+  #look:has(#inf-pick[aria-expanded=true]){--first:var(--ink)}
+  #player:has(#modes [aria-pressed=true]) #look:not(:has(#inf-pick[aria-expanded=true])){--first:var(--tone)}
+  #player .panel{--w:100%;bottom:calc(var(--gut) + 124px);max-height:calc(100% - var(--gut)*2 - 124px);padding:12px}
+  #color-hint,#scene-hint,#none{order:1;flex-basis:100%}
+  #scenes,#colors{grid-template-columns:repeat(3,minmax(0,1fr))}#scenes button{padding:4px 0;font-size:14px;line-height:1.15}
+  #infs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #infs button{gap:8px;padding:4px}#infs svg{width:32px;height:32px;padding:3px}#infs b{font-size:16px}#infs small{display:none}
+}
+@media(max-width:350px){#player{--bw:44px}}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important}#look .ctl{animation:none!important}
+  /* a still dot marks what is on Auto, in place of the hops */
+  #look .ctl{position:relative}
+  .ctl.auto::after{content:"";position:absolute;right:4px;top:0;width:6px;height:6px;background:var(--accent)}
+  .ctl.auto[aria-expanded=true]::after{background:var(--ground)}
+  #player:has(#modes [aria-pressed=true]) .ctl.auto::after{display:none} /* the shade says it */
+}
+</style>
+</head>
+<body>
+<div id="player">
+  <div id="stage">
+    <canvas id="view" role="img" aria-label="Pixel art scene reacting to the music"></canvas>
+    <div id="title"><h1>Lo-fi Drift</h1><p id="now">Press play and it composes as it goes</p></div>
+    <div id="corner">
+      <button type="button" class="ctl" id="support" aria-label="Support and share" title="Support and share" aria-expanded="false" aria-controls="support-panel"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 1h3v1h2v-1h3v1h1v3h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-1h-1v-3h1z"/></svg></button>
+      <button type="button" class="ctl" id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path class="grow" d="M0 0h4v2h-2v2h-2zM6 0h4v4h-2v-2h-2zM0 6h2v2h2v2h-4zM8 6h2v4h-4v-2h2z"/><path class="shrink" d="M2 0h2v4h-4v-2h2zM6 0h2v2h2v2h-4zM0 6h4v4h-2v-2h-2zM6 6h4v2h-2v2h-2z"/></svg></button>
+    </div>
+    <button type="button" class="ctl" id="settings" aria-label="Settings" title="Influences, scenes, colours and sound" aria-expanded="false"><svg class="open gear" viewBox="0 0 11 11" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M4 0h3v2h1v-1h2v2h-1v1h2v3h-2v1h1v2h-2v-1h-1v2h-3v-2h-1v1h-2v-2h1v-1h-2v-3h2v-1h-1v-2h2v1h1zM4 4v3h3v-3z"/></svg><svg class="close" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M8 0h2v2h-2zM0 0h2v2h-2zM6 2h2v2h-2zM2 2h2v2h-2zM4 4h2v2h-2zM6 6h2v2h-2zM2 6h2v2h-2zM8 8h2v2h-2zM0 8h2v2h-2z"/></svg></button>
+    <div id="look" role="group" aria-label="Sound, influences, scenes and colours">
+      <button type="button" class="ctl" id="sound-pick" aria-label="Sound" title="Sound" aria-expanded="false" aria-controls="sound-panel"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 0h1v5h1v2h-1v3h-1v-3h-1v-2h1zM5 0h1v1h1v2h-1v7h-1v-7h-1v-2h1zM8 0h1v6h1v2h-1v2h-1v-2h-1v-2h1z"/></svg></button>
+      <button type="button" class="ctl" id="inf-pick" aria-label="Influences" title="Influences" aria-expanded="false" aria-controls="inf-panel"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 0h7v8h-1v1h-3v-3h2v-3h-3v6h-1v1h-3v-3h2z"/></svg></button>
+      <button type="button" class="ctl" id="scene-pick" aria-label="Scenes" title="Scenes" aria-expanded="false" aria-controls="scene-panel"><svg viewBox="0 0 12 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M0 0h12v10h-12zM1 1v8h10v-8z"/><path d="M8 2h2v2h-2zM2 8v-2h1v-1h1v-1h1v1h1v1h1v-1h1v1h1v1h1v1z"/></svg></button>
+      <button type="button" class="ctl" id="color-pick" aria-label="Colours" title="Colours" aria-expanded="false" aria-controls="color-panel"><svg viewBox="0 0 10 9" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 0h5v1h-5zM1 1h2v1h-2zM4 1h2v1h-2zM7 1h2v1h-2zM0 2h10v1h-10zM0 3h1v1h-1zM2 3h6v1h-6zM9 3h1v1h-1zM0 4h10v1h-10zM0 5h2v1h-2zM3 5h3v1h-3zM0 6h6v1h-6zM1 7h6v1h-6zM2 8h5v1h-5z"/></svg></button>
+    </div>
+    <div id="modes" role="group" aria-label="Let the settings drift, or pin them">
+      <button type="button" class="ctl" id="drift" aria-label="Drift" title="Drift: put everything on Auto" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 1h2v1h-2zM7 1h2v1h-2zM0 2h4v1h-4zM6 2h4v1h-4zM0 3h1v1h-1zM3 3h4v1h-4zM9 3h1v1h-1zM4 4h2v1h-2zM1 5h2v1h-2zM7 5h2v1h-2zM0 6h4v1h-4zM6 6h4v1h-4zM0 7h1v1h-1zM3 7h4v1h-4zM9 7h1v1h-1zM4 8h2v1h-2z"/></svg></button>
+      <button type="button" class="ctl" id="pin" aria-label="Pin" title="Pin: stay with this mix" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M2 0h6v1h-1v3h1v1h1v1h-3v4h-2v-4h-3v-1h1v-1h1v-3h-1z"/></svg></button>
+    </div>
+    <canvas id="motes" aria-hidden="true" hidden></canvas>
+  </div>
+  <div id="transport" role="group" aria-label="Playback">
+    <button type="button" class="ctl" id="play" aria-label="Play" title="Play" data-on="false"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path class="go" d="M1 0h2v1h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1h-2v1h-2z"/><path class="stop" d="M1 0h3v10h-3zM6 0h3v10h-3z"/></svg></button>
+    <button type="button" class="ctl" id="reroll" aria-label="New tune" title="New tune"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 0h1v1h2v1h1v1h2v1h1v2h-1v1h-2v1h-1v1h-2v1h-1zM8 0h2v10h-2z"/></svg></button>
+  </div>
+  <section class="panel" id="support-panel" aria-label="Support and share" hidden>
+    <a id="tip" class="opt" target="_blank" rel="noopener"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M2 0h1v2h-1zM5 0h1v2h-1zM0 3h8v1h2v4h-2v1h-1v1h-6v-1h-1zM8 5v2h1v-2z"/></svg><span><b>Tip</b><small></small></span></a>
+    <button type="button" id="share" class="opt"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M4 0h2v1h1v1h1v1h-2v4h-2v-4h-2v-1h1v-1h1zM0 5h2v3h6v-3h2v5h-10z"/></svg><span><b>Share</b><small aria-live="polite"></small></span></button>
+    <button type="button" id="bookmark" class="opt"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M2 0h6v10h-1v-1h-1v-1h-2v1h-1v1h-1z"/></svg><span><b>Bookmark</b><small aria-live="polite"></small></span></button>
+    <a id="android" class="opt" target="_blank" rel="noopener"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M1 1h1v1h1v1h4v-1h1v-1h1v2h-1v1h1v1h1v4h-10v-4h1v-1h1v-1h-1zM2 6v1h2v-1zM6 6v1h2v-1z"/></svg><span><b>Android app</b><small></small></span></a>
+  </section>
+  <section class="panel" id="scene-panel" aria-label="Scenes" hidden>
+    <header><h2>Scenes</h2><p id="scene-hint"></p><button type="button" id="scene-auto" title="Let the music pick the scenes">Auto</button></header>
+    <div id="scenes"></div>
+  </section>
+  <section class="panel" id="color-panel" aria-label="Colours" hidden>
+    <header><h2>Colours</h2><p id="color-hint"></p><button type="button" id="color-auto" title="Let the music pick the colours">Auto</button></header>
+    <div id="colors"></div>
+  </section>
+  <section class="panel" id="inf-panel" aria-label="Influences" hidden>
+    <header><h2>Influences</h2><p id="none"></p><button type="button" id="inf-auto" title="Drift from one influence to the next">Auto</button></header>
+    <div id="infs"></div>
+  </section>
+  <section class="panel" id="sound-panel" aria-label="Sound" hidden>
+    <header><h2>Sound</h2><button type="button" id="reset" title="Back to a slow, warm mix">Reset</button></header>
+    <div class="row"><label for="bpm">Tempo</label><span><output id="bpm-v" for="bpm"></output> bpm</span><input type="range" id="bpm" min="50" max="120" value="60"></div>
+    <div class="row"><label for="energy">Energy</label><output id="energy-v" for="energy"></output><input type="range" id="energy" min="0" max="100" value="50"></div>
+    <div class="row"><label for="warmth">Warmth</label><output id="warmth-v" for="warmth"></output><input type="range" id="warmth" min="0" max="100" value="55"></div>
+    <div class="row"><label for="space">Space</label><output id="space-v" for="space"></output><input type="range" id="space" min="0" max="100" value="50"></div>
+    <div class="row"><label for="vinyl">Vinyl</label><output id="vinyl-v" for="vinyl"></output><input type="range" id="vinyl" min="0" max="100" value="35"></div>
+    <div class="row"><label for="volume">Volume</label><output id="volume-v" for="volume"></output><input type="range" id="volume" min="0" max="100" value="75"></div>
+  </section>
+</div>
+<script src="music.js"></script>
+<script src="scenes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+"use strict";
+{
+  /* The heart's menu. TIP_URL: your Stripe Payment Link. ANDROID_URL: the app's page on Google Play. While empty (""), Tip says "Coming soon" and the Android button is hidden.
+     PAGE_URL: the address that Share passes on while the app runs inside Claude or on this computer; on a site of its own it shares that site's address. */
+  const TIP_URL = "https://buy.stripe.com/bJeeV652C1zw84r9wG9fW00", ANDROID_URL = "", PAGE_URL = "https://claude.ai/artifact/57vTiT4U4c99PP4rBEmGDW";
+
+  const $ = id => document.getElementById(id), KEY = "lofi-drift-1";
+  const S = { on: ["asian"], bpm: 60, warmth: 55, vinyl: 35, energy: 50, space: 50, volume: 75, scene: "journey", scenes: [], auto: false, drift: false, color: "auto", pin: "", back: null, tab: "inf-pick", seen: false, shown: [] }; /* shown: scenes in the order they were last on screen, most recent last; kept between visits */ /* color: a PALS id, or auto to follow the leading influence; pin: the colours showing when everything was pinned, or ""; back: what was chosen before Drift, to return to; tab: the panel last opened; seen: a panel has been opened, so the settings button need not beckon */ /* scenes: the chosen ones; scene: the one showing; auto: scenes are chosen to suit the influences; drift: influences come and go by themselves, two at a time */
+  try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; for (const k in S) if (typeof o[k] === typeof S[k]) S[k] = o[k]; } catch {}
+  S.on = [...new Set((Array.isArray(S.on) ? S.on : []).map(id => ({ renaissance: "classical", bossa: "cuban" })[id] || id))].filter(id => INFLUENCES.some(i => i.id === id));
+  if (!PALS[S.pin]) S.pin = "";
+  if (!PALS[S.color]) S.color = "auto";
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+  const vis = createVisuals($("view")), V = vis.V;
+  const moved = id => ({ space: "adventure", kaleido: "drive", planets: "study" })[id] || id; /* scenes that were replaced */
+  S.shown = Array.isArray(S.shown) ? S.shown.filter((id, i, a) => vis.SCENES[id] && a.indexOf(id) === i) : [];
+  S.scene = moved(S.scene); if (Array.isArray(S.scenes)) S.scenes = S.scenes.map(moved);
+  if (!vis.SCENES[S.scene]) S.scene = "journey";
+  S.scenes = (Array.isArray(S.scenes) ? S.scenes : []).filter(id => vis.SCENES[id]);
+  if (!S.scenes.includes(S.scene)) S.scenes.push(S.scene);
+  let ctx = null, eng = null, spec = null, playing = false, timer = 0, off = 0;
+  const now = { chord: "", key: "", who: "" };
+
+  /* ---------- controls ---------- */
+  const svg = id => { const i = vis.ICONS[id], col = { a: i[0], l: i[1], m: i[2], d: i[3], D: i[3] }; let r = ""; i[4].split("|").forEach((row, y) => [...row].forEach((c, x) => { if (c !== ".") r += `<rect x="${x}" y="${y}" width="1.03" height="1.03" fill="${col[c]}"/>`; })); return `<svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges">${r}</svg>`; };
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const sceneList = Object.entries(vis.SCENES).map(([id, s]) => ({ id, name: s.name })).sort(byName);
+  $("infs").innerHTML = [...INFLUENCES].sort(byName).map(i => `<button type="button" id="inf-${i.id}" data-id="${i.id}" title="${i.detail}">${svg(i.id)}<span><b>${i.name}</b><small>${i.detail}</small></span></button>`).join("");
+  $("scenes").innerHTML = sceneList.map(({ id, name }) => `<button type="button" id="scene-${id}" data-id="${id}">${name}</button>`).join("");
+
+  const COLORS = [["african", "Savanna"], ["anime", "Bubblegum"], ["asian", "Blossom"], ["balkan", "Folklore"], ["base", "Twilight"], ["blues", "Midnight"], ["bossa", "Lagoon"], ["celtic", "Meadow"], ["chip", "Neon"], ["classical", "Candle"], ["cuban", "Havana"], ["indian", "Marigold"], ["jazz", "Nightclub"], ["mideast", "Bazaar"], ["native", "Canyon"], ["reggae", "Sunsplash"], ["renaissance", "Fresco"], ["synthwave", "Laser"]].map(([id, name]) => ({ id, name })).sort(byName);
+  const strip = cs => `<i style="background:linear-gradient(90deg,${cs.map((c, i) => `${c} ${i / cs.length * 100}% ${(i + 1) / cs.length * 100}%`).join()})"></i>`;
+  $("colors").innerHTML = COLORS.map(({ id, name }) => `<button type="button" id="color-${id}" data-id="${id}">${strip([0, 3, 2, 1, 5, 6].map(k => PALS[id][k]))}${name}</button>`).join("");
+
+  /* scenes that suit each influence, best first; Auto picks from these */
+  const FITS = {
+    base: ["journey", "window", "bars"], african: ["jungle", "journey", "desert", "beach"], anime: ["clouds", "study", "lanterns", "snow"], asian: ["lanterns", "pond", "journey", "window"],
+    balkan: ["train", "snow", "fire", "journey"], blues: ["fire", "window", "train", "drive"], celtic: ["adventure", "pond", "fire", "clouds"], chip: ["arcade", "city", "cyber", "study"],
+    classical: ["snow", "train", "window", "sea", "cataclysm"], cuban: ["beach", "city", "bars"], indian: ["lanterns", "jungle", "pond", "journey"], jazz: ["city", "bars", "window", "train"],
+    mideast: ["desert", "journey", "cataclysm"], native: ["fire", "adventure", "pond", "clouds"], reggae: ["beach", "sea", "bars", "jungle"], synthwave: ["drive", "cyber", "city", "arcade"],
+  };
+  const fits = id => FITS[id] || FITS.base;
+  const suit = () => { if (S.auto) S.scenes = [...new Set((S.on.length ? S.on : ["base"]).flatMap(fits))]; };
+  suit();
+
+  const shown = id => { S.shown = [...S.shown.filter(x => x !== id), id]; };
+  const drifting = () => S.drift && S.auto && S.color === "auto" && !S.pin;
+  const snap = () => { const { on, drift, scenes, scene, auto, color } = S; return { on: [...on], drift, scenes: [...scenes], scene, auto, color }; };
+  const keep = () => { if (!S.pin && !drifting()) S.back = snap(); }; /* call before Drift or Pin takes over */
+  const mark = (...keys) => { if (S.pin && S.back) { const m = snap(); for (const k of keys) S.back[k] = m[k]; save(); } }; /* a choice made while pinned is the listener's own too */
+  /* every visit opens in Drift, from Asian and Journey; a pinned mix stays pinned. The listener's own settings wait in S.back */
+  let opening = !S.pin; /* Journey stays for the whole first section */
+  if (opening) { if (!drifting() || !S.back) S.back = drifting() ? { on: ["asian"], drift: false, scenes: ["journey"], scene: "journey", auto: false, color: "auto" } : snap(); S.on = ["asian"]; S.drift = S.auto = true; S.color = "auto"; S.scene = "journey"; suit(); if (!S.scenes.includes("journey")) S.scenes.push("journey"); shown("journey"); save(); }
+  const paint = () => {
+    for (const b of $("infs").children) b.setAttribute("aria-pressed", S.on.includes(b.dataset.id));
+    for (const b of $("scenes").children) { b.setAttribute("aria-pressed", S.scenes.includes(b.dataset.id)); b.classList.toggle("live", S.scenes.length > 1 && S.scene === b.dataset.id); }
+    const n = S.scenes.length; 
+    for (const b of $("colors").children) b.setAttribute("aria-pressed", S.color === b.dataset.id);
+    $("color-auto").setAttribute("aria-pressed", S.color === "auto");
+    $("color-hint").textContent = S.color !== "auto" ? "Pick Auto to follow the music" : S.pin ? "Pinned: won't follow the music" : "Auto follows the leading influence";
+    for (const [k, on] of [["inf-pick", S.drift], ["scene-pick", S.auto], ["color-pick", S.color === "auto"], ["settings", drifting()]]) $(k).classList.toggle("auto", on && !S.pin);
+    $("pin").setAttribute("aria-pressed", !!S.pin); $("pin").title = S.pin ? "Pinned to this mix. Tap to go back to your own settings" : "Pin: stay with this mix";
+    $("drift").setAttribute("aria-pressed", drifting()); $("drift").title = drifting() ? "Everything is on Auto. Tap to go back to your own settings" : "Drift: put everything on Auto";
+    $("scene-auto").setAttribute("aria-pressed", S.auto);
+    $("scene-hint").textContent = S.auto ? S.pin ? "Pinned: won't follow the music" : "Auto picks scenes to suit the music" : S.pin && n > 1 ? "Pinned: won't change by itself" : n > 1 ? "Changes every 8 bars. Hold to solo" : "Pick more than one to cycle through them";
+    $("inf-auto").setAttribute("aria-pressed", S.drift);
+    $("none").textContent = S.drift ? S.pin ? "Pinned: won't swap influences" : "Auto swaps one for another every 32 bars" : S.on.length > 1 ? "Hold one to keep only that" : S.on.length ? "Pick more than one to blend them" : "None picked: plain lo-fi with electric piano";
+    V.infs = S.on; V.bpm = S.bpm; V.warmth = S.warmth / 100; V.vinyl = S.vinyl / 100;
+  };
+  const theme = id => { V.leader = id; V.scheme = S.color !== "auto" ? S.color : S.pin || id; const p = PALS[V.scheme], r = document.documentElement.style; r.setProperty("--ground", p[4]); r.setProperty("--soft", p[3]); r.setProperty("--accent", p[5]); r.setProperty("--ink", p[6]); };
+
+  /* one tap toggles a choice; holding it or double-clicking keeps only that one */
+  const choices = (el, toggle, only) => {
+    let timer = 0, held = false, last = "", at = 0;
+    const idOf = e => e.target.closest("button")?.dataset.id;
+    el.onpointerdown = e => { clearTimeout(timer); held = false; const id = idOf(e); if (id && e.button === 0) timer = setTimeout(() => { held = true; last = ""; only(id); }, 500); };
+    for (const n of ["pointerup", "pointercancel", "pointerleave"]) el.addEventListener(n, () => clearTimeout(timer));
+    el.oncontextmenu = e => e.preventDefault(); /* touch screens open a menu on hold */
+    el.onclick = e => {
+      const id = idOf(e); if (held && e.detail) { held = false; return; } /* the click that ends a hold */
+      if (!id) return; const twice = e.detail && last === id && e.timeStamp - at < 400;
+      last = twice ? "" : id; at = e.timeStamp; (twice ? only : toggle)(id);
+    };
+  };
+
+  const setInfs = (on, lead, drift = false) => { S.on = on; S.drift = drift; suit(); if (eng) { eng.setInfluences(on, lead); eng.setDrift(drift && !S.pin); } if (!playing) { theme(lead || on[0] || "base"); if (S.auto && !S.pin && !fits(V.leader).includes(S.scene)) autoScene(V.leader); } paint(); save(); };
+  const myInfs = (on, lead) => { setInfs(on, lead); mark("on", "drift"); };
+  choices($("infs"), id => S.on.includes(id) ? myInfs(S.on.filter(x => x !== id), "") : myInfs([...S.on, id], id),
+    id => { if (S.on.length !== 1 || S.on[0] !== id) myInfs([id], id); });
+
+  const driftInfs = () => { const on = S.on.length > 1 ? S.on.slice(-2) : S.on.length ? [S.on[0], partner(S.on[0])] : newPair(); setInfs(on, on.includes(V.leader) ? V.leader : on[0], true); };
+  $("inf-auto").onclick = () => { if (S.drift) return; keep(); driftInfs(); mark("on", "drift"); };
+
+  const setScene = id => { shown(id); S.scene = vis.scene = id; paint(); save(); };
+  const nextScene = () => { const all = sceneList.map(s => s.id), i = all.indexOf(S.scene); for (let k = 1; k <= all.length; k++) { const id = all[(i + k) % all.length]; if (S.scenes.includes(id)) return setScene(id); } };
+  /* a scene for this influence that was not among the last five: one that suits everything playing if possible, else the one unseen for longest */
+  const autoScene = id => {
+    const all = fits(id).filter(x => x !== S.scene), fresh = all.filter(x => !S.shown.slice(-5).includes(x)), both = fresh.filter(x => S.on.every(i => fits(i).includes(x)));
+    setScene((both.length ? both : fresh.length ? fresh : all).sort((a, b) => S.shown.indexOf(a) - S.shown.indexOf(b))[0]);
+  };
+  const driftScenes = () => { S.auto = true; suit(); if (fits(V.leader).includes(S.scene)) { paint(); save(); } else autoScene(V.leader); };
+  $("scene-auto").onclick = () => { if (S.auto) return; keep(); driftScenes(); mark("scenes", "scene", "auto"); };
+  const myScene = id => { setScene(id); mark("scenes", "scene", "auto"); };
+  choices($("scenes"), id => {
+    S.auto = false; /* picking by hand carries on from what Auto had chosen */
+    if (!S.scenes.includes(id)) { S.scenes.push(id); return myScene(id); } /* a newly picked scene shows at once */
+    if (S.scenes.length > 1) { S.scenes = S.scenes.filter(x => x !== id); if (S.scene === id) nextScene(); } /* always keep one */
+    myScene(S.scene);
+  }, id => { S.auto = false; S.scenes = [id]; myScene(id); });
+  const setPin = p => { S.pin = p; eng?.setDrift(S.drift && !p); theme(V.leader); paint(); save(); }; /* the influences stay too */
+  /* switching Drift or Pin off always goes back to the listener's own settings (S.back), never to the other one */
+  const release = () => {
+    const b = S.back || snap(), known = (a, ok) => (Array.isArray(a) ? a : []).filter(ok); S.back = null; S.pin = ""; reel.freeze(false);
+    const on = known(b.on, id => INFLUENCES.some(i => i.id === id)), scenes = known(b.scenes, id => vis.SCENES[id]);
+    S.color = PALS[b.color] ? b.color : "auto"; S.auto = false; S.scenes = scenes.length ? scenes : [S.scene]; const scene = S.scenes.includes(b.scene) ? b.scene : S.scenes[0]; S.auto = !!b.auto;
+    const drift = !!b.drift && on.length > 1 && !(S.auto && S.color === "auto"); /* all three on Auto would be Drift again */
+    if (S.scene !== scene) setScene(scene);
+    if (on.join() !== S.on.join()) setInfs(on, on.includes(V.leader) ? V.leader : on[0], drift); else { S.drift = drift; eng?.setDrift(drift); }
+    theme(V.leader); paint(); save();
+  };
+  $("pin").onclick = () => { if (S.pin) return release(); keep(); setPin(V.scheme); reel.freeze(true); };
+  /* Drift is Pin's opposite: all three on Auto, nothing held */
+  $("drift").onclick = () => {
+    if (drifting()) return release();
+    keep(); S.color = "auto"; setPin(""); if (!S.drift) driftInfs(); if (!S.auto) driftScenes(); reel.nod(["inf", "scene", "color"], true);
+  };
+  const setColor = id => {
+    S.color = id; if (S.pin) S.pin = id === "auto" ? V.leader : id; /* a new pick while pinned becomes the pinned one */
+    theme(V.leader); paint(); mark("color"); save();
+  };
+  $("colors").onclick = e => { const id = e.target.closest("button")?.dataset.id; if (id) setColor(id); };
+  $("color-auto").onclick = () => { if (S.color !== "auto") keep(); setColor("auto"); };
+
+  /* panels: one open at a time; a click elsewhere or Escape closes it */
+  const picks = [...document.querySelectorAll("#look [aria-controls]")];
+  const small = () => getComputedStyle($("settings")).display !== "none"; /* small screens: one button opens the panels, with the choosers as tabs */
+  /* small screens: the gear sits in a reel. It beckons: the four tab icons roll past in time with the beat, at most three times, until a panel has been opened.
+     It also flips to an icon when Auto has changed that thing. Wide screens show every button, so there the icons themselves hop */
+  const reel = (() => {
+    const ALL = ["inf", "scene", "color", "sound"], icon = k => $(k + "-pick").querySelector("svg"), gear = $("settings").querySelector(".gear"), box = document.createElement("span"), strip = document.createElement("span");
+    gear.classList.remove("open"); box.className = "reel open"; gear.replaceWith(box); box.append(strip);
+    const cell = (svg, wide) => { const i = document.createElement("i"); i.append(svg); if (wide) svg.classList.add("wide"); return i; }, first = cell(gear);
+    let at = 0, end = 0, next = 0, rolls = 0, last = 0, angle = 0, timer = 0; /* timer: a flip is under way */
+    const load = keys => { const copy = gear.cloneNode(true); copy.style.transform = ""; strip.replaceChildren(first, ...keys.map(k => cell(icon(k).cloneNode(true), k === "scene")), cell(copy)); end = keys.length + 1; };
+    const put = (n, move) => { at = n; box.classList.toggle("roll", move); strip.style.setProperty("--at", n); if (move) strip.getBoundingClientRect(); };
+    const rest = () => { clearTimeout(timer); timer = 0; put(0, false); $("settings").classList.remove("hop"); };
+    const flip = hold => { put(at + 1, true); timer = setTimeout(() => at === end ? rest() : flip(hold), at === end ? 300 : hold); };
+    load(ALL);
+    for (const k of ALL) icon(k).addEventListener("animationend", e => e.currentTarget.classList.remove("nod", "freeze"));
+    gear.addEventListener("animationend", () => gear.classList.remove("freeze"));
+    return {
+      rest, wait() { next ||= performance.now() + 8000; }, /* let the music settle first */
+      beat() {
+        const t = performance.now(); if (timer || t - last < 150) return; last = t;
+        if (at && at === end) rest();
+        if (!at) { if (S.seen || V.calm || rolls > 2 || !next || t < next || !small()) return; load(ALL); strip.getBoundingClientRect(); }
+        put(at + 1, true); if (at === end) { rolls++; next = t + 60000; $("settings").classList.add("hop"); }
+      },
+      turn() { if (S.seen && !S.pin && !V.calm && !timer) { angle += 90; gear.style.transform = `rotate(${angle}deg)`; } }, /* a quarter turn as each section starts */
+      freeze(on) {
+        const all = ["color", "scene", "inf"].map(icon); for (const v of [gear, ...all]) v.classList.remove("freeze", "nod"); if (!on || V.calm) return;
+        rest(); (small() && !$("player").classList.contains("menu") ? [gear] : all).forEach((v, i) => { v.getBoundingClientRect(); v.style.animationDelay = i * .1 + .1 + "s"; v.classList.add("freeze"); });
+      },
+      /* keys: what changed, biggest first; all: show every one, as when Drift takes over */
+      nod(keys, all) {
+        if (V.calm || !keys.length) return;
+        if (small() && !$("player").classList.contains("menu")) { if (at && !timer && !all) return; rest(); load(all ? keys : keys.slice(0, 1)); strip.getBoundingClientRect(); flip(all ? 210 : 1000); }
+        else keys.forEach((k, i) => { const v = icon(k); v.classList.remove("nod"); v.getBoundingClientRect(); v.style.animationDelay = (all ? keys.length - 1 - i : i) * .12 + "s"; v.classList.add("nod"); });
+      },
+    };
+  })();
+  /* the heart's menu: tip, share, bookmark, Android app */
+  const say = (id, t) => { $(id).querySelector("small").textContent = t; }, touch = matchMedia("(pointer: coarse)").matches;
+  const heart = open => { $("support").setAttribute("aria-expanded", open); $("support-panel").hidden = !open; if (open) { say("share", touch ? "Send it to a friend" : "Copy the link"); say("bookmark", "Keep it within reach"); } };
+  for (const [id, url, text] of [["tip", TIP_URL, "Leave a small thank you"], ["android", ANDROID_URL, "Get it on Google Play"]]) { say(id, url ? text : "Coming soon"); if (url) $(id).href = url; else { $(id).setAttribute("role", "link"); $(id).setAttribute("aria-disabled", "true"); } }
+  $("android").hidden = !ANDROID_URL;
+  $("support").onclick = () => { const open = $("support-panel").hidden; show(null); heart(open); };
+  $("share").onclick = async () => {
+    const own = window.top === window && /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname), url = own ? location.origin + location.pathname : PAGE_URL;
+    if (touch && navigator.share) try { await navigator.share({ title: "Lo-fi Drift", url }); return; } catch (e) { if (e.name === "AbortError") return; } /* Claude's frame refuses the share sheet: copy instead */
+    let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch { const t = document.createElement("textarea"); t.value = url; t.style.cssText = "position:fixed;opacity:0"; $("player").append(t); t.select(); try { ok = document.execCommand("copy"); } catch {} t.remove(); $("share").focus(); }
+    say("share", ok ? "Link copied" : url);
+  };
+  /* no browser lets a page add its own bookmark, so say how */
+  $("bookmark").onclick = () => say("bookmark", touch ? "Open your browser's menu, then choose Bookmark or Add to Home Screen" : `Press ${/Mac/.test(navigator.platform) ? "\u2318" : "Ctrl+"}D in your browser`);
+  const show = pick => { heart(false); reel.rest(); if (pick && !S.seen) { S.seen = true; save(); } $("player").classList.toggle("menu", !!pick); $("settings").setAttribute("aria-expanded", !!pick); $("settings").setAttribute("aria-label", pick ? "Close settings" : "Settings"); $("settings").title = pick ? "Close" : "Influences, scenes, colours and sound"; if (pick && S.tab !== pick.id) { S.tab = pick.id; save(); } for (const p of picks) { p.setAttribute("aria-expanded", p === pick); $(p.getAttribute("aria-controls")).hidden = p !== pick; } };
+  for (const p of picks) p.onclick = () => show(p.getAttribute("aria-expanded") === "true" && !small() ? null : p);
+  $("settings").onclick = () => show($("settings").getAttribute("aria-expanded") === "true" ? null : picks.find(p => p.id === S.tab) || picks[0]);
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".panel,.ctl")) show(null); else if (!e.target.closest("#support-panel,#support")) heart(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("support-panel").hidden) { heart(false); $("support").focus(); return; } const p = e.key === "Escape" && picks.find(q => q.getAttribute("aria-expanded") === "true"); if (p) { show(null); (small() ? $("settings") : p).focus(); } });
+
+  const SL = {
+    bpm: v => { $("bpm-v").textContent = v; eng?.setBpm(v); },
+    warmth: v => { $("warmth-v").textContent = v + "%"; eng?.setWarmth(v / 100); },
+    energy: v => { $("energy-v").textContent = v + "%"; eng?.setEnergy(v / 100); },
+    space: v => { $("space-v").textContent = v + "%"; eng?.setSpace(v / 100); },
+    vinyl: v => { $("vinyl-v").textContent = v + "%"; eng?.setVinyl(v / 100); },
+    volume: v => { $("volume-v").textContent = v + "%"; eng?.setVolume(v / 100); },
+  };
+  for (const k in SL) {
+    const el = $(k); el.value = S[k]; S[k] = +el.value;
+    const run = () => { S[k] = +el.value; el.style.setProperty("--p", (el.value - el.min) / (el.max - el.min) * 100 + "%"); SL[k](S[k]); paint(); };
+    el.oninput = () => { run(); save(); }; run();
+  }
+  const RESET = { bpm: 60, warmth: 75, volume: 80, energy: 50, space: 50, vinyl: 50 }; /* slow and warm */
+  $("reset").onclick = () => { for (const k in RESET) { $(k).value = RESET[k]; $(k).oninput(); } };
+
+  /* ---------- transport ---------- */
+  const status = () => { $("now").textContent = playing ? [now.who, now.key, now.chord].filter(Boolean).join(" · ") || "Tuning up" : "Paused"; };
+  const pump = () => { if (eng && playing) eng.schedule(ctx.currentTime + (document.hidden ? 2.4 : .18)); };
+  async function toggle() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { $("now").textContent = "This browser can't play generated audio."; return; }
+      ctx = new AC({ latencyHint: "playback" }); eng = createEngine(ctx, ctx.destination); spec = new Uint8Array(eng.analyser.frequencyBinCount);
+      eng.setInfluences(S.on, V.leader === "base" ? "" : V.leader); for (const k in SL) SL[k](S[k]); eng.setDrift(S.drift && !S.pin); eng.begin(); window.lofi = { eng, ctx, vis };
+    }
+    clearTimeout(off); playing = !playing; V.playing = playing;
+    $("play").dataset.on = playing; $("play").title = playing ? "Pause" : "Play"; $("play").setAttribute("aria-label", $("play").title); status();
+    if (playing) {
+      try { await ctx.resume(); } catch { }
+      reel.wait(); eng.setVolume(S.volume / 100); pump(); clearInterval(timer); timer = setInterval(pump, 40);
+    } else { reel.rest(); clearInterval(timer); eng.setVolume(0); off = setTimeout(() => ctx.suspend(), 350); }
+  }
+  $("play").onclick = toggle;
+  $("reroll").onclick = () => { if (!playing) { opening = false; toggle(); } eng?.reroll(); };
+  document.addEventListener("visibilitychange", pump);
+  document.addEventListener("keydown", e => { if (e.code === "Space" && !e.target.closest("button,input")) { e.preventDefault(); toggle(); } });
+  const stage = $("stage");
+  $("full").hidden = !document.fullscreenEnabled;
+  $("full").onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : $("player").requestFullscreen()).catch(() => { $("full").hidden = true; }); };
+  document.addEventListener("fullscreenchange", () => {
+    const on = !!document.fullscreenElement; $("player").classList.toggle("full", on);
+    $("full").title = on ? "Exit full screen" : "Full screen"; $("full").setAttribute("aria-label", $("full").title);
+  });
+
+  /* ---------- picture ---------- */
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"); V.calm = calm.matches; calm.onchange = () => V.calm = calm.matches;
+  const fit = new ResizeObserver(() => {
+    if (!stage.clientWidth) return; vis.resize(stage.clientWidth, stage.clientHeight);
+    const t = $("transport");
+    const b = $("modes"); V.left = (b.offsetLeft + b.offsetWidth) / stage.clientWidth;
+    V.clear = Math.min(.7, 1 - t.offsetLeft / stage.clientWidth); V.foot = stage.clientHeight - Math.min(b.offsetTop, t.offsetTop) + 4;
+  }); fit.observe(stage); fit.observe($("transport"));
+  vis.resize(stage.clientWidth || 720, stage.clientHeight || 400);
+  /* specks from the lit Drift or Pin button float over the settings it looks after (the gear on small screens), passing behind the icons.
+     Drift's ride a slow wave until they fade; Pin's slide out, come to rest and fade there */
+  const motes = (() => {
+    const cv = $("motes"), g = cv.getContext("2d"), P = 2, TARGETS = ["inf-pick", "scene-pick", "color-pick"].map($); let list = [], mode = "", wait = 0, due = 0;
+    return dt => {
+      if ((due += dt) < .06) return; dt = due * S.bpm / 60; due = 0; /* about 15 steps a second; their pace follows the tempo */
+      const now = V.calm ? "" : drifting() ? "drift" : S.pin ? "pin" : "", tiny = now && small();
+      if (now !== mode) { list = []; wait = .35; mode = now; } /* let the shade spread first */
+      if (!now || (tiny && $("player").classList.contains("menu"))) { if (!cv.hidden) { cv.hidden = true; list = []; } return; }
+      const o = stage.getBoundingClientRect(), box = e => e.getBoundingClientRect(), a = box(tiny ? $("settings") : TARGETS[0]), end = box($(now)).left, w = Math.round((end - a.left) / P), h = Math.round((a.height + 8) / P);
+      const open = TARGETS.find(b => b.getAttribute("aria-expanded") === "true"), holes = (tiny ? [$("settings"), $("drift")] : [...TARGETS, $("drift")]).filter(b => box(b).left < end - 1).map(b => { const r = b === open ? box(b) : box(b.querySelector("svg:not(.close)")), k = b === open ? 4 : 1; return [(r.left - a.left) / P, (r.top - k - a.top + 4) / P, (r.right - a.left) / P, (r.bottom + k - a.top + 4) / P]; });
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; cv.style.width = w * P + "px"; cv.style.height = h * P + "px"; list = []; }
+      cv.style.left = a.left - o.left + "px"; cv.style.top = a.top - o.top - 4 + "px"; cv.hidden = false;
+      if ((wait -= dt) <= 0) { wait = (tiny ? 1.2 : .8) * (.6 + Math.random() * .8); list.push({ t: 0, y: 3 + Math.random() * (h - 7), far: w * (tiny ? .55 + Math.random() * .4 : .4 + Math.random() * .58), v: (6 + Math.random() * 3) * (tiny ? .65 : 1), ph: Math.random() * 6.3, s: Math.random() < .4 ? 2 : 1 }); }
+      g.clearRect(0, 0, w, h); g.fillStyle = PALS[V.scheme][5];
+      list = list.filter(m => {
+        m.t += dt; const pin = now === "pin", life = pin ? 6.5 : m.far / m.v, k = m.t / life; if (k >= 1) return false;
+        const x = Math.round(w - (pin ? m.far * (1 - Math.exp(-m.t * .8)) : m.t * m.v)) - m.s, y = Math.round(m.y + (pin ? 0 : Math.sin(m.t * .7 + m.ph) * 2));
+        if (x < 0 || holes.some(q => x + m.s > q[0] && x < q[2] && y + m.s > q[1] && y < q[3])) return true; /* behind an icon */
+        g.globalAlpha = k < .5 ? .6 : k < .78 ? .4 : .2; g.fillRect(x, y, m.s, m.s); return true;
+      });
+    };
+  })();
+  let last = performance.now(), due = false; /* due: a new section has begun, so Auto may change the scene */
+  function frame(t) {
+    requestAnimationFrame(frame); if (t - last < 30) return; /* about 30 fps suits the pixels */
+    const dt = Math.min(.1, (t - last) / 1000); last = t;
+    if (eng) {
+      const at = ctx.currentTime - (ctx.outputLatency || 0), q = eng.queue, later = [], was = [S.on.join(), S.scene, V.scheme]; let began = false;
+      for (const e of q) {
+        if (e.t > at) { later.push(e); continue; } if (at - e.t > .5 && !["cast", "chord", "who", "beat", "section", "mood"].includes(e.kind)) continue;
+        if (e.kind === "chord") { now.chord = e.vel; now.key = NOTE[eng.state.tonic] + " " + MODES[eng.state.sec.mode].label; if (V.leader !== e.inf) theme(e.inf); if (S.auto && !S.pin && !opening && (due || !fits(e.inf).includes(S.scene))) autoScene(e.inf); due = false; status(); }
+        else if (e.kind === "cast") { if (S.drift && e.vel.join() !== S.on.join()) { S.on = e.vel; suit(); paint(); save(); } } /* the engine moved on to another pair */
+        else if (e.kind === "who") { now.who = e.vel; status(); } else if (e.kind === "section") { opening = false; due = began = true; if (S.scenes.length > 1 && !S.pin && !S.auto) nextScene(); } else { if (e.kind === "beat" && playing) reel.beat(); vis.event(e); }
+      }
+      const news = [S.drift && was[0] !== S.on.join() && "inf", S.auto && was[1] !== S.scene && "scene", S.color === "auto" && was[2] !== V.scheme && "color"].filter(Boolean); /* what Auto just changed */
+      if (news.length) reel.nod(news); if (began && !(news.length && small())) reel.turn();
+      q.length = 0; q.push(...later); if (playing) eng.analyser.getByteFrequencyData(spec);
+    }
+    vis.frame(dt, spec); motes(dt);
+  }
+  vis.scene = S.scene; theme(S.on[0] || "base"); paint(); requestAnimationFrame(frame);
+}

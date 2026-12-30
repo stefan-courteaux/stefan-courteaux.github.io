@@ -180,13 +180,20 @@ function createEngine(ctx, dest) {
   const keysBus = G(.5, near), bassBus = G(.21, duck), leadBus = G(.62, near), ostBus = G(.72, near), percBus = G(.55, drive);
 
   /* two rooms: a small one, and a long, dark hall that opens up in the upper half of the Space slider */
-  const room = (secs, bend, soft, wait) => {
-    const c = ctx.createConvolver(), n = Math.floor(sr * secs), b = ctx.createBuffer(2, n, sr), w = Math.floor(sr * wait);
-    for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let l = 0; for (let i = w; i < n; i++) { const q = (i - w) / (n - w); l += ((R() * 2 - 1) - l) * soft * (1 - q * .6); d[i] = l * (1 - q) ** bend; } }
-    c.buffer = b; return c;
+  const room = (secs, bend, soft, wait, cut) => { /* cut: keep only the first seconds and fade them out, at the loudness of the whole */
+    const c = ctx.createConvolver(), n = Math.floor(sr * secs), w = Math.floor(sr * wait), m = cut ? w + Math.floor(sr * cut) : n, b = ctx.createBuffer(2, m, sr);
+    const fade = x => x < .63 ? 1 : Math.cos((x - .63) / .37 * Math.PI / 2) ** 1.7;
+    for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let l = 0; for (let i = w; i < m; i++) { const q = (i - w) / (n - w); l += ((R() * 2 - 1) - l) * soft * (1 - q * .6); d[i] = l * (1 - q) ** bend * (cut ? fade((i - w) / (m - w)) * 653 / sr : 1); } }
+    c.normalize = !cut; c.buffer = b; return c;
   };
-  const conv = room(1.9, 2.8, .35, 0), hall = room(5, 3.2, .3, .03), hallIn = F("highpass", 220, .5, hall);
+  const conv = room(1.9, 2.8, .35, 0), hall = room(5, 3.2, .3, .03, .5), hallIn = F("highpass", 220, .5, hall);
   const verb = G(.55, duck), far = G(0, duck), repeats = G(.4, duck); conv.connect(verb); hall.connect(far);
+  /* the hall is a real room for half a second only; then six long delay lines, each feeding all others, carry it on. Same fade and colour as a room of five seconds, for half the work or less.
+     Browsers hand sound round a loop one block late, so every loop passes through one joint (knot > fan) and what is heard is taken there: with paths that disagree by a block, the hall swells instead of fading */
+  { const LINES = [.393, .423, .316, .364, .472, .513], N = LINES.length, ears = ctx.createChannelSplitter(2), knot = ctx.createChannelMerger(N), fan = ctx.createChannelSplitter(N), out = ctx.createChannelMerger(2), all = G(-2 / N);
+    const ways = [G(.75), G(.75)]; hall.connect(ears); ways.forEach((g, i) => ears.connect(g, i)); knot.connect(fan); out.connect(far);
+    LINES.forEach((s, i) => { const d = ctx.createDelay(1), g = G(10 ** (-3 * s / 6)); d.delayTime.value = Math.round(s * sr) / sr; /* silent after some 6 seconds */
+      ways[i % 2].connect(d); fan.connect(d, i); d.connect(g); g.connect(knot, 0, (i + 1) % N); g.connect(all); all.connect(knot, 0, i); fan.connect(out, i, i % 2); }); }
   const small = G(1, conv), big = G(1, hallIn); /* the ways into the two rooms, see rooms() */
   leadBus.connect(G(.4, small)); keysBus.connect(G(.22, small)); ostBus.connect(G(.35, small)); percBus.connect(G(.18, small));
   leadBus.connect(G(.5, big)); keysBus.connect(G(.4, big)); ostBus.connect(G(.45, big)); percBus.connect(G(.3, big)); drums.connect(G(.09, big));
@@ -511,7 +518,7 @@ function createEngine(ctx, dest) {
     const v = voice(ch);
     add(0, t => emit(t, "cast", S.L.id, 0, st.on.slice()));
     add(0, t => emit(t, "chord", S.L.id, ch.root, ch.name));
-    if (!b) add(0, t => { emit(t, "mood", S.L.id, 0, thin || bare ? "thin" : warm ? "warm" : "full"); fb.gain.setTargetAtTime(tail(S.L), t, .2); });
+    if (!b) add(0, t => { emit(t, "mood", S.L.id, 0, thin || bare ? "thin" : warm ? "warm" : "full"); glide(fb.gain, tail(S.L), t, .2); });
     if (intro > 0 && arr !== "strip") for (const [s, len] of S.comp) add(s, (t, d) => v.forEach((m, i) => { const at = t + i * .012 + R() * .006, k = .5 + R() * .18; if (S.L.piano) mallet("piano", at, m, k, keysBus); else if (S.L.pad) sing("pad", at, m, k, len * d, pan); else ep(at, m, k, len * d); emit(t, "keys", S.L.id, m, .5); }));
 
     const root = 33 + mod(ch.root - 33, 12) - (mod(ch.root - 33, 12) > 8 ? 12 : 0);
@@ -657,7 +664,8 @@ function createEngine(ctx, dest) {
     keysPast.unshift(st.tonic); keysPast.length = Math.min(4, keysPast.length);
     st.tonic = pick([2, 3, 4, 5, 6, 7, 8, 9, 10].map(x => mod(st.tonic + x, 12)).filter(k => !keysPast.includes(k)));
   }
-  const glide = (p, v) => p.setTargetAtTime(v, ctx.currentTime, .08);
+  /* ends on a fixed value: a glide without an end is worked out for every sample, for ever */
+  const glide = (p, v, t = ctx.currentTime, slow = .08) => { p.cancelScheduledValues(t); p.setTargetAtTime(v, t, slow); p.setValueAtTime(v, t + slow * 10); };
   return {
     analyser, queue, state: st, schedule, buses: { drums, keysBus, bassBus, leadBus, ostBus, percBus, vinylBus },
     begin(t = ctx.currentTime + .08) { st.next = t; },

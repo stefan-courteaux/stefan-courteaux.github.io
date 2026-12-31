@@ -6,10 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Koromaru is a one-person company in Aalst, Belgium: freelance IT, home-made apps and teaching at HOGENT.">
 <meta name="theme-color" content="#3a2740">
+<script>/* dusk or a spring morning: follows the visitor's dark or light setting. Set before anything shows; without a script it stays dusk */
+document.documentElement.dataset.look = matchMedia("(prefers-color-scheme: light)").matches ? "spring" : "dusk";</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23241c35' d='M0 0h12v12H0z'/%3E%3Cpath fill='%23fbe7b8' d='M4 1h4v1h2v2h1v4h-1v2H8v1H4v-1H2V8H1V4h1V2h2z'/%3E%3Cpath fill='%23ef6f5e' d='M3 4h2v1h2V4h2v2H8v1H7v1H5V7H4V6H3z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Pixelify+Sans:wght@500;600&display=swap">
+<link rel="preload" href="pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="figtree.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:dark;--ground:#241c35;--soft:#47335a;--accent:#ffce7a;--coral:#ef6f5e;--ink:#fff1d0;--gut:max(20px,5vw);--px:"Pixelify Sans","Courier New",monospace}
+@font-face{font-family:"Pixelify Sans";font-weight:500 600;font-display:swap;src:url(pixelify-sans.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:400 600;font-display:swap;src:url(figtree.woff2) format("woff2")}
+:root{color-scheme:dark;--ground:#241c35;--band:#32264a;--sky:#3a2740;--frame:#3a2740;--ink:#fff1d0;--link:#ffce7a;--gold:#ffce7a;--dark:#241c35;--gut:max(20px,5vw);--px:"Pixelify Sans","Courier New",monospace}
+:root[data-look=spring]{color-scheme:light;--ground:#fdf6e6;--band:#fbe4dc;--sky:#a9d8ec;--frame:#f0c3c0;--ink:#3a2740;--link:#ad3430}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -18,65 +24,75 @@ h1{font-size:clamp(52px,9vw,104px);font-weight:600}
 h2{font-size:34px;font-weight:600}
 h3{font-size:25px;font-weight:500}
 p{margin:0;text-wrap:pretty}
-a{color:var(--accent);text-underline-offset:3px}
+a{color:var(--link);text-underline-offset:3px}
 a:hover{color:var(--ink)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:7px}
 
 /* hero: the drawing fills it, the words stand in its sky */
-#hero{position:relative;height:clamp(560px,88vh,860px);overflow:hidden;background:#3a2740}
+#hero{position:relative;height:clamp(560px,88vh,860px);overflow:hidden;background:linear-gradient(var(--sky) 60%,var(--ground) 60%)}
 #hero canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-#hero div{position:relative;padding:calc(var(--gut) * .8) var(--gut);max-width:760px;text-shadow:2px 0 #3a2740,-2px 0 #3a2740,0 2px #3a2740,0 -2px #3a2740,3px 3px #3a2740}
+#hero div{position:relative;padding:calc(var(--gut) * .8) var(--gut);padding-left:max(var(--gut),calc((100% - 1240px) / 2 + var(--gut))); /* the same left edge as the sections */text-shadow:2px 0 var(--sky),-2px 0 var(--sky),0 2px var(--sky),0 -2px var(--sky),3px 3px var(--sky)}
 #hero p{font-size:clamp(18px,2vw,22px);line-height:1.45;margin:10px 0 24px;max-width:min(21em,48vw)}
+/* the moon or the sun itself: press it to change dusk into spring and back. The script puts it in place */
+#orb{position:absolute;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* same chunky corners as the app's buttons */
-.btn{--b:var(--accent);display:inline-block;margin:4px;padding:11px 18px;font-size:20px;color:var(--ground);background:var(--b);text-decoration:none;text-shadow:none;box-shadow:0 -4px var(--b),0 4px var(--b),-4px 0 var(--b),4px 0 var(--b)}
-.btn:hover{color:var(--ground);filter:brightness(1.1)}
+.btn{--b:var(--gold);display:inline-block;margin:4px;padding:11px 18px;font-size:20px;color:var(--dark);background:var(--b);text-decoration:none;text-shadow:none;box-shadow:0 -4px var(--b),0 4px var(--b),-4px 0 var(--b),4px 0 var(--b)}
+.btn:hover{color:var(--dark);filter:brightness(1.1)}
 .btn:active{transform:translateY(2px)}
 
 section{padding:72px var(--gut);max-width:1240px;margin:auto}
-#work{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px}
-#work svg{display:block;width:60px;height:60px;margin-bottom:18px}
+#work{display:grid;grid-template-columns:1fr 1fr calc((100% - 96px) / 3 - 44px);gap:48px} /* the phone is narrow: this gives all three texts the same width */
+#work article{display:grid;grid-template:auto 1fr/auto minmax(0,1fr);column-gap:22px}
+#work canvas{display:block;width:120px;height:102px;grid-row:1/3;image-rendering:pixelated}
+#work canvas[data-icon=phone]{margin-inline:-33px} /* its drawing is narrow and stands in the middle */
 #work p{margin-top:10px}
-.band{background:#32264a}
+.band{background:var(--band)}
+body,.band{transition:background-color .7s,color .7s}
 #app{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:56px;align-items:center}
-#app img{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;margin:4px 0;box-shadow:0 -4px #3a2740,0 4px #3a2740,-4px 0 #3a2740,4px 0 #3a2740}
+#app img{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;margin:4px 0;box-shadow:0 -4px var(--frame),0 4px var(--frame),-4px 0 var(--frame),4px 0 var(--frame)}
 #app p,#contact p{margin-top:14px;max-width:38em}
 #contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px}
+@media(max-width:1180px){
+  #work{grid-template-columns:minmax(0,1fr);gap:36px}
+  #work canvas[data-icon=phone]{margin-inline:0}
+}
 @media(max-width:760px){
   section{padding-block:52px}
   #hero p{max-width:none}
   #work,#app,#contact{grid-template-columns:minmax(0,1fr);gap:40px}
-  #work article{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:18px}
-  #work svg{width:48px;height:48px;margin:0;grid-row:1/3}
+  #work article{column-gap:20px}
+  #work canvas{width:80px;height:68px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body,.band{transition:none}}
 </style>
 </head>
 <body>
 <header id="hero">
-  <canvas id="view" role="img" aria-label="Pixel art: a dog walks at dusk past a server house, a giant phone and a school"></canvas>
+  <canvas id="view" role="img" aria-label="Pixel art: an Australian Shepherd sits on a hill at dusk, in front of a big moon"></canvas>
   <div>
     <h1>Koromaru</h1>
-    <p>Freelance IT, home-made apps and teaching.</p>
+    <p>Freelance IT, teaching and pet projects.</p>
     <a class="btn" href="#contact">Get in touch</a>
   </div>
+  <button id="orb" type="button"></button>
 </header>
 
 <main>
   <section id="work" aria-label="What I do">
     <article>
-      <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8c5a7c" d="M1 0h10v12H1z"/><path fill="#241c35" d="M2 1h8v2H2zM2 5h8v2H2zM2 9h8v2H2z"/><path fill="#ffce7a" d="M3 2h1V1H3zM3 6h1V5H3zM3 10h1V9H3z"/><path fill="#ef6f5e" d="M5 1h1v1H5zM5 9h1v1H5z"/><path fill="#fff1d0" d="M7 2h2v1H7zM7 6h2v1H7zM7 10h2v1H7z"/></svg>
+      <canvas data-icon="laptop" role="img" aria-label="A laptop with code on its screen"></canvas>
       <h3>Freelance IT</h3>
-      <p>Consultancy and programming for a single question or a whole project.</p>
+      <p>Architecture, development and testing with .NET and Azure.</p>
     </article>
     <article>
-      <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff1d0" d="M2 0h8v12H2z"/><path fill="#5b3a5e" d="M3 1h6v9H3z"/><path fill="#ef6f5e" d="M4 3h1V2H4zM4 3h4v2H7v1H5V5H4zM7 2h1v1H7z"/><path fill="#ffce7a" d="M4 8h4v1H4z"/><path fill="#8c5a7c" d="M5 11h2v1H5z"/></svg>
-      <h3>Apps</h3>
-      <p>Small apps of my own, made with care and a sense of play.</p>
-    </article>
-    <article>
-      <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff1d0" d="M5 1h2v1h2v1h2v1h1v1h-1v1H9v1H7v1H5V7H3V6H1V5H0V4h1V3h2V2h2z"/><path fill="#8c5a7c" d="M3 8h1v1h4V8h1v3H8v1H4v-1H3z"/><path fill="#ffce7a" d="M10 6h1v4h-1z"/><path fill="#ef6f5e" d="M10 10h1v2h-1z"/></svg>
+      <canvas data-icon="board" role="img" aria-label="A blackboard that says 1 + 1 = 10"></canvas>
       <h3>Teaching</h3>
-      <p>I teach at HOGENT, University of Applied Sciences and Arts.</p>
+      <p>Cloud Development at HOGENT, University of Applied Sciences and Arts.</p>
+    </article>
+    <article>
+      <canvas data-icon="phone" role="img" aria-label="A phone with six coloured apps"></canvas>
+      <h3>Pet projects</h3>
+      <p>Small apps of my own, made for the fun of it.</p>
     </article>
   </section>
 
@@ -85,21 +101,19 @@ section{padding:72px var(--gut);max-width:1240px;margin:auto}
     <div>
       <h2>Lo-fi Drift</h2>
       <p>A web app that composes mellow lo-fi music while you listen and draws it as chunky pixel art. You pick the influences and the scenery, or let it drift.</p>
-      <p><strong>Lo-fi Drift is free.</strong> If you enjoy it, you can leave a tip: a one-off amount of your choice, in euros (EUR). A tip is voluntary and unlocks nothing extra.</p>
-      <p>Tips are paid on a secure page by Stripe, and I never see your card details.</p>
+      <p><strong>Lo-fi Drift is free.</strong> If you enjoy it, you can leave a tip through a secure Stripe page. A tip is voluntary and unlocks nothing extra.</p>
     </div>
   </section></div>
 
   <section id="contact">
     <div>
       <h2>Contact</h2>
-      <p>For a project or questions:</p>
-      <p><a href="mailto:koromaru.bv@proton.me">koromaru.bv@proton.me</a></p>
+      <p><a href="mailto:hello@koromaru.be">hello@koromaru.be</a></p>
       <p>Koromaru BV<br>Hekelgemstraat 82<br>9320 Aalst, Belgium<br>VAT <a href="https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?ondernemingsnummer=1044800559">BE1044800559</a></p>
     </div>
     <div>
       <h2>Privacy</h2>
-      <p>This page sets no cookies and does not track you. It is hosted by GitHub, and its lettering comes from Google Fonts, so both receive your IP address when you visit. If you leave a tip, Stripe handles your payment details under its <a href="https://stripe.com/privacy">privacy policy</a>. If you write to me, I use your details only to answer you.</p>
+      <p>This page sets no cookies and does not track you. It is hosted by GitHub, which receives your IP address when you visit. If you leave a tip for a pet project, Stripe handles your payment details under its <a href="https://stripe.com/privacy">privacy policy</a>. If you write to me, I use your details only to answer you.</p>
     </div>
   </section>
 </main>
@@ -107,53 +121,218 @@ section{padding:72px var(--gut);max-width:1240px;margin:auto}
 <script>
 "use strict";
 {
-  /* The drawing: a dusk landscape painted once per size, with a dog that walks past three places and sits down at each for a while. */
-  const view = document.getElementById("view"), out = view.getContext("2d"), back = document.createElement("canvas"), calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
-  const DOG = [
-    "...............kk.......|..............kkkbbw....|..............kbcebww...|..............kbbccwwwn.|...b.........bkccccwwww.|..bbbbbkbbbkbbrccwwwwp..|.bbbbkkbbblkkbrrrww..p..|..bbbbkblbbbbbwrrrw.....|..bbblblbkkblwwrrww.....|..bbbbbkbkbblbwwwww.....|...bkb.bbbblwwwww.......|...bb...lll.wwww........",
-    ".......kk........|......kkkbbw.....|......kbcebww....|......kbbccwwwn..|.....bkccccwwww..|.....bbrccwwwpp..|.....bbrrrww.pp..|.....kbrrrrww....|....bkbwwwwww....|....kbbbwwwww....|...bbbblcwwcc....|..bbblbbccwcc....|..bkbbkbcc.cc....|..bbkbcccc.cc....|..bbbccccw.ww....|...bbwwwwww.ww..."];
-  const COAT = { b: "#8796b3", l: "#b4c0d6", k: "#2b2d42", w: "#fbf6ea", c: "#c8743a", e: "#7fe0ff", n: "#16161f", p: "#ff7f93", r: "#ef6f5e" };
-  let W = 0, H = 0, gy = 0, g = out, spots = [], x = 0, wait = 3, next = 0, t = 0, last = 0, seen = true, timer = 0;
-  const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-  const disc = (cx, cy, r, c) => { for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r - j * j + r * .5)); px(cx - w, cy + j, w * 2 + 1, 1, c); } };
-  const bits = (s, x, y) => s.split("|").forEach((row, j) => [...row].forEach((c, i) => { if (COAT[c]) px(x + i, y + j, 1, 1, COAT[c]); }));
+  /* ---- a tiny pixel painter: everything is drawn into plain pixel buffers ---- */
+  const col = s => (255 << 24 | parseInt(s.slice(5, 7), 16) << 16 | parseInt(s.slice(3, 5), 16) << 8 | parseInt(s.slice(1, 3), 16)) >>> 0;
+  const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+  const buf = (w, h) => ({ w, h, d: new Uint32Array(w * h) });
+  const dot = (b, x, y, c) => { x = Math.round(x); y = Math.round(y); if (c && x >= 0 && y >= 0 && x < b.w && y < b.h) b.d[y * b.w + x] = c; };
+  const rect = (b, x, y, w, h, c) => { x = Math.round(x); y = Math.round(y); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) dot(b, x + i, y + j, c); };
+  const fill = (b, inside, x0, y0, x1, y1, c, only) => { for (let y = Math.max(0, Math.floor(y0)); y <= Math.min(b.h - 1, y1); y++) for (let x = Math.max(0, Math.floor(x0)); x <= Math.min(b.w - 1, x1); x++) if ((!only || b.d[y * b.w + x]) && inside(x, y)) { const k = typeof c === "function" ? c(x, y) : c; if (k) b.d[y * b.w + x] = k; } };
+  const oval = (b, cx, cy, rx, ry, c, only) => fill(b, (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1, cx - rx, cy - ry, cx + rx, cy + ry, c, only);
+  /* a closed shape through the given points: round, or with straight sides */
+  const blob = (b, pts, c, only, straight) => {
+    const p = [], n = pts.length;
+    for (let i = 0; i < n; i++) { const [a, q, r, s] = [-1, 0, 1, 2].map(k => pts[(i + k + n) % n]); if (straight) p.push(q); else for (let k = 0; k < 6; k++) { const t = k / 6, f = m => .5 * (2 * q[m] + (r[m] - a[m]) * t + (2 * a[m] - 5 * q[m] + 4 * r[m] - s[m]) * t * t + (3 * q[m] - a[m] - 3 * r[m] + s[m]) * t * t * t); p.push([f(0), f(1)]); } }
+    const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+    fill(b, (x, y) => { let o = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) o = !o; return o; }, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), c, only); };
+  const line = (b, x0, y0, x1, y1, c, w = 1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) rect(b, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, w, w, c); };
+  const edge = (b, c) => { let s = b.d.slice(); const at = (x, y) => x >= 0 && y >= 0 && x < b.w && y < b.h && s[y * b.w + x] ? 1 : 0; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (at(x, y) && at(x - 1, y) + at(x + 1, y) + at(x, y - 1) + at(x, y + 1) < 2) b.d[y * b.w + x] = 0; /* no loose points */ s = b.d.slice(); for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (!at(x, y) && (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1))) b.d[y * b.w + x] = c; return b; };
+  const put = (b, s, x, y, flip) => { x = Math.round(x); y = Math.round(y); for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const c = s.d[j * s.w + (flip ? s.w - 1 - i : i)]; if (c) dot(b, x + i, y + j, c); } };
+  const sprite = (b, x, y, rows, c) => rows.forEach((r, j) => [...r].forEach((k, i) => { if (k !== ".") dot(b, x + i, y + j, typeof c === "object" ? c[k] : c); }));
 
-  /* the three places; lit from 0 to 1 */
-  const DARK = "#2d1f33", WALL = "#5b3a5e", SIDE = "#47294b", CREAM = "#fbe7b8", GOLD = "#ffce7a", CORAL = "#ef6f5e", OFF = "#3a2740";
-  const places = [
-    (x, on) => { /* server house */
-      px(x - 13, gy - 34, 26, 34, WALL); px(x + 9, gy - 34, 4, 34, SIDE); px(x - 15, gy - 36, 30, 2, DARK); px(x + 5, gy - 48, 1, 12, DARK); px(x + 2, gy - 46, 7, 1, DARK); px(x + 3, gy - 43, 5, 1, DARK);
-      for (let r = 0; r < 4; r++) { px(x - 10, gy - 31 + r * 7, 16, 5, DARK); for (let k = 0; k < 6; k++) px(x - 8 + k * 2, gy - 29 + r * 7, 1, 1, on && hash(r * 9 + k + Math.floor(t * 3 + hash(r + k) * 9)) > .4 ? [GOLD, CORAL, "#7fe0ff"][(r + k) % 3] : OFF); } px(x + 5, gy - 49, 1, 1, on && t % 1.6 < .8 ? CORAL : OFF); },
-    (x, on) => { /* giant phone */
-      px(x - 11, gy - 42, 22, 41, DARK); px(x - 10, gy - 43, 20, 43, DARK); px(x - 9, gy - 39, 18, 33, on ? "#8c5a7c" : OFF); px(x - 2, gy - 4, 4, 2, WALL); px(x - 2, gy - 41, 4, 1, WALL);
-      if (on) { for (let k = 0; k < 9; k++) px(x - 7 + k % 3 * 5, gy - 20 + (k / 3 | 0) * 4, 4, 3, [GOLD, CREAM, "#f4b896"][(k * 2 + (k / 3 | 0)) % 3]); const up = Math.sin(t * 3) > 0 ? 1 : 0; ["11.11", "11111", "11111", ".111.", "..1.."].forEach((r, j) => [...r].forEach((c, i) => { if (c === "1") px(x - 5 + i * 2, gy - 36 + j * 2 - up, 2, 2, CORAL); })); } },
-    (x, on) => { /* school */
-      px(x - 17, gy - 22, 34, 22, WALL); px(x - 19, gy - 24, 38, 2, DARK); px(x - 7, gy - 34, 14, 34, SIDE); for (let k = 0; k < 9; k++) px(x - 9 + k, gy - 35 - k * .8, 19 - k * 2, 1, DARK); px(x, gy - 52, 1, 10, DARK); px(x + 1, gy - 52 + (on && t % 1 < .5 ? 1 : 0), 6, 4, CORAL);
-      disc(x, gy - 28, 3, on ? CREAM : OFF); px(x, gy - 30, 1, 3, DARK); px(x, gy - 28, 2, 1, DARK); for (const wx of [-15, 11]) for (const wy of [-19, -10]) { px(x + wx, gy + wy, 4, 6, on ? GOLD : OFF); px(x + wx, gy + wy + 3, 4, 1, WALL); } for (const wx of [-10.4, 8]) px(x + wx, gy - 19, 1, 1, SIDE); px(x - 3, gy - 11, 6, 11, on ? GOLD : DARK); px(x, gy - 11, 1, 11, DARK); }];
+  /* ---- the dog: a blue merle Australian Shepherd. Every patch and tuft is placed by hand: no noise ---- */
+  const LINE = col("#1d1a2e"), WHITE = col("#fff8ec"), CREAMY = col("#e6d9dc"), SHADE = col("#b9adc4"), TAN = col("#cc7a3e"), TAN2 = col("#9c522d"), PINK = col("#f4818c"), PINK2 = col("#cf5a6c"), MOUTH = col("#5a2438"), RED = col("#ef6f5e"), RED2 = col("#c04a4c"), EYE = col("#8fdcf5"), BLACK = col("#16161f");
+  const FUR = ["#bcc7da", "#94a2bd", "#717e9c", "#3a3d56", "#2a2b42"].map(col); /* light, plain, shade, patch, patch in shade */
+  const flat = (b, pts, c, only = true) => blob(b, pts, c, only, true);
+  /* merle patches: torn at the edges, with a paler fringe below */
+  const TORN = [
+    ["...##.....", ".######.#.", "..########", "########..", ".####.####", "..#######.", ".###.###..", "..#...##.."],
+    ["..##....", "#######.", ".######.", "..######", ".####.#.", "...##..."],
+    [".##..", "#####", ".###.", "..##."],
+    ["..#...##....", ".####.####..", "###########.", ".####.######", "..#########.", ".#######.##.", "...######...", "..##.###....", ".....#......"]];
+  const patch = (b, k, x, y, flip) => { const p = flip ? TORN[k].map(q => [...q].reverse().join("")) : TORN[k], on = c => (i, j) => { const n = b.d[j * b.w + i]; if (n) dot(b, i, j, c); }; for (const [dx, dy, c] of [[1, 1, FUR[2]], [0, 0, FUR[3]]]) p.forEach((q, v) => [...q].forEach((h, u) => { if (h === "#") on(c)(x + u + dx, y + v + dy); })); };
+  /* outline of a part that lies on the body: soft above line y, dark below */
+  const rim = (b, y, under) => { const o = b.d.slice(); edge(b, LINE); for (let i = 0; i < o.length; i++) if (!o[i] && b.d[i]) b.d[i] = !under.d[i] ? 0 : i < y * b.w ? FUR[2] : LINE; return b; };
+  const trim = (b, y) => { b.d.fill(0, y * b.w); return b; };
+  const toes = (b, x, y) => { rect(b, x, y, 1, 2, SHADE); rect(b, x + 3, y, 1, 2, SHADE); };
 
-  const paint = () => { /* everything that stands still */
-    g = back.getContext("2d"); const sky = ["#3a2740", "#5b3b4e", "#8a5560", "#b8736a", "#dd9376", "#eda184"];
-    for (let y = 0; y < gy; y++) for (let k = 0; k < 4; k++) { const q = y / gy * 5, i = Math.min(5, Math.floor(q)), c = q - i > (BAYER[y % 4 * 4 + k] + .5) / 16 ? Math.min(5, i + 1) : i; g.fillStyle = sky[c]; for (let x = k; x < W; x += 4) g.fillRect(x, y, 1, 1); }
-    for (let i = 0; i < W * .3; i++) px(hash(i) * W, hash(i + 99) * gy * .45, 1, 1, i % 3 ? "#c9a08c" : CREAM);
-    const big = W > 150, mx = Math.round(W * (big ? .74 : .66)), r = big ? 21 : 17, my = Math.round(big ? H * .3 : H * .5); disc(mx, my, r + 3, "#f4b896"); disc(mx, my, r, CREAM);
-    for (const [q, h, w] of [[.03, .47, 26], [.5, .36, 20], [.85, .5, 30]]) { px(W * q, H * h, w, 2, "#f4b896"); px(W * q + 5, H * h - 1, w * .5, 1, "#f4b896"); }
-    for (let x = 0; x < W; x++) { px(x, gy - 17 + Math.sin(x * .045 + 1) * 5 + Math.sin(x * .11) * 2, 1, H, "#a56a70"); } for (let x = 0; x < W; x++) px(x, gy - 8 + Math.sin(x * .07 + 4) * 3, 1, H, "#875a66");
-    px(0, gy, W, H, "#241c35"); px(0, gy, W, 1, "#47335a"); for (let i = 0; i < W / 9; i++) { px(hash(i + 5) * W, gy + 4 + hash(i + 50) * (H - gy - 5), 3 + hash(i) * 4, 1, "#47335a"); px(i * 9 + hash(i + 7) * 6, gy - 2, 1, 2, "#47335a"); } g = out; };
+  const headSide = (mouth, lid, ear) => {
+    const b = buf(40, 34);
+    blob(b, [[7, 13], [10, 6], [17, 3], [24, 6], [28, 11], [35, 13], [37, 16], [34, 20], [27, 21], [18, 23], [9, 24]], FUR[1]);
+    flat(b, [[7, 18], [13, 17], [18, 25], [7, 27]], FUR[2]);
+    blob(b, [[17, 16], [22, 14], [27, 17], [26, 21], [19, 24], [15, 21]], TAN, true); flat(b, [[16, 21], [26, 20], [24, 24], [17, 25]], TAN2);
+    blob(b, [[20, 2], [25, 6], [29, 11], [38, 12], [38, 19], [33, 22], [28, 22], [25, 19], [25, 14], [22, 9]], WHITE, true);
+    flat(b, [[26, 19], [36, 18], [36, 23], [26, 23]], CREAMY);
+    if (mouth) sprite(b, 22, 20, [ /* the jaw drops; the tongue lies in it and hangs over the front */
+      "..kkkkkkkkkkk..",
+      "wwwmmmmmmmmm...",
+      "wwwwmpppppppp..",
+      ".wwwwwpppppqpp.",
+      "..wwwwwwwwpqpp.",
+      "....cccccwpqpp.",
+      "..........pqpp.",
+      "..........pppp.",
+      "...........pp.."], { k: LINE, w: WHITE, c: CREAMY, m: MOUTH, p: PINK, q: PINK2 });
+    else { line(b, 25, 20, 32, 20, SHADE); dot(b, 24, 19, SHADE); }
+    sprite(b, 34, 12, [".kkk", "kkhk", "kkkk", ".kk."], { k: BLACK, h: SHADE });
+    if (lid) { line(b, 21, 13, 24, 13, LINE); dot(b, 20, 12, LINE); } else sprite(b, 21, 10, ["kkk.", "kwek", "kenk", ".kk."], { k: LINE, w: WHITE, e: EYE, n: BLACK });
+    rect(b, 21, 8, 2, 1, TAN);
+    edge(b, LINE);
+    const e = buf(40, 34), u = ear ? -2 : 0; flat(e, [[9, 6 + u], [13, 1 + u], [18, 4 + u], [20, 9 + u * 2], [18, 15 + u * 2], [15, 18 + u * 2], [12, 13 + u], [9, 10 + u]], FUR[3], false); flat(e, [[8, 7 + u], [11, 7 + u], [15, 18 + u * 2], [8, 14]], FUR[4]); flat(e, [[12, 4 + u], [16, 4 + u], [17, 7 + u], [15, 8 + u]], FUR[2]); edge(e, LINE); put(b, e, 0, 0);
+    return b; };
 
-  const draw = () => {
-    out.drawImage(back, 0, 0); const at = calm.matches ? 1 : wait > 0 ? next : -1;
-    places.forEach((f, i) => f(spots[i], calm.matches || i === at || i < next));
-    const y = gy + 5, tail = (tx, ty, lift) => { for (let k = 0; k < 7; k++) { const h = [2, 3, 3, 3, 3, 2, 2][k], yy = ty - lift * (k / 6) ** 1.4; px(tx - k, yy, 1, h, k > 4 ? COAT.w : k === 2 || k === 3 ? COAT.k : COAT.b); } };
-    if (at >= 0) { const dx = calm.matches ? spots[1] - 34 : x; px(dx + 1, y, 16, 1, "#1a1428"); tail(dx + 2, y - 4, 2 + (Math.floor(t * 5) % 2) * 2); bits(DOG[1], dx, y - 16); }
-    else { const a = t * 7, bob = Math.abs(Math.sin(a)) * 1.3, top = y - 17 - bob; px(x + 2, y, 18, 1, "#1a1428"); const leg = (lx, ph, far) => { const sw = Math.sin(a + ph) * 3, len = 5 - Math.max(0, Math.cos(a + ph)) * 1.6 + bob; for (let q = 0; q <= len; q++) px(x + lx + sw * q / 5, top + 11 + q, 2, 1, q > len - 2.5 ? (far ? "#c9c3bd" : COAT.w) : far ? "#8a4d2a" : COAT.c); }; leg(4, 3.4, 1); leg(15, .4, 1); leg(2, 0, 0); leg(13, 2.9, 0); tail(x + 2, top + 5, 4 + Math.sin(a * 2) * 2); bits(DOG[0], x, top); } };
+  /* sitting, looking right, without head and tail */
+  const bodySit = () => {
+    const b = buf(64, 66);
+    flat(b, [[37, 44], [43, 44], [43, 58], [46, 60], [46, 62], [37, 62]], TAN2, false); flat(b, [[37, 56], [47, 56], [47, 63], [37, 63]], SHADE); /* far leg */
+    blob(b, [[29, 9], [40, 9], [45, 20], [47, 31], [45, 45], [35, 57], [20, 62], [12, 60], [10, 51], [15, 37], [21, 24]], FUR[1], false);
+    flat(b, [[27, 8], [31, 8], [25, 22], [19, 35], [14, 48], [10, 55], [7, 49], [13, 34], [20, 20]], FUR[0]); /* light on the back */
+    flat(b, [[30, 40], [40, 38], [40, 62], [28, 62]], FUR[2]);
+    patch(b, 3, 23, 9); patch(b, 0, 13, 27, true); patch(b, 1, 28, 33, true); patch(b, 2, 24, 26); patch(b, 2, 33, 41);
+    /* chest: a white ruff with pointed locks over the coat */
+    flat(b, [[34, 7], [60, 7], [60, 47], [44, 50], [40, 46], [41, 42], [37, 43], [38, 37], [34, 37], [36, 30], [31, 30], [34, 23], [30, 22], [33, 15]], WHITE);
+    for (const [x, y] of [[36, 24], [41, 28], [38, 33], [44, 35], [41, 39]]) sprite(b, x, y, ["#..", "#..", ".#.", ".##"], CREAMY);
+    flat(b, [[33, 9], [48, 9], [47, 13], [38, 15], [32, 14]], CREAMY); /* shadow of the head */
+    /* near leg */
+    const f = buf(64, 66); flat(f, [[38, 42], [47, 41], [46, 50], [45, 56], [48, 58], [49, 62], [39, 62], [40, 55], [39, 48]], WHITE, false); flat(f, [[38, 47], [41, 49], [42, 46], [44, 49], [47, 45], [47, 54], [44, 56], [42, 53], [40, 56], [38, 53]], TAN); flat(f, [[38, 45], [41, 50], [41, 55], [38, 57]], TAN2); toes(f, 43, 60); put(b, f, 0, 0); line(b, 38, 50, 38, 61, LINE); 
+    /* thigh and hind foot */
+    const h = buf(64, 66); blob(h, [[12, 49], [15, 42], [21, 39], [28, 41], [32, 47], [31, 54], [26, 60], [15, 61], [11, 57]], FUR[1]); flat(h, [[13, 44], [16, 40], [23, 38], [27, 40], [19, 43], [13, 51]], FUR[0]); flat(h, [[8, 54], [20, 57], [32, 51], [32, 62], [8, 62]], FUR[2]); patch(h, 3, 19, 37, true); patch(h, 1, 9, 48); patch(h, 2, 27, 50);
+    flat(h, [[17, 57], [28, 55], [35, 57], [37, 60], [36, 62], [17, 62]], WHITE, false); flat(h, [[16, 56], [26, 55], [24, 58], [27, 60], [24, 63], [16, 63]], TAN); flat(h, [[16, 60], [26, 60], [24, 63], [16, 63]], TAN2); toes(h, 30, 60); put(b, rim(h, 47, b), 0, 0);
+    /* a few locks on the outline */
+    for (const p of [[[46, 22], [50, 28], [46, 29]], [[47, 31], [50, 37], [45, 37]], [[46, 39], [47, 45], [44, 43]]]) flat(b, p, WHITE, false);
+    for (const p of [[[24, 13], [19, 22], [25, 21]], [[20, 22], [15, 31], [21, 30]], [[15, 33], [10, 41], [17, 39]], [[11, 43], [7, 51], [13, 50]]]) flat(b, p, FUR[0], false);
+    return edge(trim(b, 62), LINE); };
 
-  const step = now => { timer = 0; if (!seen || document.hidden) return; timer = requestAnimationFrame(step); if (now - last < 40) return; const dt = Math.min(.1, (now - last) / 1000); last = now; t += dt;
-    if (wait > 0) { wait -= dt; if (wait <= 0) next++; } else { x += dt * 19; if (next < 3 && x >= spots[next] - 8) { x = spots[next] - 8; wait = 4.5; } if (x > W + 12) { x = -30; next = 0; } } draw(); };
-  const go = () => { if (calm.matches) draw(); else if (!timer) timer = requestAnimationFrame(step); };
-  new ResizeObserver(() => { const w = view.clientWidth, h = view.clientHeight, s = Math.max(3, Math.round(w / 200)); W = Math.ceil(w / s); H = Math.ceil(h / s); for (const c of [view, back]) { c.width = W; c.height = H; } gy = H - (W > 150 ? 20 : 26); spots = [.2, .5, .8].map(q => Math.round(W * q)); if (next < 3 && wait > 0) x = spots[next] - 8; else next = spots.filter(q => q - 8 <= x).length; paint(); draw(); go(); }).observe(view);
-  new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) go(); }).observe(view);
-  document.addEventListener("visibilitychange", go); calm.addEventListener("change", go);
+  /* a plume that swings from its root at x, y */
+  const tailAt = (b, x, y, lift, len = 18) => { const t = buf(b.w, b.h), at = q => [x - q * len, y - lift * q ** 1.7], r = q => 2.2 + Math.sin(Math.min(1, q * 1.08) * Math.PI) * 2.8, run = (a, z, f) => { for (let q = a; q <= z; q += .03) f(q, ...at(q)); };
+    run(0, 1, (q, i, j) => oval(t, i, j, r(q), r(q), FUR[1])); run(0, 1, (q, i, j) => oval(t, i, j + r(q) * .75, r(q), r(q) * .5, FUR[2], true)); run(.16, .36, (q, i, j) => oval(t, i, j - 1, r(q) * .7, r(q) * .7, FUR[3], true));
+    run(.62, 1, (q, i, j) => oval(t, i, j, r(q) + 1.2, r(q) + 1.2, WHITE, true)); run(.7, 1, (q, i, j) => oval(t, i, j + r(q) * .8, r(q), r(q) * .45, CREAMY, true)); edge(t, LINE); put(b, t, 0, 0); };
+
+  /* the whole sitting dog in a 90 x 74 box; feet at y = 70 */
+  const BODY = bodySit();
+  const sitting = ({ wag = 0, mouth = 1, lid = 0, ear = 0, nod = 0 } = {}) => { const b = buf(90, 74); tailAt(b, 31, 65, 6 + wag * 7); put(b, BODY, 18, 8); put(b, headSide(mouth, lid, ear), 41, 0 + nod); return b; };
+
+  /* ---- the big picture: a still part, painted once per size, and a moving part ---- */
+  const DUSK = ["#3a2740", "#5b3b4e", "#8a5560", "#b8736a", "#dd9376", "#eda184"].map(col), BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const NIGHT = col("#241c35"), PLUM = col("#47335a"), DEEP = col("#3a2740"), DARK = col("#2d1f33"), CREAM = col("#fbe7b8"), GOLD = col("#ffce7a"), PEACH = col("#f4b896"), WOOD = col("#a8643f"), WOOD2 = col("#7a4434"), WOOD3 = col("#c98552"), LEAF = col("#5f7a5a");
+  /* a run of colours, blended with a fixed pattern of dots */
+  const mixed = (x, y) => (BAYER[y % 4 * 4 + x % 4] + .5) / 16, shadeOf = (c, q, x, y) => { const n = c.length - 1, i = Math.min(n, Math.floor(q * n)); return c[q * n - i > mixed(x, y) ? Math.min(n, i + 1) : i]; };
+  const sky = (b, c) => { for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) dot(b, x, y, shadeOf(c, y / b.h, x, y)); };
+  /* what the dog does by itself: blinks, wags in bursts, now and then lifts an ear */
+  const life = t => ({ wag: t % 7 < 3 ? Math.round((Math.sin(t * 13) + 1) * 2) / 4 : 0, lid: t % 4.3 < .16 || t % 11.1 < .16 ? 1 : 0, ear: t % 9 > 8.5 ? 1 : 0, nod: Math.sin(t * 1.5) > .3 ? 1 : 0 });
+  const memo = f => { const m = {}; return o => m[JSON.stringify(o)] ||= f(o); }, sit = memo(sitting);
+
+  /* where things stand, the same for both pictures: the hill, the dog and the moon or sun */
+  const place = {
+    lay(W, H) { const wide = W > 170; this.dx = Math.round(W * (wide ? .72 : .6)); this.top = Math.round(H * .845); this.ground = x => this.top + (1 - Math.exp(-(((x - this.dx) / (wide ? 74 : 62)) ** 2))) * H * .1; this.r = wide ? 41.4 : 36.4; this.mx = this.dx - 6; this.my = this.top - 47; } };
+
+  const dusk = {
+    still(b) { const { w: W, h: H } = b, wide = W > 170; place.lay(W, H); sky(b, DUSK);
+      for (let i = 0; i < W * H / 330; i++) { const x = hash(i) * W, y = hash(i + 99) ** 1.4 * H * .55; if (x > W * (wide ? .42 : 2) || y > H * (wide ? .34 : .42) || y < H * .035) dot(b, x, y, i % 3 ? col("#c9a08c") : CREAM); }
+      const { r, mx, my } = place; oval(b, mx, my, r + 3, r + 3, PEACH); oval(b, mx, my, r, r, CREAM); for (const [x, y, q] of [[-20, -16, 6], [-28, 6, 4], [14, -24, 5], [25, -4, 3], [-6, -28, 3]]) oval(b, mx + x, my + y, q, q * .85, col("#f5d9a6"));
+      for (let x = 0; x < W; x++) { rect(b, x, H * .74 + Math.sin(x * .028 + 1) * 7 + Math.sin(x * .07) * 2, 1, H, col("#a56a70")); }
+      const hill = x => H * .81 + Math.sin(x * .045 + 4) * 4; for (let x = 0; x < W; x++) rect(b, x, hill(x), 1, H, col("#7d5163"));
+      for (let i = 0; i < W / 13; i++) { const x = Math.round(i * 13 + hash(i + 3) * 10); if (Math.abs(x - place.dx) < 52 || hash(i + 31) < .3) continue; const h = 8 + hash(i + 60) * 9, y = hill(x) + 2; for (let k = 0; k < h; k++) { const q = Math.round((k % 4 + 1) * .5 + k * .22); rect(b, x - q, y - h + k, q * 2 + 1, 1, col("#5f3f56")); } }
+      for (let x = 0; x < W; x++) { const y = Math.round(place.ground(x)); rect(b, x, y, 1, H, NIGHT); rect(b, x, y, 1, 1, PLUM); }
+      for (let i = 0; i < W / 5; i++) { const x = hash(i + 5) * W, y = place.ground(x) + 5 + hash(i + 50) * (H * .13); rect(b, x, y, 2 + hash(i) * 4, 1, col("#33274a")); } },
+    move(b, t) { const { w: W, h: H } = b;
+      for (const [q, h, w] of [[.08, .5, 26], [.44, .42, 18], [.9, .3, 24]]) { const x = (q * W + t * .8) % (W + 40) - 30, y = Math.round(H * h); rect(b, x, y, w, 2, PEACH); rect(b, x + 5, y - 1, Math.round(w * .5), 1, PEACH); }
+      put(b, sit({ mouth: t % 13 < 9 ? 1 : 0, ...life(t) }), place.dx - 40, place.top - 68, true);
+      for (let i = 0; i < W / 4; i++) { const x = Math.round(i * 4 + hash(i + 7) * 3), y = Math.round(place.ground(x)), h = 2 + Math.floor(hash(i + 70) ** 2 * 5), s = Math.sin(t * .9 + x * .06) * 1.3; for (let k = 0; k < h; k++) dot(b, x + s * (k / h) ** 2 * (h / 3), y - k + 1, k > h - 2 && h > 4 ? PLUM : NIGHT); if (i % 17 === 5 && Math.abs(x - place.dx) > 48) { rect(b, x + s, y - h - 1, 2, 2, RED); dot(b, x + s, y - h - 1, PEACH); } }
+      for (let i = 0; i < 9; i++) { const x = hash(i + 200) * W + Math.sin(t * .3 + i * 2) * 9, y = H * (.7 + hash(i + 230) * .2) + Math.sin(t * .5 + i) * 5; if (Math.sin(t * 1.1 + i * 2.4) > -.1) dot(b, x, y, GOLD); } } };
+
+  /* ---- the same hill on a spring morning ---- */
+  const MORNING = ["#8fcbe8", "#a9d8ec", "#c6e6ee", "#e3f0e4", "#faefd6", "#fbdccd"].map(col), MEADOW = ["#63a653", "#7ab960", "#a3d07c", "#d3e6ab", "#fdf6e6"].map(col);
+  const SUN = col("#ffcf57"), SUN2 = col("#ffdc7d"), SUN3 = col("#fdeab4"), GRASS = MEADOW[0], GRASS2 = col("#4d8f4a"), FRESH = col("#93cb6c"), BLOOM = ["#fff0f0", "#fcd3da", "#f6b0c0", "#e58aa4", "#c96a8a"].map(col), BARK = col("#6d4650"), BARK2 = col("#8d6063");
+  /* a crown of blossom: one mass with a scalloped edge, lit from above left, with small bunches of petals placed by hand */
+  const crown = (b, x, y, lumps, bunches) => {
+    const all = (dx, dy, k, c, only) => { for (const [u, v, r] of lumps) oval(b, x + u + dx, y + v + dy, r * k, r * k * .88, c, only); };
+    all(0, 1, 1, BLOOM[4]); all(0, 0, 1, BLOOM[3]); all(-1, -1.5, .84, BLOOM[2]);
+    for (const [u, v, r] of lumps) if (r > 6) oval(b, x + u - r * .25, y + v - r * .4, r * .55, r * .36, BLOOM[1]);
+    for (const [u, v, k] of bunches) sprite(b, x + u, y + v, [[".oo.", "oo.o", ".o.."], [".o", "oo"], ["oo.", ".oo"]][k % 3], BLOOM[k > 2 ? 3 : 0]); };
+  const roundTree = (b, x, y, r, c, d, l) => { rect(b, x, y - r, 1, r + 2, BARK2); for (const [u, v, k] of [[-.55, -1.3, .75], [.6, -1.35, .7], [0, -2, .85]]) { oval(b, x + u * r, y + v * r, k * r, k * r, d); } for (const [u, v, k] of [[-.6, -1.5, .5], [.5, -1.5, .45], [-.1, -2.15, .6]]) oval(b, x + u * r, y + v * r, k * r, k * r, c); oval(b, x - r * .3, y - r * 2.35, r * .3, r * .25, l); };
+  const spring = {
+    still(b) { const { w: W, h: H } = b, wide = W > 170; place.lay(W, H); sky(b, MORNING);
+      const { r, mx, my } = place;
+      fill(b, (x, y) => { const q = Math.hypot(x - mx, y - my) - r; return q < 3 || q < 13 && (13 - q) / 13 * .62 > mixed(x, y); }, mx - r - 13, my - r - 13, mx + r + 13, my + r + 13, SUN3);
+      oval(b, mx, my, r, r, SUN2); oval(b, mx + 1, my + 2, r - 3, r - 3, SUN);
+      for (let x = 0; x < W; x++) rect(b, x, H * .74 + Math.sin(x * .028 + 1) * 7 + Math.sin(x * .07) * 2, 1, H, col("#bcdcae"));
+      const hill = x => H * .81 + Math.sin(x * .045 + 4) * 4; for (let x = 0; x < W; x++) rect(b, x, hill(x), 1, H, col("#98cb86"));
+      for (let i = 0; i < W / 17; i++) { const x = Math.round(i * 17 + hash(i + 3) * 11); if (Math.abs(x - place.dx) < 52 || hash(i + 31) < .25) continue; const s = 3.5 + hash(i + 60) * 3; i % 4 === 2 ? roundTree(b, x, hill(x) + 2, s, BLOOM[2], BLOOM[3], BLOOM[1]) : roundTree(b, x, hill(x) + 2, s, col("#7db870"), col("#68a363"), col("#9acd83")); }
+      this.tree(b, wide);
+      for (let x = 0; x < W; x++) { const y = Math.round(place.ground(x)); for (let j = y; j < H; j++) dot(b, x, j, shadeOf(MEADOW, Math.max(0, (j - place.top - 5) / (H - place.top - 6)), x, j)); rect(b, x, y, 1, 1, FRESH); }
+      const free = [];       for (let i = 0; i < W / 9; i++) { const x = Math.round(hash(i + 5) * W), y = Math.round(place.ground(x) + 5 + hash(i + 50) * H * .055); if (y < H - 8 && !free.some(([u, v]) => Math.abs(u - x) < 5 && Math.abs(v - y) < 4)) free.push([x, y]) && i % 3 ? sprite(b, x, y, [".w.", "wyw", ".w."], { w: WHITE, y: GOLD }) : rect(b, x, y, 3, 1, FRESH); } },
+    tree(b, wide) { const W = b.w, x = W - (wide ? 17 : 6), y = place.ground(x) + 4, at = (u, v) => [x + u, y + v];
+      const limb = (u0, v0, u1, v1, w) => { line(b, ...at(u0, v0), ...at(u1, v1), BARK, w); line(b, ...at(u0, v0), ...at(u1, v1), BARK2, 1); };
+      crown(b, x, y, [[-4, -60, 10], [12, -62, 12], [-20, -54, 7], [4, -48, 8], [20, -48, 8]], []);
+      limb(-1, 0, 0, -30, 5); rect(b, x - 2, y - 7, 7, 3, BARK); rect(b, x - 3, y - 4, 9, 6, BARK); rect(b, x - 2, y - 7, 1, 8, BARK2); limb(0, -28, -15, -48, 3); limb(1, -30, 12, -50, 3); limb(-8, -40, -28, -47, 2); limb(0, -34, 3, -44, 2); limb(3, -44, 1, -56, 2);
+      crown(b, x, y, [[-34, -48, 5], [-28, -53, 7], [-19, -59, 8], [-12, -68, 8], [-2, -75, 9], [10, -77, 9], [21, -70, 9], [-8, -60, 8], [4, -65, 10], [15, -61, 9], [24, -56, 7]], [[-30, -56, 0], [-21, -64, 0], [-14, -72, 0], [-5, -80, 0], [8, -82, 0], [3, -71, 2], [-11, -62, 1], [13, -66, 0], [-25, -51, 4], [-14, -56, 5], [-3, -66, 3], [9, -70, 5], [1, -58, 4], [12, -57, 3], [-35, -48, 1], [17, -74, 1]]);
+      crown(b, x, y, [[-22, -42, 4], [-17, -44, 5], [10, -47, 6], [17, -46, 5]], [[-19, -46, 1], [8, -49, 2]]); },
+    move(b, t) { const { w: W, h: H } = b;
+      for (const [q, h, w] of [[.08, .5, 26], [.44, .42, 18], [.9, .3, 24]]) { const x = (q * W + t * .8) % (W + 40) - 30, y = Math.round(H * h); rect(b, x, y, w, 2, WHITE); rect(b, x + 5, y - 1, Math.round(w * .5), 1, WHITE); rect(b, x + 8, y - 2, Math.round(w * .25), 1, WHITE); rect(b, x + 2, y + 2, w - 5, 1, col("#dcebf0")); }
+      /* petals drift from the tree; now and then one rests on the dog's nose */
+      const x0 = W - 20; for (let i = 0; i < 9; i++) { const q = (t * (.045 + hash(i) * .02) + hash(i + 40)) % 1, x = x0 + 14 - q * W * (.45 + hash(i + 9) * .25), y = place.top - 62 + q * (50 + hash(i + 20) * 22) + Math.sin(t * 1.3 + i * 2) * 3; if (y < place.ground(x) + 3) { dot(b, x, y, BLOOM[2]); if (Math.sin(t * 2.2 + i) > -.3) dot(b, x + 1, y, BLOOM[1]); } }
+      const l = life(t); put(b, sit({ mouth: t % 13 < 9 ? 1 : 0, ...l }), place.dx - 40, place.top - 68, true);
+      for (let i = 0; i < W / 4; i++) { const x = Math.round(i * 4 + hash(i + 7) * 3), y = Math.round(place.ground(x)), h = 2 + Math.floor(hash(i + 70) ** 2 * 5), s = Math.sin(t * .9 + x * .06) * 1.3; for (let k = 0; k < h; k++) dot(b, x + s * (k / h) ** 2 * (h / 3), y - k + 1, k > h - 2 && h > 4 ? FRESH : k ? GRASS : GRASS2); if (i % 11 === 5 && Math.abs(x - place.dx) > 48) { line(b, x, y, x + s, y - h - 1, GRASS2); sprite(b, x + s - 1, y - h - 4, ["r.r", "rrr", "ddr"], { r: RED, d: RED2 }); } }
+      const p = t % 31 - 14, nx = place.dx - 25, ny = place.top - 58 + l.nod; if (p > 0 && p < 11) { const f = p < 4 ? 1 - p / 4 : 0, a = p > 9 ? p - 9 : 0; rect(b, nx + f * 55 - a * 22, ny - f * 26 + Math.sin(f * 14) * 3 + a * a * 9, 2, 1, BLOOM[2]); dot(b, nx + f * 55 - a * 22, ny - f * 26 + Math.sin(f * 14) * 3 + a * a * 9, BLOOM[1]); } } };
+
+  /* ---- three icons of 40 x 34. `p` is the time in seconds since an icon began to play (it rests from 3.4 on), `n` counts its turns, `paw` lets the dog lend a hand ---- */
+  const PAW = ["...kk.kk...", ".kkwwkwwkk.", "kwkwwkwwkwk", "kwwwwkwwwwk", "kwwwwwwwwck", "kwwwwwwwwck", ".kwwwwwwck.", ".kwwwwwwck.", ".kwtwwtwck.", ".ktttwttdk.", ...Array(16).fill(".kttttttdk.")];
+  const pawAt = (b, x, y, p, from, to) => { const q = Math.min(1, Math.max(0, Math.min(p - from, to - p) * 5)); if (q) sprite(b, x, y + Math.round((1 - q) * (34 - y)), PAW, { k: LINE, w: WHITE, c: CREAMY, t: TAN, d: TAN2 }); };
+  const SCREEN = col("#1a1428"), TILE = ["#ef6f5e", "#ffce7a", "#8fdcf5", "#f4b896", "#8fb08a", "#c79bd0"].map(col), SLATE = col("#2f4a48"), SLATE2 = col("#3a5a56");
+
+  /* laptop: a new line of code types itself */
+  const CODE = [[0, 5, RED, 8, CREAM], [2, 6, GOLD, 4, EYE, 5, CREAM], [2, 3, EYE, 9, GOLD], [4, 7, CREAM, 5, RED], [2, 4, GOLD, 6, CREAM, 3, EYE], [0, 3, RED, 6, EYE]];
+  const laptop = (b, p, n, paw, t) => {
+    rect(b, 6, 1, 28, 19, FUR[2]); rect(b, 5, 2, 30, 18, FUR[2]); rect(b, 6, 1, 28, 1, FUR[0]); rect(b, 7, 3, 26, 15, SCREEN); rect(b, 7, 20, 26, 1, FUR[4]);
+    flat(b, [[4, 21], [35.5, 21], [39, 28], [.5, 28]], FUR[1], false); for (let j = 0; j < 3; j++) for (let x = 6 - j; x < 34 + j; x += 2) dot(b, x, 22 + j * 2 - (j > 1 ? 1 : 0), FUR[3]); rect(b, 16, 26, 8, 1, FUR[2]); rect(b, 1, 28, 38, 2, FUR[2]); rect(b, 1, 28, 38, 1, FUR[0]);
+    const typed = p < 2.4 ? Math.floor(p * 9) : 99;
+    for (let r = 0; r < 4; r++) { const l = CODE[(n + r) % 6]; let x = 9 + l[0], left = r === 3 ? typed : 99; for (let k = 1; k < l.length; k += 2) { const w = Math.min(l[k], Math.max(0, left)); rect(b, x, 5 + r * 3, w, 1, l[k + 1]); left -= l[k]; x += w + (left > 0 ? 1 : 0); } if (r === 3 && (p < 2.4 || t % 1.2 < .7)) rect(b, Math.min(x + 1, 31), 13, 1, 2, WHITE); }
+    if (paw) pawAt(b, 21, 22 + (p < 2.4 ? Math.floor(p * 9) % 2 : 0), p, .1, 2.8); };
+
+  /* phone: app tiles drop into place, one of them hops */
+  const phone = (b, p, n, paw) => {
+    rect(b, 12, 1, 17, 32, FUR[0]); rect(b, 11, 2, 19, 30, FUR[0]); rect(b, 28, 3, 2, 29, FUR[1]); rect(b, 12, 32, 17, 1, FUR[1]); rect(b, 13, 4, 15, 24, SCREEN); rect(b, 18, 2, 5, 1, FUR[2]); rect(b, 18, 30, 5, 1, FUR[2]);
+    const wig = p > 2.1 && p < 2.9 ? Math.round(Math.sin((p - 2.1) * 16)) : 0;
+    for (let i = 0; i < 6; i++) { const q = (p - .25 - (5 - i) * .22) / .3; if (q <= 0) continue; const x = 15 + i % 2 * 6 + (i === 5 ? wig : 0), y0 = 6 + (i >> 1) * 7, y = Math.round(q < 1 ? y0 - (1 - q * q) * (y0 + 4) : y0), c = TILE[(i + n) % 6]; for (let j = 0; j < 5; j++) for (let k = 0; k < 5; k++) if (y + j > 3) dot(b, x + k, y + j, c); if (y > 2) dot(b, x + 1, y + 1, WHITE); }
+    if (paw) pawAt(b, 18, 26 - (p > 1.9 && p < 2.2 ? 3 : 0), p, 1.3, 3.1); };
+
+  /* blackboard: 1 + 1 = 10 */
+  const SUM = [[4, 0, ".#.|##.|.#.|.#.|.#.|.#.|###"], [9, 1, "..#..|..#..|#####|..#..|..#.."], [16, 0, ".#.|##.|.#.|.#.|.#.|.#.|###"], [21, 2, "####|....|####"], [27, 0, ".#.|##.|.#.|.#.|.#.|.#.|###"], [32, 0, ".##.|#..#|#..#|#..#|#..#|#..#|.##."]];
+  const board = (b, p, n, paw) => {
+    line(b, 9, 25, 6, 33, WOOD2, 2); line(b, 30, 25, 33, 33, WOOD2, 2); rect(b, 1, 2, 38, 23, WOOD); rect(b, 1, 2, 38, 1, WOOD3); rect(b, 3, 4, 34, 18, SLATE); for (const [x, y, w] of [[5, 6, 7], [24, 5, 9], [8, 19, 10], [27, 18, 7]]) rect(b, x, y, w, 1, SLATE2); rect(b, 0, 24, 40, 2, WOOD3); rect(b, 0, 26, 40, 1, WOOD2);
+    let tip = null; SUM.forEach(([x, y, g], i) => { const q = (p - .2 - i * .26 - (i > 3 ? .7 : 0)) / .24; let k = 0; const rows = g.split("|"), all = g.split("#").length - 1; rows.forEach((r, j) => [...r].forEach((c, u) => { if (c === "#" && k++ < q * all) { dot(b, x + u, 9 + y + j, i > 3 ? GOLD : WHITE); if (q < 1) tip = [x + u, 9 + y + j]; } })); });
+    const at = tip || (p < 2.7 ? [25, 15] : [34, 16]); if (tip || paw && p < 3) { line(b, at[0] + 1, at[1] + 1, at[0] + 2, at[1] + 2, WHITE); }
+    if (paw) pawAt(b, Math.min(29, at[0] - 1), at[1] + 2, p, .05, 3.1); };
+  const ICONS = { laptop, phone, board };
+
+  /* ---- on the page: 12 pictures a second, and only of what is in view ---- */
+  const root = document.documentElement, orb = document.getElementById("orb"), LOOKS = { dusk, spring }, TOLD = { dusk: "at dusk, in front of a big moon", spring: "on a spring morning, in front of a big sun and beside a tree in blossom" };
+  let look = root.dataset.look, was = look, fade = 1; /* fade: how far the picture has changed from `was` into `look` */
+  const FRAMES = new Map([[FUR[0], col("#8f9dba")], [FUR[1], col("#7685a6")], [FUR[2], col("#5f6c8b")]]); /* darker metal on the light page */
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), views = [];
+  const paint = (v, k, b) => { if (!v.still[k]) LOOKS[k].still(v.still[k] = buf(v.w, v.h)); b.d.set(v.still[k].d); LOOKS[k].move(b, calm.matches ? 4.6 : v.t); return b; };
+  const show = v => { if (!v.w) return; const b = buf(v.w, v.h); if (v.icon) { v.icon(b, calm.matches ? 9 : v.t - v.from, v.turn, v.paw, calm.matches ? 0 : v.t); if (look === "spring") b.d.forEach((c, i) => { if (FRAMES.has(c)) b.d[i] = FRAMES.get(c); }); }
+    else { paint(v, look, b); if (fade < 1) { const o = paint(v, was, buf(v.w, v.h)); for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (mixed(x, y) > fade) b.d[y * b.w + x] = o.d[y * b.w + x]; } }
+    v.out.putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer), b.w, b.h), 0, 0); };
+  const size = v => { const w = v.el.clientWidth, h = v.el.clientHeight; if (!w || !h) return; if (v.icon) { [v.w, v.h] = [40, 34]; } else { const s = Math.max(3, Math.round(w / 285)); [v.w, v.h] = [Math.ceil(w / s), Math.ceil(h / s)]; }
+    if (v.el.width !== v.w || v.el.height !== v.h) { v.el.width = v.w; v.el.height = v.h; v.still = {}; if (!v.icon) { place.lay(v.w, v.h); const q = w / v.w, { mx, my, r } = place; Object.assign(orb.style, { left: (mx - r) * q + "px", top: (my - r) * q + "px", width: r * 2 * q + "px", height: r * 2 * q + "px" }); } } show(v); };
+  const of = el => views.find(v => v.el === el), sized = new ResizeObserver(l => l.forEach(e => size(of(e.target)))), seen = new IntersectionObserver(l => { l.forEach(e => { of(e.target).seen = e.isIntersecting; }); go(); });
+  for (const el of document.querySelectorAll("canvas")) { const v = { el, out: el.getContext("2d"), icon: ICONS[el.dataset.icon], t: 1, from: -9, turn: 0, paw: false, seen: false }; views.push(v); sized.observe(el); seen.observe(el); }
+  /* the icons play one after another, then rest; in every second round one of them gets a paw. Pointing at one plays it at once */
+  const icons = views.filter(v => v.icon), play = (v, paw) => { v.from = v.t; v.turn++; v.paw = paw; };
+  icons.forEach(v => v.el.closest("article").addEventListener("pointerenter", () => { if (v.t - v.from > 3.4) play(v, Math.random() < .2); }));
+  let timer = 0, last = 0, clock = 0, next = 0;
+  const step = now => { timer = 0; if (calm.matches || !views.some(v => v.seen)) return; timer = requestAnimationFrame(step); if (now - last < 80) return; const dt = Math.min(.2, (now - last) / 1000); last = now;
+    if (icons.some(v => v.seen)) { clock += dt; if (clock > 1 + next % 3 * 3.6 + Math.floor(next / 3) * 18) { const round = Math.floor(next / 3), v = icons[next++ % 3]; if (v.seen && v.t - v.from > 3.4) play(v, round % 2 === 1 && (round >> 1) % 3 === icons.indexOf(v)); } }
+    for (const v of views) if (v.seen) { v.t += dt; show(v); } fade = Math.min(1, fade + dt / .7); };
+  function go() { if (calm.matches) views.forEach(show); else if (!timer) timer = requestAnimationFrame(step); }
+  calm.addEventListener("change", go);
+  const turn = to => { was = look; look = root.dataset.look = to; fade = calm.matches || was === to ? 1 : 0; document.querySelector("meta[name=theme-color]").content = to === "spring" ? "#8fcbe8" : "#3a2740"; document.getElementById("view").setAttribute("aria-label", "Pixel art: an Australian Shepherd sits on a hill " + TOLD[to]); orb.setAttribute("aria-label", to === "spring" ? "Change to dusk" : "Change to a spring morning"); go(); };
+  /* pressing the moon or sun holds until the page is loaded again: nothing is stored */
+  orb.addEventListener("click", () => turn(look === "spring" ? "dusk" : "spring"));
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", e => turn(e.matches ? "spring" : "dusk"));
+  turn(look);
 }
 </script>
 </body>

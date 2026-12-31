@@ -186,7 +186,7 @@
     const own = window.top === window && /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname), url = own ? location.origin + location.pathname : PAGE_URL;
     if (touch && navigator.share) try { await navigator.share({ title: "Lo-fi Drift", url }); return; } catch (e) { if (e.name === "AbortError") return; } /* Claude's frame refuses the share sheet: copy instead */
     let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch { const t = document.createElement("textarea"); t.value = url; t.style.cssText = "position:fixed;opacity:0"; $("player").append(t); t.select(); try { ok = document.execCommand("copy"); } catch {} t.remove(); $("share").focus(); }
-    say("share", ok ? "Link copied" : url);
+    say("share", ok ? "Link copied" : url); $("share").classList.toggle("url", !ok);
   };
   /* no browser lets a page add its own bookmark, so say how */
   $("bookmark").onclick = () => say("bookmark", touch ? "Open your browser's menu, then choose Bookmark or Add to Home Screen" : `Press ${/Mac/.test(navigator.platform) ? "\u2318" : "Ctrl+"}D in your browser`);
@@ -225,16 +225,16 @@
     return { stop: () => go(-1) };
   })();
 
-  /* presentation: U leaves only the picture and the name, any other key brings the buttons back and does nothing else.
+  /* presentation: U leaves only the picture and the name; U again or any other key brings the buttons back and does nothing else.
      Modifiers, shortcuts and volume keys don't count, so that a screenshot can be taken */
   let focused = null;
   addEventListener("keydown", e => {
     const bare = $("player").classList.contains("bare"), u = e.key.toLowerCase() === "u";
     if (e.metaKey || e.ctrlKey || e.altKey || /^(Shift|Control|Alt|AltGraph|Meta|Fn|CapsLock|Dead|Unidentified|PrintScreen|Audio.*|Media.*|Brightness.*)$/.test(e.key) || !bare && !u) return;
-    e.preventDefault(); e.stopImmediatePropagation(); if (bare === u) return;
-    if (u) { tour.stop(); show(null); focused = document.activeElement; focused?.blur(); }
-    $("player").classList.toggle("bare", u);
-    if (!u) focused?.focus({ focusVisible: false });
+    e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; /* a key held down switches once */
+    if (!bare) { tour.stop(); show(null); focused = document.activeElement; focused?.blur(); }
+    $("player").classList.toggle("bare", !bare);
+    if (bare) focused?.focus({ focusVisible: false });
   }, true);
 
   const levels = () => { if (!eng) return; eng.setVolume(playing && S.mix !== "ambience" ? S.volume / 100 : 0); amb.level(playing && S.mix !== "music" ? S.ambience / 100 : 0); };
@@ -333,7 +333,7 @@
     }
   }
   document.addEventListener("visibilitychange", () => { if (playing && !document.hidden) { fresh(); if (ctx.state !== "running") wake(); } pump(); });
-  document.addEventListener("keydown", e => { if (e.code === "Space" && !e.target.closest("button,input")) { e.preventDefault(); toggle(); } });
+  document.addEventListener("keydown", e => { if (e.code === "Space" && !e.target.closest("button,input")) { e.preventDefault(); if (!e.repeat) toggle(); } });
   const stage = $("stage");
   $("full").hidden = !document.fullscreenEnabled;
   $("full").onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : $("player").requestFullscreen()).catch(() => { $("full").hidden = true; }); };

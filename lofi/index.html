@@ -12,6 +12,8 @@
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;transition:background-color 1.2s}
+/* nothing can be selected by a stray drag; the text box is what Share copies from when the clipboard is refused; if that fails too, the address it shows can be selected */
+body{-webkit-user-select:none;user-select:none}textarea{-webkit-user-select:text;user-select:text}
 #player{position:relative;height:100%;display:flex;flex-direction:column;background:var(--ground)}
 #stage{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
 canvas{display:block;image-rendering:pixelated}
@@ -145,7 +147,7 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
 .opt:hover{filter:brightness(1.14)}
 .opt svg{width:20px;height:20px;flex:none;fill:var(--accent)}
 .opt b{display:block;font:500 18px/1.15 var(--px)}
-.opt small{display:block;font:13px/1.25 Figtree,system-ui,sans-serif;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.opt small{display:block;font:13px/1.25 Figtree,system-ui,sans-serif;overflow-wrap:anywhere}.opt.url small{user-select:text;-webkit-user-select:text}
 .opt[aria-disabled=true]{--b:color-mix(in srgb,var(--soft) 55%,var(--ground));cursor:default;filter:none}
 .opt[aria-disabled=true] svg{fill:currentColor}
 

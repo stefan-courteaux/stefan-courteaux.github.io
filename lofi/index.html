@@ -5,8 +5,10 @@
 <title>Lo-fi Drift</title>
 <meta name="claude:search" content="A generative lo-fi music player that composes endless mellow beats live in the browser. Toggle influences such as Asian, African, classical piano, Cuban, Balkan and chiptune, and set tempo, energy, warmth, space and vinyl noise. A chunky pixel-art visualizer reacts to the notes, with one or several scenes that rotate, including a dog's mountain adventure, a student at a desk, snowy mountains, a platform game, jungle, rainy city, clouds, a forest pond, a night train, a night drive and underwater. Also: lofi beats generator, ambient study music, pixel music visualizer.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Pixelify+Sans:wght@500;600&display=swap">
 <style>
+/* our own copies: asking Google for them would tell Google who visits */
+@font-face{font-family:"Pixelify Sans";font-weight:500 600;font-display:swap;src:url(pixelify-sans.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:400 600;font-display:swap;src:url(figtree.woff2) format("woff2")}
 :root{color-scheme:dark;--ground:#241c35;--soft:#47335a;--accent:#ffce7a;--ink:#fff1d0;--gut:max(16px,3vw);--px:"Pixelify Sans","Courier New",monospace}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -148,6 +150,7 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
 .opt svg{width:20px;height:20px;flex:none;fill:var(--accent)}
 .opt b{display:block;font:500 18px/1.15 var(--px)}
 .opt small{display:block;font:13px/1.25 Figtree,system-ui,sans-serif;overflow-wrap:anywhere}.opt.url small{user-select:text;-webkit-user-select:text}
+#privacy{margin:12px 8px 4px;font-size:13px;line-height:1.35;opacity:.8}
 .opt[aria-disabled=true]{--b:color-mix(in srgb,var(--soft) 55%,var(--ground));cursor:default;filter:none}
 .opt[aria-disabled=true] svg{fill:currentColor}
 
@@ -229,6 +232,7 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
     <button type="button" id="share" class="opt"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M4 0h2v1h1v1h1v1h-2v4h-2v-4h-2v-1h1v-1h1zM0 5h2v3h6v-3h2v5h-10z"/></svg><span><b>Share</b><small aria-live="polite"></small></span></button>
     <button type="button" id="bookmark" class="opt"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M2 0h6v10h-1v-1h-1v-1h-2v1h-1v1h-1z"/></svg><span><b>Bookmark</b><small aria-live="polite"></small></span></button>
     <a id="android" class="opt" target="_blank" rel="noopener"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M1 1h1v1h1v1h4v-1h1v-1h1v2h-1v1h1v1h1v4h-10v-4h1v-1h1v-1h-1zM2 6v1h2v-1zM6 6v1h2v-1z"/></svg><span><b>Android app</b><small></small></span></a>
+    <p id="privacy">Your settings stay on this device.<br>No cookies, no tracking.</p>
   </section>
   <section class="panel" id="scene-panel" aria-label="Scenes" hidden>
     <header><h2>Scenes</h2><p id="scene-hint"></p><button type="button" id="scene-auto" title="Let the music pick the scenes">Auto</button></header>

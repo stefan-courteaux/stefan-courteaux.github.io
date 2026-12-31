@@ -175,6 +175,9 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
 #card div{display:flex;align-items:center;gap:6px}#card div i{width:8px;height:8px;background:var(--soft)}#card div i.on{background:var(--accent)}
 #card button{padding:2px 14px;min-height:36px}#card #tour-next{--b:var(--accent);color:var(--ground)}#card i:last-of-type{margin-right:auto}#card #tour-end{margin-right:12px}
 #card>i{position:absolute;left:var(--at);bottom:-12px;width:12px;height:8px;margin-left:-6px;background:var(--accent)}
+/* presentation: the picture and the name alone. Hidden, not removed, so that the scenes keep their measures */
+#player.bare :is(#now,#corner,#settings,#look,#modes,#motes,#transport){visibility:hidden}
+#player.bare{cursor:none}
 /* six buttons and a half next to each other */
 @media(max-width:390px){#player{--bw:50px}}
 @media(max-width:368px){#player{--bw:48px}}

@@ -67,7 +67,7 @@
     $("scene-auto").setAttribute("aria-pressed", S.auto);
     $("scene-hint").textContent = S.auto ? S.pin ? "Pinned: won't follow the music" : "Auto picks scenes to suit the music" : S.pin && n > 1 ? "Pinned: won't change by itself" : n > 1 ? "Changes every 8 bars. Hold to solo" : "Pick more than one to cycle through them";
     $("inf-auto").setAttribute("aria-pressed", S.drift);
-    $("none").textContent = S.drift ? S.pin ? "Pinned: won't swap influences" : `Auto swaps one for another every ${slowly() ? 64 : 32} bars` : S.on.length > 1 ? "Hold one to keep only that" : S.on.length ? "Pick more than one to blend them" : "None picked: plain lo-fi with electric piano";
+    $("none").textContent = S.drift ? S.pin ? "Pinned: won't swap influences" : `Auto swaps one about every ${slowly() ? 4 : 2} minutes` : S.on.length > 1 ? "Hold one to keep only that" : S.on.length ? "Pick more than one to blend them" : "None picked: plain lo-fi with electric piano";
     V.infs = S.on; V.bpm = S.bpm; V.warmth = S.warmth / 100; V.vinyl = S.vinyl / 100;
   };
   const theme = id => { V.leader = id; V.scheme = S.color !== "auto" ? S.color : S.pin || id; const p = PALS[V.scheme], r = document.documentElement.style; r.setProperty("--ground", p[4]); r.setProperty("--soft", p[3]); r.setProperty("--accent", p[5]); r.setProperty("--ink", p[6]); };
@@ -222,7 +222,20 @@
     for (const id of ["settings", "sound-pick", "inf-pick", "scene-pick", "color-pick"]) $(id).addEventListener("click", () => go(-1)); /* off exploring */
     /* a new listener sees the button hop a few times */
     let hops = 0; const hint = setInterval(() => { if (S.toured || hops++ > 3) return clearInterval(hint); if (!V.calm && !document.hidden) { $("info").classList.remove("hop"); $("info").getBoundingClientRect(); $("info").classList.add("hop"); } }, 9000);
+    return { stop: () => go(-1) };
   })();
+
+  /* presentation: U leaves only the picture and the name, any other key brings the buttons back and does nothing else.
+     Modifiers, shortcuts and volume keys don't count, so that a screenshot can be taken */
+  let focused = null;
+  addEventListener("keydown", e => {
+    const bare = $("player").classList.contains("bare"), u = e.key.toLowerCase() === "u";
+    if (e.metaKey || e.ctrlKey || e.altKey || /^(Shift|Control|Alt|AltGraph|Meta|Fn|CapsLock|Dead|Unidentified|PrintScreen|Audio.*|Media.*|Brightness.*)$/.test(e.key) || !bare && !u) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (bare === u) return;
+    if (u) { tour.stop(); show(null); focused = document.activeElement; focused?.blur(); }
+    $("player").classList.toggle("bare", u);
+    if (!u) focused?.focus({ focusVisible: false });
+  }, true);
 
   const levels = () => { if (!eng) return; eng.setVolume(playing && S.mix !== "ambience" ? S.volume / 100 : 0); amb.level(playing && S.mix !== "music" ? S.ambience / 100 : 0); };
   const SL = {
@@ -255,7 +268,7 @@
 
   /* ---------- transport ---------- */
   const status = () => { $("now").textContent = playing ? S.mix === "ambience" ? PLACES[S.scene] ? `Only the sound of ${vis.SCENES[S.scene].name}` : `${vis.SCENES[S.scene].name} has no sound yet` : [now.who, now.key, now.chord].filter(Boolean).join(" · ") || "Tuning up" : "Paused"; };
-  const pump = () => { if (!eng || !playing) return; const until = ctx.currentTime + (document.hidden ? 2.4 : .18); amb.tune(eng.state.tonic); amb.scene(S.scene); amb.see(document.hidden ? null : V.pass); eng.schedule(until); amb.schedule(until); };
+  const pump = () => { if (!eng || !playing) return; if (document.hidden) follow(heard()); const until = ctx.currentTime + (document.hidden ? 2.4 : .18); amb.tune(eng.state.tonic); amb.scene(S.scene); amb.see(document.hidden ? null : V.pass); eng.schedule(until); amb.schedule(until); };
   /* Phones interrupt the sound (a lock, a call, another app) and do not always give it back. The sound clock tells: when it stands still while we play, ask for the sound again, then show Play; the next tap builds the sound anew */
   let clock = 0, ticked = 0, asked = 0, broken = false;
   const fresh = () => { clock = ctx ? ctx.currentTime : 0; ticked = performance.now(); asked = 0; };
@@ -362,20 +375,25 @@
     };
   })();
   let last = performance.now(), due = false; /* due: a new section has begun, so Auto may change the scene */
+  /* what the engine has played up to now, passed on to the picture and to Auto. A hidden page draws nothing, but its scenes and their sound move on: then pump calls this, without the notes */
+  function follow(at) {
+    const q = eng.queue, later = []; let began = false;
+    for (const e of q) {
+      if (e.t > at) { later.push(e); continue; } if ((document.hidden || at - e.t > .5) && !["cast", "chord", "who", "beat", "section", "mood"].includes(e.kind)) continue;
+      if (e.kind === "chord") { now.chord = e.vel; now.key = NOTE[eng.state.tonic] + " " + MODES[eng.state.sec.mode].label; if (V.leader !== e.inf) theme(e.inf); if (S.auto && !S.pin && !opening && (due && (held >= spell(slowly() ? 4 : 1, S.bpm) || eng.state.sec.fresh) || !(slowly() ? suits(...S.on) : suits(e.inf)))) autoScene(e.inf); due = false; status(); }
+      else if (e.kind === "step") lightPad(e.midi); else if (e.kind === "cast") { sounding = e.vel; if (S.drift && e.vel.join() !== S.on.join()) { S.on = e.vel; suit(); paint(); save(); } } /* the engine moved on to another pair */
+      else if (e.kind === "who") { now.who = e.vel; status(); } else if (e.kind === "section") { opening = false; due = began = true; held++; if (S.scenes.length > 1 && !S.pin && !S.auto) nextScene(); } else { if (e.kind === "beat" && playing && !document.hidden) reel.beat(); vis.event(e); }
+    }
+    q.length = 0; q.push(...later); return began;
+  }
   function frame(t) {
     requestAnimationFrame(frame); if (t - last < 30) return; /* about 30 fps suits the pixels */
     const dt = Math.min(.1, (t - last) / 1000); last = t;
     if (eng) {
-      const at = heard(), q = eng.queue, later = [], was = [S.on.join(), S.scene, V.scheme]; let began = false;
-      for (const e of q) {
-        if (e.t > at) { later.push(e); continue; } if (at - e.t > .5 && !["cast", "chord", "who", "beat", "section", "mood"].includes(e.kind)) continue;
-        if (e.kind === "chord") { now.chord = e.vel; now.key = NOTE[eng.state.tonic] + " " + MODES[eng.state.sec.mode].label; if (V.leader !== e.inf) theme(e.inf); if (S.auto && !S.pin && !opening && (slowly() ? due && (held >= 4 || eng.state.sec.fresh) || !suits(...S.on) : due || !suits(e.inf))) autoScene(e.inf); due = false; status(); }
-        else if (e.kind === "step") lightPad(e.midi); else if (e.kind === "cast") { sounding = e.vel; if (S.drift && e.vel.join() !== S.on.join()) { S.on = e.vel; suit(); paint(); save(); } } /* the engine moved on to another pair */
-        else if (e.kind === "who") { now.who = e.vel; status(); } else if (e.kind === "section") { opening = false; due = began = true; held++; if (S.scenes.length > 1 && !S.pin && !S.auto) nextScene(); } else { if (e.kind === "beat" && playing) reel.beat(); vis.event(e); }
-      }
+      const at = heard(), was = [S.on.join(), S.scene, V.scheme], began = follow(at);
       const news = [S.drift && was[0] !== S.on.join() && "inf", S.auto && was[1] !== S.scene && "scene", S.color === "auto" && was[2] !== V.scheme && "color"].filter(Boolean); /* what Auto just changed */
       if (news.length) reel.nod(news); if (began && !(news.length && small())) reel.turn();
-      q.length = 0; q.push(...later); fillTurn(at); fillInfs(at); if (!playing) lightPad(-1); if (playing) eng.analyser.getByteFrequencyData(spec);
+      fillTurn(at); fillInfs(at); if (!playing) lightPad(-1); if (playing) eng.analyser.getByteFrequencyData(spec);
     }
     vis.frame(dt, spec); motes(dt);
   }

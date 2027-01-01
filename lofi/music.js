@@ -155,10 +155,23 @@ const newPair = () => { const a = fresh(INFLUENCES.map(i => i.id)); return [a, p
 
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 
+/* Gains, filters and panners go round: when a sound has ended, its parts are kept for the next one. Firefox goes on working out every such part until its garbage collector comes round, connected or not, so new ones for each note made the processor busier by the hour.
+   sound(make) remembers all that make() creates through part() and source(). When the last of its sources has ended, the parts rest until the filters have rung out, by the clock of the sound, which stops in a pause; then they are free. With once they are only disconnected, for sounds that others may still play into. What is made outside a sound stays */
+function createTidy(ctx) {
+  const spare = { Gain: [], BiquadFilter: [], StereoPanner: [] }, rest = [];
+  let now = null;
+  const clear = s => { for (const n of s.parts) { n.disconnect(); if (s.once || !n.kind) continue; for (const p of [n.gain, n.frequency, n.Q, n.pan]) p?.cancelScheduledValues(0); spare[n.kind].push(n); } };
+  return {
+    part(kind) { let n = now && spare[kind].pop(); if (!n) { n = ctx["create" + kind](); n.kind = kind; } now?.parts.push(n); return n; },
+    source(n) { const s = now; if (s) { s.parts.push(n); s.live++; n.onended = () => { if (!--s.live) { s.free = ctx.currentTime + .2; rest.push(s); } }; } return n; },
+    sound(make, once = false) { while (rest.length && rest[0].free < ctx.currentTime) clear(rest.shift()); const was = now, s = now = { parts: [], live: 0, once, free: 0 }; try { return make(); } finally { now = was; if (!s.live) clear(s); } },
+  };
+}
+
 function createEngine(ctx, dest) {
-  const sr = ctx.sampleRate;
-  const G = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
-  const F = (type, f, q, to) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; if (to) b.connect(to); return b; };
+  const sr = ctx.sampleRate, { part, source, sound } = createTidy(ctx);
+  const G = (v, to) => { const g = part("Gain"); g.gain.value = v; if (to) g.connect(to); return g; };
+  const F = (type, f, q, to) => { const b = part("BiquadFilter"); b.type = type; b.frequency.value = f; b.Q.value = q; if (to) b.connect(to); return b; };
 
   /* ---------- signal path: buses > duck > tone > wobble > glue > out ---------- */
   const volume = G(.8, dest);
@@ -230,17 +243,29 @@ function createEngine(ctx, dest) {
 
   /* ---------- instruments ---------- */
   const start = (n, t, end) => { n.start(t); n.stop(end); };
-  const osc = (type, f, t, end, to) => { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.connect(to); start(o, t, end); return o; };
-  const hiss = (t, dur, to, rate = 1) => { const s = ctx.createBufferSource(); s.buffer = noise; s.playbackRate.value = rate; s.connect(to); s.start(t, R() * 1.5); s.stop(t + dur); return s; };
+  const osc = (type, f, t, end, to) => { const o = source(ctx.createOscillator()); o.type = type; o.frequency.setValueAtTime(f, t); o.connect(to); start(o, t, end); return o; };
+  const hiss = (t, dur, to, rate = 1) => { const s = source(ctx.createBufferSource()); s.buffer = noise; s.playbackRate.value = rate; s.connect(to); s.start(t, R() * 1.5); s.stop(t + dur); return s; };
   const decay = (peak, t, d, to, a = .002) => { const g = G(0, to); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0004, t + a + d); return g; };
+
+  /* vibrato: the pitch sways by depth cents around base, coming in between a and b seconds after t. Written out as a curve, because in Firefox an oscillator that another one plays into leaves something running after its end */
+  const sways = (t, end, rate, depth, a, b, base = 0) => { const n = Math.ceil((end - t) * Math.max(rate, 4) * 24) + 1; return Float32Array.from({ length: n }, (_, i) => { const x = i / (n - 1) * (end - t); return base + depth * clamp((x - a) / (b - a), 0, 1) * Math.sin(x * rate * 2 * Math.PI); }); };
+  const vibrato = (o, t, end, ...how) => o.detune.setValueCurveAtTime(sways(t, end, ...how), t, end - t);
 
   function ep(t, m, v, dur, to = pan) {
     const f = hz(m), end = t + dur + .5, out = G(0, to);
     out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(v * .3, t + .008);
     out.gain.exponentialRampToValueAtTime(v * .1, t + Math.max(.2, dur)); out.gain.exponentialRampToValueAtTime(.0004, end);
     const c = osc("sine", f, t, end, out); c.detune.value = (R() - .5) * 8;
-    const mg = decay(f * 1.5 * v, t, .9, c.frequency); osc("sine", f, t, end, mg);
-    const tg = decay(f * .7 * v * v, t, .12, c.frequency); osc("sine", f * 7, t, t + .2, tg);
+    const b = bark(f, v); c.frequency.setValueCurveAtTime(b, t, (b.length - 1) / sr);
+  }
+  /* the bark of an electric piano: its pitch, sample by sample, bent by a sine at the same pitch that dies away in .9 s and by one seven times as high, gone in .12 s. A curve for the same reason as vibrato */
+  function bark(f, v) {
+    const n = Math.ceil(sr * .6), out = new Float32Array(n).fill(f), rise = sr * .002;
+    for (const [w, peak, d] of [[f, f * 1.5 * v, .9], [f * 7, f * .7 * v * v, .12]]) { /* x, y: a sine that turns by a fixed step, far cheaper than Math.sin */
+      const c = Math.cos(2 * Math.PI * w / sr), s = Math.sin(2 * Math.PI * w / sr), k = (.0004 / peak) ** (1 / (d * sr)), end = Math.min(n, sr * d); let a = peak, x = 1, y = 0;
+      for (let i = 0; i < end; i++) { out[i] += i < rise ? peak * i / rise * y : (a *= k) * y; const z = x * c - y * s; y = x * s + y * c; x = z; }
+    }
+    out[n - 1] = f; return out;
   }
   function bass(t, m, v, dur) {
     const f = hz(m), end = t + dur + .12, lp = F("lowpass", 420, .7, bassBus), g = G(0, lp);
@@ -279,9 +304,9 @@ function createEngine(ctx, dest) {
     const b = ctx.createBuffer(1, n, sr); b.copyToChannel(out, 0); cache.set(key, b); return b;
   }
   function pluck(type, t, m, v, dur, to, bend = 0) {
-    const s = ctx.createBufferSource(), g = G(v * .85, to); s.buffer = string(type, m); s.connect(g);
+    const s = source(ctx.createBufferSource()), g = G(v * .85, to); s.buffer = string(type, m); s.connect(g);
     if (bend) { s.playbackRate.setValueAtTime(2 ** (bend / 12), t); s.playbackRate.setValueAtTime(2 ** (bend / 12), t + .05); s.playbackRate.linearRampToValueAtTime(1, t + .16); }
-    if (type === "steel" && dur > .35 && to === leadBus) { const vg = G(0); vg.gain.setValueAtTime(0, t + .2); vg.gain.linearRampToValueAtTime(.009, t + .5); osc("sine", 5.4, t, t + dur + .5, vg); vg.connect(s.playbackRate); }
+    if (type === "steel" && dur > .35 && to === leadBus) { const x = t + .2; s.playbackRate.setValueCurveAtTime(sways(x, t + dur + .5, 5.4, .009, 0, .3, 1), x, dur + .3); }
     const off = t + Math.max(.5, dur * 1.6); g.gain.setValueAtTime(v * .85, off); g.gain.linearRampToValueAtTime(0, off + .3);
     s.start(t); s.stop(off + .32);
   }
@@ -298,7 +323,7 @@ function createEngine(ctx, dest) {
     g.gain.linearRampToValueAtTime(0, end);
     const o = osc("sine", f, t, end, g), o2 = osc("triangle", f * 2, t, end, G(p.h2, g));
     if (p.slide) for (const [q, r] of [[o, 1], [o2, 2]]) { q.frequency.setValueAtTime(f * r * 2 ** (p.slide / 12), t); q.frequency.exponentialRampToValueAtTime(f * r, t + .09); }
-    if (len > .3) { const vg = G(0); vg.gain.setValueAtTime(0, t + .15); vg.gain.linearRampToValueAtTime(p.vib, t + Math.min(len, .7)); osc("sine", p.rate, t, end, vg); vg.connect(o.detune); vg.connect(o2.detune); }
+    if (len > .3) for (const x of [o, o2]) vibrato(x, t, end, p.rate, p.vib, .15, Math.min(len, .7));
     hiss(t, end - t, F("bandpass", f * 1.5, 2.5, G(p.breath, g)));
   }
   const MALLET = {
@@ -316,13 +341,13 @@ function createEngine(ctx, dest) {
     const len = Math.max(.05, dur * .85), g = G(0, to), k = v * (tri ? .46 : .27);
     g.gain.setValueAtTime(k, t); g.gain.setValueAtTime(k * .7, t + len * .4); g.gain.setValueAtTime(k * .4, t + len * .75); g.gain.linearRampToValueAtTime(0, t + len + .01);
     const o = osc("triangle", hz(m), t, t + len + .02, g); if (!tri) o.setPeriodicWave(pulseWave);
-    if (len > .3) { const vg = G(12); osc("square", 7, t + .15, t + len, vg); vg.connect(o.detune); }
+    if (len > .3) for (let i = 0; .15 + i / 14 < len; i++) o.detune.setValueAtTime(i % 2 ? -12 : 12, t + .15 + i / 14);
   }
   function horn(t, m, v, dur, to) {
     const f = hz(m), end = t + dur + .1, g = G(0, to), bp = F("bandpass", 1300, 1.1, g), lp = F("lowpass", 2600, .6, bp);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .55, t + .04); g.gain.linearRampToValueAtTime(v * .38, t + dur * .8); g.gain.linearRampToValueAtTime(0, end);
     const o = osc("sawtooth", f * .985, t, end, lp); o.frequency.linearRampToValueAtTime(f, t + .06);
-    const vg = G(0); vg.gain.setValueAtTime(0, t + .2); vg.gain.linearRampToValueAtTime(10, t + .6); osc("sine", 5, t, end, vg); vg.connect(o.detune);
+    vibrato(o, t, end, 5, 10, .2, .6);
   }
   /* free reeds: two slightly detuned reeds behind a vowel-like filter */
   const REED = { accordion: { f: 1300, q: .5, vib: 6, slide: 0, lv: .17 }, melodica: { f: 1500, q: .7, vib: 5, slide: 0, lv: .2 }, harmonica: { f: 1900, q: 1.3, vib: 16, slide: -1, lv: .27 } };
@@ -330,8 +355,7 @@ function createEngine(ctx, dest) {
     const p = REED[type], f = hz(m), len = Math.max(.12, dur * .92), end = t + len + .1, g = G(0, to), bp = F("bandpass", p.f, p.q, g);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * p.lv, t + .04); g.gain.setValueAtTime(v * p.lv * .85, t + len * .75); g.gain.linearRampToValueAtTime(0, end);
     if (type === "harmonica") { bp.frequency.setValueAtTime(900, t); bp.frequency.linearRampToValueAtTime(p.f, t + Math.min(.3, len)); }
-    const vg = G(0); vg.gain.setValueAtTime(0, t + .12); vg.gain.linearRampToValueAtTime(p.vib, t + .45); osc("sine", 5.2, t, end, vg);
-    for (const [w, d] of [["square", -4], ["sawtooth", 5]]) { const o = osc(w, f, t, end, bp); o.detune.value = d; vg.connect(o.detune); if (p.slide) { o.frequency.setValueAtTime(f * 2 ** (p.slide / 12), t); o.frequency.exponentialRampToValueAtTime(f, t + .11); } }
+    for (const [w, d] of [["square", -4], ["sawtooth", 5]]) { const o = osc(w, f, t, end, bp); vibrato(o, t, end, 5.2, p.vib, .12, .45, d); if (p.slide) { o.frequency.setValueAtTime(f * 2 ** (p.slide / 12), t); o.frequency.exponentialRampToValueAtTime(f, t + .11); } }
   }
   /* sustained reeds, brass and strings: one wave through a filter that opens as the note speaks */
   const TONE = {
@@ -348,15 +372,14 @@ function createEngine(ctx, dest) {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(k, t + p.a); g.gain.setValueAtTime(k, t + len * .7 + p.a * .3); g.gain.linearRampToValueAtTime(0, end);
     lp.frequency.setValueAtTime(p.lp * p.open, t); lp.frequency.linearRampToValueAtTime(p.lp, t + p.a * 1.6);
     const o = osc(p.w, f * 2 ** (p.slide / 12), t, end, lp); o.frequency.exponentialRampToValueAtTime(f, t + .07);
-    if (len > .25) { const vg = G(0); vg.gain.setValueAtTime(0, t + .12); vg.gain.linearRampToValueAtTime(p.vib, t + Math.min(len, .55)); osc("sine", p.rate, t, end, vg); vg.connect(o.detune); }
+    if (len > .25) vibrato(o, t, end, p.rate, p.vib, .12, Math.min(len, .55));
   }
   /* three detuned saws with a quick upward scoop */
   function synth(t, m, v, dur, to) {
     const f = hz(m), len = Math.max(.09, dur * .9), end = t + len + .12, g = G(0, to), lp = F("lowpass", 2200, .8, g);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .16, t + .012); g.gain.setTargetAtTime(v * .11, t + .03, .12); g.gain.setValueAtTime(v * .11, t + len); g.gain.linearRampToValueAtTime(0, end);
     lp.frequency.setValueAtTime(6500, t); lp.frequency.exponentialRampToValueAtTime(2600, t + .25);
-    const vg = G(0); vg.gain.setValueAtTime(0, t + .15); vg.gain.linearRampToValueAtTime(13, t + .4); osc("sine", 6, t, end, vg);
-    for (const d of [-9, 0, 9]) { const o = osc("sawtooth", f * .944, t, end, lp); o.frequency.exponentialRampToValueAtTime(f, t + .035); o.detune.value = d; vg.connect(o.detune); }
+    for (const d of [-9, 0, 9]) { const o = osc("sawtooth", f * .944, t, end, lp); o.frequency.exponentialRampToValueAtTime(f, t + .035); vibrato(o, t, end, 6, 13, .15, .4, d); }
   }
   function organ(t, m, v, dur, to) {
     const end = t + Math.max(.07, dur * .85), g = G(0, to); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .2, t + .006); g.gain.setValueAtTime(v * .2, end); g.gain.linearRampToValueAtTime(0, end + .03);
@@ -651,7 +674,7 @@ function createEngine(ctx, dest) {
       if (st.step % 4 === 0) st.onBeat?.(st.next, st.beat, 60 / st.bpm);
       if (st.step % 4 === 0) emit(st.next, "beat", st.sec.L.id, st.beat++, 1);
       const base = st.next + (st.step % 2 ? st.sec.L.swing * d : 0);
-      for (const [s, f] of plan) if (s === st.step) f(Math.max(ctx.currentTime, base + R() * .008), d);
+      for (const [s, f] of plan) if (s === st.step) sound(() => f(Math.max(ctx.currentTime, base + R() * .008), d));
       st.next += d; if (++st.step === 16) { st.step = 0; st.bar++; }
     }
   }

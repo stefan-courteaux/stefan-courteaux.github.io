@@ -1,79 +1,427 @@
 <!DOCTYPE html>
 <html lang="en">
+<!--
+  The company page of Koromaru, in one file without dependencies.
+
+  1. Head      title, sharing, icon, fonts
+  2. Styles    Basics, Hero, Work, Road, App, Contact, Smaller screens, Reduced motion
+  3. Markup    one <section> for each part of the page
+  4. Script    Painter, Colours, Dog, Scene, Plants, Seasons, Icons, Road, Page
+
+  Each part of the styles and the script is a region: editors can fold it, and a search for "#region"
+  jumps from one to the next.
+-->
 <head>
 <meta charset="utf-8">
-<title>Koromaru: freelance IT, apps and teaching</title>
+<title>Koromaru: freelance IT, teaching and pet projects</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Koromaru is a one-person company in Aalst, Belgium: freelance IT, home-made apps and teaching at HOGENT.">
 <meta name="theme-color" content="#3a2740">
-<script>/* dusk or a spring morning: follows the visitor's dark or light setting. Set before anything shows; without a script it stays dusk */
-document.documentElement.dataset.look = matchMedia("(prefers-color-scheme: light)").matches ? "spring" : "dusk";</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23241c35' d='M0 0h12v12H0z'/%3E%3Cpath fill='%23fbe7b8' d='M4 1h4v1h2v2h1v4h-1v2H8v1H4v-1H2V8H1V4h1V2h2z'/%3E%3Cpath fill='%23ef6f5e' d='M3 4h2v1h2V4h2v2H8v1H7v1H5V7H4V6H3z'/%3E%3C/svg%3E">
+<meta name="description" content=
+"Koromaru is a one-person company in Aalst, Belgium: freelance IT, teaching at HOGENT and pet projects.">
+
+<!-- what shows when someone shares the link; promo/share.js in the repository draws the picture -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Koromaru">
+<meta property="og:description" content="Freelance IT, teaching and pet projects.">
+<meta property="og:url" content="https://koromaru.be/">
+<meta property="og:image" content="https://koromaru.be/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content=
+"Pixel art: Misty, an Australian Shepherd, sits on a hill on a spring morning, in front of a big sun">
+<meta name="twitter:card" content="summary_large_image">
+
+<script>
+  // An autumn dusk or a spring morning: follows the visitor's dark or light setting.
+  // Set before anything shows; without a script it stays dusk.
+  document.documentElement.dataset.look =
+    matchMedia("(prefers-color-scheme: light)").matches ? "spring" : "dusk";
+</script>
+
+<!-- a heart before the moon, 12 x 12 -->
+<link rel="icon" href="data:image/svg+xml,
+  %3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E
+  %3Cpath fill='%23241c35' d='M0 0h12v12H0z'/%3E
+  %3Cpath fill='%23fbe7b8' d='M4 1h4v1h2v2h1v4h-1v2H8v1H4v-1H2V8H1V4h1V2h2z'/%3E
+  %3Cpath fill='%23ef6f5e' d='M3 4h2v1h2V4h2v2H8v1H7v1H5V7H4V6H3z'/%3E
+  %3C/svg%3E">
 <link rel="preload" href="pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="figtree.woff2" as="font" type="font/woff2" crossorigin>
+
 <style>
-@font-face{font-family:"Pixelify Sans";font-weight:500 600;font-display:swap;src:url(pixelify-sans.woff2) format("woff2")}
-@font-face{font-family:Figtree;font-weight:400 600;font-display:swap;src:url(figtree.woff2) format("woff2")}
-:root{color-scheme:dark;--ground:#241c35;--band:#32264a;--sky:#3a2740;--frame:#3a2740;--ink:#fff1d0;--link:#ffce7a;--gold:#ffce7a;--dark:#241c35;--gut:max(20px,5vw);--px:"Pixelify Sans","Courier New",monospace}
-:root[data-look=spring]{color-scheme:light;--ground:#fdf6e6;--band:#fbe4dc;--sky:#a9d8ec;--frame:#f0c3c0;--ink:#3a2740;--link:#ad3430}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.btn{font-family:var(--px);font-variant-ligatures:none;line-height:1.1;margin:0}
-h1{font-size:clamp(52px,9vw,104px);font-weight:600}
-h2{font-size:34px;font-weight:600}
-h3{font-size:25px;font-weight:500}
-p{margin:0;text-wrap:pretty}
-a{color:var(--link);text-underline-offset:3px}
-a:hover{color:var(--ink)}
-:focus-visible{outline:3px solid var(--ink);outline-offset:7px}
+/* #region Basics: fonts, colours of both looks, text */
+@font-face {
+  font-family: "Pixelify Sans";
+  font-weight: 500 600;
+  font-display: swap;
+  src: url(pixelify-sans.woff2) format("woff2");
+}
+@font-face {
+  font-family: Figtree;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(figtree.woff2) format("woff2");
+}
 
-/* hero: the drawing fills it, the words stand in its sky */
-#hero{position:relative;height:clamp(560px,88vh,860px);overflow:hidden;background:linear-gradient(var(--sky) 60%,var(--ground) 60%)}
-#hero canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-#hero div{position:relative;padding:calc(var(--gut) * .8) var(--gut);padding-left:max(var(--gut),calc((100% - 1240px) / 2 + var(--gut))); /* the same left edge as the sections */text-shadow:2px 0 var(--sky),-2px 0 var(--sky),0 2px var(--sky),0 -2px var(--sky),3px 3px var(--sky)}
-#hero p{font-size:clamp(18px,2vw,22px);line-height:1.45;margin:10px 0 24px;max-width:min(21em,48vw)}
+/* dusk, and what both looks share */
+:root {
+  color-scheme: dark;
+  --ground: #241c35;
+  --band: #32264a;
+  --sky: #3a2740;
+  --frame: #3a2740;
+  --ink: #fff1d0;
+  --link: #ffce7a;
+  --gold: #ffce7a;
+  --dark: #241c35;
+  --gut: max(20px, 5vw);
+  --px: "Pixelify Sans", "Courier New", monospace;
+}
+:root[data-look=spring] {
+  color-scheme: light;
+  --ground: #fdf6e6;
+  --band: #fbe4dc;
+  --sky: #a9d8ec;
+  --frame: #f0c3c0;
+  --ink: #3a2740;
+  --link: #ad3430;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  overflow-x: clip;
+  font: 17px/1.6 Figtree, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--ground);
+}
+h1, h2, .btn {
+  margin: 0;
+  font-family: var(--px);
+  font-variant-ligatures: none;
+  line-height: 1.1;
+}
+h1 {
+  font-size: clamp(52px, 9vw, 104px);
+  font-weight: 600;
+}
+h2 {
+  font-size: 34px;
+  font-weight: 600;
+}
+article h2 {
+  font-size: 25px;
+  font-weight: 500;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+a:hover { color: var(--ink); }
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 7px;
+}
+/* #endregion */
+
+/* #region Hero: the drawing fills it, the words stand in its sky */
+#hero {
+  position: relative;
+  height: clamp(560px, 88vh, 860px);
+  overflow: hidden;
+  background: linear-gradient(var(--sky) 60%, var(--ground) 60%);
+}
+#hero canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+#hero div {
+  position: relative;
+  padding: calc(var(--gut) * .8) var(--gut);
+  /* the same left edge as the sections */
+  padding-left: max(var(--gut), calc((100% - 1240px) / 2 + var(--gut)));
+  text-shadow:
+    2px 0 var(--sky),
+    -2px 0 var(--sky),
+    0 2px var(--sky),
+    0 -2px var(--sky),
+    3px 3px var(--sky);
+}
+#hero p {
+  max-width: min(21em, 48vw);
+  margin: 10px 0 24px;
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.45;
+}
+
 /* the moon or the sun itself: press it to change dusk into spring and back. The script puts it in place */
-#orb{position:absolute;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-/* same chunky corners as the app's buttons */
-.btn{--b:var(--gold);display:inline-block;margin:4px;padding:11px 18px;font-size:20px;color:var(--dark);background:var(--b);text-decoration:none;text-shadow:none;box-shadow:0 -4px var(--b),0 4px var(--b),-4px 0 var(--b),4px 0 var(--b)}
-.btn:hover{color:var(--dark);filter:brightness(1.1)}
-.btn:active{transform:translateY(2px)}
+#orb {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
 
-section{padding:72px var(--gut);max-width:1240px;margin:auto}
-#work{display:grid;grid-template-columns:1fr 1fr calc((100% - 96px) / 3 - 44px);gap:48px} /* the phone is narrow: this gives all three texts the same width */
-#work article{display:grid;grid-template:auto 1fr/auto minmax(0,1fr);column-gap:22px}
-#work canvas{display:block;width:120px;height:102px;grid-row:1/3;image-rendering:pixelated}
-#work canvas[data-icon=phone]{margin-inline:-33px} /* its drawing is narrow and stands in the middle */
-#work p{margin-top:10px}
-.band{background:var(--band)}
-body,.band{transition:background-color .7s,color .7s}
-#app{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:56px;align-items:center}
-#app img{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;margin:4px 0;box-shadow:0 -4px var(--frame),0 4px var(--frame),-4px 0 var(--frame),4px 0 var(--frame)}
-#app p,#contact p{margin-top:14px;max-width:38em}
-#app .btn{margin-block:24px 12px}
-#contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px}
-@media(max-width:1180px){
-  #work{grid-template-columns:minmax(0,1fr);gap:36px}
-  #work canvas[data-icon=phone]{margin-inline:0}
+/* the same chunky corners as the buttons of Lo-fi Drift */
+.btn {
+  --b: var(--gold);
+  display: inline-block;
+  margin: 4px;
+  padding: 11px 18px;
+  font-size: 20px;
+  color: var(--dark);
+  background: var(--b);
+  text-decoration: none;
+  text-shadow: none;
+  box-shadow:
+    0 -4px var(--b),
+    0 4px var(--b),
+    -4px 0 var(--b),
+    4px 0 var(--b);
 }
-@media(max-width:760px){
-  section{padding-block:52px}
-  #hero p{max-width:none}
-  #work,#app,#contact{grid-template-columns:minmax(0,1fr);gap:40px}
-  #work article{column-gap:20px}
-  #work canvas{width:80px;height:68px}
+.btn:hover {
+  color: var(--dark);
+  filter: brightness(1.1);
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body,.band{transition:none}}
+.btn:active { transform: translateY(2px); }
+/* #endregion */
+
+/* #region Work: three icons with their texts */
+section {
+  max-width: 1240px;
+  margin: auto;
+  padding: 72px var(--gut);
+}
+#work {
+  display: grid;
+  /* the drawing of the phone is narrow: this gives all three texts the same width */
+  grid-template-columns: 1fr 1fr calc((100% - 96px) / 3 - 44px);
+  gap: 48px;
+}
+#work article {
+  display: grid;
+  grid-template: auto 1fr / auto minmax(0, 1fr);
+  column-gap: 22px;
+}
+#work canvas {
+  display: block;
+  grid-row: 1 / 3;
+  width: 120px;
+  height: 102px;
+  image-rendering: pixelated;
+}
+#work canvas[data-icon=phone] { margin-inline: -33px; } /* its drawing is narrow and stands in the middle */
+#work p { margin-top: 10px; }
+/* #endregion */
+
+/* #region Road: the career. Four drawings, the last twice as wide, join into one strip of ground */
+#road { padding-top: 0; }
+#road h2 { text-wrap: balance; }
+#road ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#road li:last-child { grid-column: span 2; }
+#road canvas {
+  display: block;
+  width: 100%;
+  height: 126px;
+  margin-bottom: 16px;
+  image-rendering: pixelated;
+}
+#road b {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--link);
+}
+#road h3 { /* not in pixel letters: at this size their C looks like an O */
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+#road p {
+  margin-top: 4px;
+  padding-right: 16px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+#road span { white-space: nowrap; }
+/* #endregion */
+
+/* #region App: Lo-fi Drift, on a band of its own colour */
+.band { background: var(--band); }
+body, .band { transition: background-color .7s, color .7s; }
+#app {
+  display: grid;
+  /* the picture is 64 pixels wide: multiples of 64 keep its pixels equal, here and on smaller screens */
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+}
+#app img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 4px 0;
+  image-rendering: pixelated;
+  box-shadow:
+    0 -4px var(--frame),
+    0 4px var(--frame),
+    -4px 0 var(--frame),
+    4px 0 var(--frame);
+}
+#app p, #contact p {
+  max-width: 38em;
+  margin-top: 14px;
+}
+#app .btn { margin-block: 24px 12px; }
+/* #endregion */
+
+/* #region Contact: "Say hello" and privacy */
+#contact {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px;
+}
+#contact .btn { margin-block: 22px 10px; }
+
+/* after a press on "Say hello" the title answers: two small hops and a line that draws itself, then fades */
+#reach {
+  position: relative;
+  width: fit-content;
+}
+#reach::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -9px;
+  left: 0;
+  height: 4px;
+  background: var(--link);
+  opacity: 0;
+  transform-origin: left;
+}
+#reach.here { animation: hop .8s step-end; }
+#reach.here::after { animation: draw 2.4s; }
+@keyframes hop {
+  0%, 30%, 50%, 80%, 100% { transform: none; }
+  8%, 22%, 58%, 72% { transform: translateY(-4px); }
+  15% { transform: translateY(-8px); }
+  65% { transform: translateY(-6px); }
+}
+@keyframes draw {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+    animation-timing-function: steps(9);
+  }
+  25%, 75% {
+    opacity: 1;
+    transform: none;
+  }
+  100% { opacity: 0; }
+}
+/* #endregion */
+
+/* #region Smaller screens, from wide to narrow */
+@media (max-width: 1180px) {
+  #work {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  #work canvas[data-icon=phone] { margin-inline: 0; }
+}
+@media (max-width: 760px) {
+  section { padding-block: 52px; }
+  #hero p { max-width: none; }
+  #work, #contact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  #work article { column-gap: 20px; }
+  #work canvas {
+    width: 80px;
+    height: 68px;
+  }
+  #app {
+    grid-template-columns: 256px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+}
+@media (max-width: 699px) { /* the career stands below each other, each drawing beside its words */
+  #road ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  #road li, #road li:last-child {
+    display: grid;
+    grid-column: auto;
+    grid-template: auto auto 1fr / 132px minmax(0, 1fr);
+    column-gap: 24px;
+  }
+  #road canvas {
+    grid-row: 1 / 4;
+    margin: 0;
+  }
+  #road b { margin-top: 12px; }
+}
+@media (max-width: 599px) {
+  #app {
+    grid-template-columns: 192px minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+@media (max-width: 499px) {
+  #app {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+/* #endregion */
+
+/* #region Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  body, .band { transition: none; }
+  #reach.here { animation: none; }
+  #reach.here::after { animation: rest 2.4s step-end; }
+}
+@keyframes rest {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* #endregion */
 </style>
 </head>
+
 <body>
 <header id="hero">
-  <canvas id="view" role="img" aria-label="Pixel art: an Australian Shepherd sits on a hill at dusk, in front of a big moon"></canvas>
+  <!-- the script describes the picture in full, season by season -->
+  <canvas id="view" role="img" aria-label="Pixel art: Misty, an Australian Shepherd, sits on a hill"></canvas>
   <div>
     <h1>Koromaru</h1>
     <p>Freelance IT, teaching and pet projects.</p>
-    <a class="btn" href="#contact">Get in touch</a>
+    <a class="btn" href="#contact">Say hello</a>
   </div>
   <button id="orb" type="button"></button>
 </header>
@@ -82,40 +430,101 @@ body,.band{transition:background-color .7s,color .7s}
   <section id="work" aria-label="What I do">
     <article>
       <canvas data-icon="laptop" role="img" aria-label="A laptop with code on its screen"></canvas>
-      <h3>Freelance IT</h3>
+      <h2>Freelance IT</h2>
       <p>Architecture, development and testing with .NET and Azure.</p>
     </article>
     <article>
-      <canvas data-icon="board" role="img" aria-label="A blackboard that says 1 + 1 = 10"></canvas>
-      <h3>Teaching</h3>
+      <canvas data-icon="board" role="img" aria-label="A blackboard that says 1 + 1 = 10, in binary"></canvas>
+      <h2>Teaching</h2>
       <p>Cloud Development at HOGENT, University of Applied Sciences and Arts.</p>
     </article>
     <article>
       <canvas data-icon="phone" role="img" aria-label="A phone with six coloured apps"></canvas>
-      <h3>Pet projects</h3>
-      <p>Small apps of my own, made for the fun of it.</p>
+      <h2>Pet projects</h2>
+      <p>Small apps of my own, made for the fun of it. Supervised by Misty, my dog.</p>
     </article>
   </section>
 
-  <div class="band"><section id="app">
-    <img src="lofi-drift.png" width="64" height="64" alt="Pixel art of a small cat walking under a big moon with a heart in it">
-    <div>
-      <h2>Lo-fi Drift</h2>
-      <p>A web app that composes mellow lo-fi music while you listen and draws it as chunky pixel art. You pick the influences and the scenery, or let it drift.</p>
-      <a class="btn" href="/lofi">Open Lo-fi Drift</a>
-      <p><strong>Lo-fi Drift is free.</strong> If you enjoy it, you can leave a tip through a secure Stripe page. A tip is voluntary and unlocks nothing extra.</p>
-    </div>
-  </section></div>
+  <section id="road">
+    <h2>Moving things since 2010</h2>
+    <ol>
+      <li>
+        <canvas data-icon="train" role="img" aria-label="A train"></canvas>
+        <b>2010</b>
+        <h3>ICTRA</h3>
+        <p>Databases for the railways</p>
+      </li>
+      <li>
+        <canvas data-icon="van" role="img" aria-label="A delivery van"></canvas>
+        <b>2012</b>
+        <h3>Kiala, UPS, Coyote</h3>
+        <p>From developer to architect and team lead</p>
+      </li>
+      <li>
+        <canvas data-icon="ship" role="img" aria-label="A container ship"></canvas>
+        <b>2018</b>
+        <h3>NxtPort</h3>
+        <p>Team lead for .NET software on Azure</p>
+      </li>
+      <li>
+        <canvas
+          data-icon="campus"
+          role="img"
+          aria-label="A campus with a clock tower, and a pigeon on its roof with an invoice in its beak"
+        ></canvas>
+        <b>Now</b>
+        <h3>HOGENT and freelance</h3>
+        <p>Teaching since 2024, alongside freelance work in <span>e-invoicing</span></p>
+      </li>
+    </ol>
+  </section>
+
+  <div class="band">
+    <section id="app">
+      <a href="/lofi" tabindex="-1">
+        <img
+          src="lofi-drift.png"
+          width="64"
+          height="64"
+          alt="Pixel art of a small cat walking under a big moon with a heart in it">
+      </a>
+      <div>
+        <h2>Lo-fi Drift</h2>
+        <p>
+          A web app that composes mellow lo-fi music while you listen and draws it as chunky pixel art.
+          You pick the influences and the scenery, or let it drift.
+        </p>
+        <a class="btn" href="/lofi">Open Lo-fi Drift</a>
+        <p>
+          <strong>Lo-fi Drift is free, with nothing to unlock.</strong>
+          If you enjoy it, the heart in the app lets you leave a tip through a secure Stripe page.
+        </p>
+      </div>
+    </section>
+  </div>
 
   <section id="contact">
     <div>
-      <h2>Contact</h2>
-      <p><a href="mailto:hello@koromaru.be">hello@koromaru.be</a></p>
-      <p>Koromaru BV<br>Hekelgemstraat 82<br>9320 Aalst, Belgium<br>VAT <a href="https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?ondernemingsnummer=1044800559">BE1044800559</a></p>
+      <h2 id="reach">Say hello</h2>
+      <p>Koromaru is Stefan Courteaux.</p>
+      <a class="btn" href="mailto:hello@koromaru.be">hello@koromaru.be</a>
+      <p>
+        Koromaru BV<br>
+        Hekelgemstraat 82<br>
+        9320 Aalst, Belgium<br>
+        VAT
+        <a href="https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?ondernemingsnummer=1044800559"
+          >BE1044800559</a>
+      </p>
     </div>
     <div>
       <h2>Privacy</h2>
-      <p>This page sets no cookies and does not track you. It is hosted by GitHub, which receives your IP address when you visit. If you leave a tip for a pet project, Stripe handles your payment details under its <a href="https://stripe.com/privacy">privacy policy</a>. If you write to me, I use your details only to answer you.</p>
+      <p>
+        This page sets no cookies and does not track you. It is hosted by GitHub, which receives your IP
+        address when you visit. If you leave a tip for a pet project, Stripe handles your payment details
+        under its <a href="https://stripe.com/privacy">privacy policy</a>. If you write to me, I use your
+        details only to answer you.
+      </p>
     </div>
   </section>
 </main>
@@ -123,219 +532,1713 @@ body,.band{transition:background-color .7s,color .7s}
 <script>
 "use strict";
 {
-  /* ---- a tiny pixel painter: everything is drawn into plain pixel buffers ---- */
-  const col = s => (255 << 24 | parseInt(s.slice(5, 7), 16) << 16 | parseInt(s.slice(3, 5), 16) << 8 | parseInt(s.slice(1, 3), 16)) >>> 0;
-  const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+  //#region Painter: basic shapes, drawn into plain pixel buffers
+
+  // Every drawing goes into a buffer `b`: width w, height h, and d with one colour per pixel (0 is empty).
+
+  const col = hex => {
+    const part = at => parseInt(hex.slice(at, at + 2), 16);
+    return (255 << 24 | part(5) << 16 | part(3) << 8 | part(1)) >>> 0;
+  };
+  const cols = (...hexes) => hexes.map(col);
+
+  // a number from 0 to 1 that looks random, but is the same for the same n
+  const hash = n => {
+    const s = Math.sin(n * 127.1 + 11.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+
   const buf = (w, h) => ({ w, h, d: new Uint32Array(w * h) });
-  const dot = (b, x, y, c) => { x = Math.round(x); y = Math.round(y); if (c && x >= 0 && y >= 0 && x < b.w && y < b.h) b.d[y * b.w + x] = c; };
-  const rect = (b, x, y, w, h, c) => { x = Math.round(x); y = Math.round(y); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) dot(b, x + i, y + j, c); };
-  const fill = (b, inside, x0, y0, x1, y1, c, only) => { for (let y = Math.max(0, Math.floor(y0)); y <= Math.min(b.h - 1, y1); y++) for (let x = Math.max(0, Math.floor(x0)); x <= Math.min(b.w - 1, x1); x++) if ((!only || b.d[y * b.w + x]) && inside(x, y)) { const k = typeof c === "function" ? c(x, y) : c; if (k) b.d[y * b.w + x] = k; } };
-  const oval = (b, cx, cy, rx, ry, c, only) => fill(b, (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1, cx - rx, cy - ry, cx + rx, cy + ry, c, only);
-  /* a closed shape through the given points: round, or with straight sides */
-  const blob = (b, pts, c, only, straight) => {
-    const p = [], n = pts.length;
-    for (let i = 0; i < n; i++) { const [a, q, r, s] = [-1, 0, 1, 2].map(k => pts[(i + k + n) % n]); if (straight) p.push(q); else for (let k = 0; k < 6; k++) { const t = k / 6, f = m => .5 * (2 * q[m] + (r[m] - a[m]) * t + (2 * a[m] - 5 * q[m] + 4 * r[m] - s[m]) * t * t + (3 * q[m] - a[m] - 3 * r[m] + s[m]) * t * t * t); p.push([f(0), f(1)]); } }
-    const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
-    fill(b, (x, y) => { let o = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) o = !o; return o; }, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), c, only); };
-  const line = (b, x0, y0, x1, y1, c, w = 1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) rect(b, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, w, w, c); };
-  const edge = (b, c) => { let s = b.d.slice(); const at = (x, y) => x >= 0 && y >= 0 && x < b.w && y < b.h && s[y * b.w + x] ? 1 : 0; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (at(x, y) && at(x - 1, y) + at(x + 1, y) + at(x, y - 1) + at(x, y + 1) < 2) b.d[y * b.w + x] = 0; /* no loose points */ s = b.d.slice(); for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (!at(x, y) && (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1))) b.d[y * b.w + x] = c; return b; };
-  const put = (b, s, x, y, flip) => { x = Math.round(x); y = Math.round(y); for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const c = s.d[j * s.w + (flip ? s.w - 1 - i : i)]; if (c) dot(b, x + i, y + j, c); } };
-  const sprite = (b, x, y, rows, c) => rows.forEach((r, j) => [...r].forEach((k, i) => { if (k !== ".") dot(b, x + i, y + j, typeof c === "object" ? c[k] : c); }));
 
-  /* ---- the dog: a blue merle Australian Shepherd. Every patch and tuft is placed by hand: no noise ---- */
-  const LINE = col("#1d1a2e"), WHITE = col("#fff8ec"), CREAMY = col("#e6d9dc"), SHADE = col("#b9adc4"), TAN = col("#cc7a3e"), TAN2 = col("#9c522d"), PINK = col("#f4818c"), PINK2 = col("#cf5a6c"), MOUTH = col("#5a2438"), RED = col("#ef6f5e"), RED2 = col("#c04a4c"), EYE = col("#8fdcf5"), BLACK = col("#16161f");
-  const FUR = ["#bcc7da", "#94a2bd", "#717e9c", "#3a3d56", "#2a2b42"].map(col); /* light, plain, shade, patch, patch in shade */
-  const flat = (b, pts, c, only = true) => blob(b, pts, c, only, true);
-  /* merle patches: torn at the edges, with a paler fringe below */
-  const TORN = [
-    ["...##.....", ".######.#.", "..########", "########..", ".####.####", "..#######.", ".###.###..", "..#...##.."],
-    ["..##....", "#######.", ".######.", "..######", ".####.#.", "...##..."],
-    [".##..", "#####", ".###.", "..##."],
-    ["..#...##....", ".####.####..", "###########.", ".####.######", "..#########.", ".#######.##.", "...######...", "..##.###....", ".....#......"]];
-  const patch = (b, k, x, y, flip) => { const p = flip ? TORN[k].map(q => [...q].reverse().join("")) : TORN[k], on = c => (i, j) => { const n = b.d[j * b.w + i]; if (n) dot(b, i, j, c); }; for (const [dx, dy, c] of [[1, 1, FUR[2]], [0, 0, FUR[3]]]) p.forEach((q, v) => [...q].forEach((h, u) => { if (h === "#") on(c)(x + u + dx, y + v + dy); })); };
-  /* outline of a part that lies on the body: soft above line y, dark below */
-  const rim = (b, y, under) => { const o = b.d.slice(); edge(b, LINE); for (let i = 0; i < o.length; i++) if (!o[i] && b.d[i]) b.d[i] = !under.d[i] ? 0 : i < y * b.w ? FUR[2] : LINE; return b; };
-  const trim = (b, y) => { b.d.fill(0, y * b.w); return b; };
-  const toes = (b, x, y) => { rect(b, x, y, 1, 2, SHADE); rect(b, x + 3, y, 1, 2, SHADE); };
+  const dot = (b, x, y, c) => {
+    x = Math.round(x);
+    y = Math.round(y);
+    if (c && x >= 0 && y >= 0 && x < b.w && y < b.h) b.d[y * b.w + x] = c;
+  };
 
-  const headSide = (mouth, lid, ear) => {
-    const b = buf(40, 34);
-    blob(b, [[7, 13], [10, 6], [17, 3], [24, 6], [28, 11], [35, 13], [37, 16], [34, 20], [27, 21], [18, 23], [9, 24]], FUR[1]);
-    flat(b, [[7, 18], [13, 17], [18, 25], [7, 27]], FUR[2]);
-    blob(b, [[17, 16], [22, 14], [27, 17], [26, 21], [19, 24], [15, 21]], TAN, true); flat(b, [[16, 21], [26, 20], [24, 24], [17, 25]], TAN2);
-    blob(b, [[20, 2], [25, 6], [29, 11], [38, 12], [38, 19], [33, 22], [28, 22], [25, 19], [25, 14], [22, 9]], WHITE, true);
-    flat(b, [[26, 19], [36, 18], [36, 23], [26, 23]], CREAMY);
-    if (mouth) sprite(b, 22, 20, [ /* the jaw drops; the tongue lies in it and hangs over the front */
-      "..kkkkkkkkkkk..",
-      "wwwmmmmmmmmm...",
-      "wwwwmpppppppp..",
-      ".wwwwwpppppqpp.",
-      "..wwwwwwwwpqpp.",
-      "....cccccwpqpp.",
-      "..........pqpp.",
-      "..........pppp.",
-      "...........pp.."], { k: LINE, w: WHITE, c: CREAMY, m: MOUTH, p: PINK, q: PINK2 });
-    else { line(b, 25, 20, 32, 20, SHADE); dot(b, 24, 19, SHADE); }
-    sprite(b, 34, 12, [".kkk", "kkhk", "kkkk", ".kk."], { k: BLACK, h: SHADE });
-    if (lid) { line(b, 21, 13, 24, 13, LINE); dot(b, 20, 12, LINE); } else sprite(b, 21, 10, ["kkk.", "kwek", "kenk", ".kk."], { k: LINE, w: WHITE, e: EYE, n: BLACK });
-    rect(b, 21, 8, 2, 1, TAN);
+  const rect = (b, x, y, w, h, c) => {
+    x = Math.round(x);
+    y = Math.round(y);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) dot(b, x + i, y + j, c);
+  };
+
+  const line = (b, x0, y0, x1, y1, c, w = 1) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+    for (let i = 0; i <= n; i++) rect(b, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, w, w, c);
+  };
+
+  // Colours every pixel between x0, y0 and x1, y1 for which inside(x, y) holds.
+  // c is a colour or a function of x, y. With `only`, just the pixels that already have a colour.
+  const fill = (b, inside, x0, y0, x1, y1, c, only) => {
+    for (let y = Math.max(0, Math.floor(y0)); y <= Math.min(b.h - 1, y1); y++) {
+      for (let x = Math.max(0, Math.floor(x0)); x <= Math.min(b.w - 1, x1); x++) {
+        const at = y * b.w + x;
+        if (only && !b.d[at] || !inside(x, y)) continue;
+        const k = typeof c === "function" ? c(x, y) : c;
+        if (k) b.d[at] = k;
+      }
+    }
+  };
+
+  const oval = (b, cx, cy, rx, ry, c, only) => {
+    const inside = (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+    fill(b, inside, cx - rx, cy - ry, cx + rx, cy + ry, c, only);
+  };
+
+  // a smooth curve from p1 (t = 0) to p2 (t = 1), with the points before and after it
+  const curve = (p0, p1, p2, p3, t) => .5 * (
+    2 * p1
+    + (p2 - p0) * t
+    + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+    + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
+
+  // a closed shape with straight sides through the given points
+  const polygon = (b, points, c, only) => {
+    const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+    const inside = (x, y) => {
+      let odd = false;
+      for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+        const [xi, yi] = points[i], [xj, yj] = points[j];
+        if (yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) odd = !odd;
+      }
+      return odd;
+    };
+    fill(b, inside, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), c, only);
+  };
+
+  // flat: straight sides, and by default only over what is already drawn. blob: the same points, rounded
+  const flat = (b, points, c, only = true) => polygon(b, points, c, only);
+  const blob = (b, points, c, only) => {
+    const round = [], n = points.length;
+    for (let i = 0; i < n; i++) {
+      const [p0, p1, p2, p3] = [-1, 0, 1, 2].map(k => points[(i + k + n) % n]);
+      for (let k = 0; k < 6; k++) round.push([0, 1].map(m => curve(p0[m], p1[m], p2[m], p3[m], k / 6)));
+    }
+    polygon(b, round, c, only);
+  };
+
+  // removes loose points, then draws an outline around what is left
+  const edge = (b, c) => {
+    let before;
+    const at = (x, y) => x >= 0 && y >= 0 && x < b.w && y < b.h && before[y * b.w + x] ? 1 : 0;
+    const beside = (x, y) => at(x - 1, y) + at(x + 1, y) + at(x, y - 1) + at(x, y + 1);
+    const change = (when, to) => {
+      before = b.d.slice();
+      for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (when(x, y)) b.d[y * b.w + x] = to;
+    };
+    change((x, y) => at(x, y) && beside(x, y) < 2, 0);
+    change((x, y) => !at(x, y) && beside(x, y), c);
+    return b;
+  };
+
+  // copies a buffer into another one
+  const put = (b, from, x, y, flip) => {
+    x = Math.round(x);
+    y = Math.round(y);
+    for (let j = 0; j < from.h; j++) {
+      for (let i = 0; i < from.w; i++) {
+        const c = from.d[j * from.w + (flip ? from.w - 1 - i : i)];
+        if (c) dot(b, x + i, y + j, c);
+      }
+    }
+  };
+
+  // a drawing in rows of letters: c gives each letter its colour, or is one colour for all. A dot is empty
+  const sprite = (b, x, y, rows, c) => rows.forEach((row, j) => [...row].forEach((letter, i) => {
+    if (letter !== ".") dot(b, x + i, y + j, typeof c === "object" ? c[letter] : c);
+  }));
+
+  const mirrored = rows => rows.map(row => [...row].reverse().join(""));
+
+  // a run of colours, blended with a fixed pattern of dots
+  const BAYER = [
+    0, 8, 2, 10,
+    12, 4, 14, 6,
+    3, 11, 1, 9,
+    15, 7, 13, 5,
+  ];
+  const mixed = (x, y) => (BAYER[y % 4 * 4 + x % 4] + .5) / 16;
+  const shadeOf = (colours, q, x, y) => {
+    const n = colours.length - 1, i = Math.min(n, Math.floor(q * n));
+    return colours[q * n - i > mixed(x, y) ? Math.min(n, i + 1) : i];
+  };
+  //#endregion
+
+  //#region Colours that more than one drawing uses
+
+  const WHITE = col("#fff8ec"), CREAM = col("#fbe7b8"), GOLD = col("#ffce7a"), PEACH = col("#f4b896");
+  const RED = col("#ef6f5e"), RED2 = col("#c04a4c");
+  const NIGHT = col("#241c35"), PLUM = col("#47335a"), SCREEN = col("#1a1428");
+  const WOOD = col("#a8643f"), WOOD2 = col("#7a4434"), WOOD3 = col("#c98552");
+
+  // the dog: grey fur (light, plain, shade, patch, patch in shade), white fur, copper, and the rest
+  const FUR = cols("#bcc7da", "#94a2bd", "#717e9c", "#3a3d56", "#2a2b42");
+  const CREAMY = col("#e6d9dc"), SHADE = col("#b9adc4");
+  const TAN = col("#cc7a3e"), TAN2 = col("#9c522d"), TAN3 = col("#dd9a5c");
+  const EYE = col("#8fdcf5"), SKIN = col("#eeb4b0"), BLACK = col("#16161f");
+  const LINE = col("#1d1a2e"); // the outline, which `soften` replaces
+  const INK = col("#1d1a2f"); // eye and mouth: these stay dark
+  //#endregion
+
+  //#region Dog: a blue merle Australian Shepherd. Every patch and tuft has its own place: no random noise
+
+  // The merle coat, from column 7 and row 18 of the body: light (1), half-tone (3), dark (4) or darkest (5).
+  // It lies on grey only. A torn saddle comes down from the ear and runs along the back to the hip.
+  const COAT = [
+    ".....................44.3....",
+    "....................444.43...",
+    "..................4.4454.3...",
+    ".................44.454.43...",
+    "...............3444544.43....",
+    "...............3.44544.43....",
+    ".............44.445.443.3....",
+    "............3444.45.444.3....",
+    "............4444.44.4443.....",
+    "...........3.444.4454.43.....",
+    "...........44434.4454.3......",
+    ".........34444.34.444.3......",
+    "..........4.443.3.4443.......",
+    "........3444.43..444.3.......",
+    "........444.344.3.44.3.......",
+    ".......344.3.44.3.4.3........",
+    "........44.3.344...43........",
+    "......344.33..34.......3.34..",
+    ".......4.344.3.......3.344...",
+    ".......3344.3.........34454.3",
+    "......344.43........3.44443..",
+    "......4..443........34444.3..",
+    ".....1.3.44.3......3.34443...",
+    ".....1.344.3.......3.44.3....",
+    ".....1.44.3.........34.3.....",
+    "....1..4433......33..........",
+    "....1.344.3..................",
+    ".....3444.43.................",
+    "....344544.3...3.............",
+    "..3444454.43.34..............",
+    ".3.34445443.344.3............",
+    "..34454444.3.43..............",
+    "..344.4544.3.3...............",
+    "..3.444.443........34........",
+    "...3344.43........3443.......",
+    "....34.43.3.......344........",
+    "..1.3.4.3.........3..........",
+    ".1.1...3.....................",
+    "..1.......34.................",
+    "1..1....344..................",
+    "..1.....34.3.................",
+    "1..1.....3...................",
+    "..1..........................",
+    "1.1..........................",
+  ];
+  const merle = b => {
+    const grey = new Set(FUR.slice(0, 3));
+    COAT.forEach((row, j) => [...row].forEach((k, i) => {
+      if (k !== "." && grey.has(b.d[(18 + j) * b.w + 7 + i])) dot(b, 7 + i, 18 + j, FUR[k - 1]);
+    }));
+  };
+
+  // the outline of a part that lies on the body: soft above line y, dark below
+  const rim = (b, y, under) => {
+    const before = b.d.slice();
     edge(b, LINE);
-    const e = buf(40, 34), u = ear ? -2 : 0; flat(e, [[9, 6 + u], [13, 1 + u], [18, 4 + u], [20, 9 + u * 2], [18, 15 + u * 2], [15, 18 + u * 2], [12, 13 + u], [9, 10 + u]], FUR[3], false); flat(e, [[8, 7 + u], [11, 7 + u], [15, 18 + u * 2], [8, 14]], FUR[4]); flat(e, [[12, 4 + u], [16, 4 + u], [17, 7 + u], [15, 8 + u]], FUR[2]); edge(e, LINE); put(b, e, 0, 0);
-    return b; };
+    b.d.forEach((c, i) => {
+      if (before[i] || !c) return;
+      b.d[i] = !under.d[i] ? 0 : i < y * b.w ? FUR[2] : LINE;
+    });
+    return b;
+  };
 
-  /* sitting, looking right, without head and tail */
+  const toes = (b, x, y) => {
+    rect(b, x, y, 1, 2, SHADE);
+    rect(b, x + 3, y, 1, 2, SHADE);
+  };
+
+  // ---- head: a long straight snout, a clear break upwards before the eye, a flat skull, a high folded ear.
+  // ---- Measured from photos, drawn looking left. lid: eye shut, ear: ear lifted
+  const HEAD_COLOURS = {
+    1: FUR[0], 2: FUR[1], 3: FUR[2], 4: FUR[3], 5: FUR[4],
+    w: WHITE, c: CREAMY, s: SHADE,
+    t: TAN, d: TAN2, y: TAN3,
+    k: INK, b: BLACK, n: SKIN, e: EYE,
+  };
+  const headSide = (lid, ear) => {
+    const b = buf(42, 34), lay = (x, y, rows) => sprite(b, x, y, rows, HEAD_COLOURS);
+
+    // the whole head in grey
+    flat(b, [
+      [2, 12], [5, 11.6], [10, 10.8], [14.6, 9.8], [16.6, 7.8], [19, 6.4], [22, 5.4], [26, 4.8], [31, 6],
+      [35, 10], [37, 14], [37.6, 17], [38.4, 21], [38, 26], [36, 30], [34, 32], [32, 31], [30, 33], [28, 31],
+      [26, 32], [24, 33], [20.5, 33], [20, 28], [18.4, 25.4], [16, 24], [10, 22.4], [4.6, 21], [3, 17.5],
+    ], FUR[1], false);
+
+    // blaze and muzzle
+    flat(b, [
+      [1, 11], [10, 10], [14.4, 9], [16.4, 7], [18.6, 5], [22, 4], [26, 4], [25, 5.8], [22, 6.8], [19, 8.4],
+      [16.6, 10], [15, 12.4], [13, 14], [11, 16], [9, 17.6], [8, 23], [1, 21],
+    ], WHITE);
+
+    // throat
+    flat(b, [[15, 22], [20, 23.6], [24, 26], [27, 26], [29, 27.5], [29, 33], [18, 33]], WHITE);
+    flat(b, [[17, 23], [22, 24], [26, 28], [22, 27], [18, 25]], CREAMY);
+
+    // copper on cheek and jaw, torn towards the grey
+    flat(b, [
+      [11, 16.4], [14, 15.4], [17, 16], [19, 15.6], [20, 17], [22, 17.4], [22, 19], [24, 20.4], [23.6, 22],
+      [26, 24], [25, 25], [26, 27.5], [23, 26.4], [20, 24], [15, 23.4], [13, 22], [10, 20.6], [10, 18],
+    ], TAN);
+    lay(11, 16, [
+      "...yy..y..",
+      "..yyyyy.y.",
+      ".yy.yy.yy.",
+      "y..yy..y..",
+      "......y...",
+    ]);
+    flat(b, [[19, 22.4], [22, 22.4], [25, 25], [26, 28], [22, 26]], TAN2);
+    lay(16, 8, [ // the spot above the eye
+      "..y",
+      ".yt",
+      "...",
+    ]);
+
+    // merle on the skull: dashes that follow the fur
+    lay(19, 6, [
+      "....33.",
+      "...31..",
+      "..344..",
+      ".1.443.",
+      ".22.44.",
+      "..3.24.",
+      "..43.3.",
+      ".344...",
+      "..33.3.",
+      ".....44",
+      "...3.34",
+      "......3",
+    ]);
+
+    if (lid) {
+      lay(16, 11, [
+        "..333.",
+        ".kkkkk",
+        "..333.",
+      ]);
+    } else {
+      lay(16, 10, [
+        "..kkk",
+        ".kebwk",
+        ".keeek",
+        "..kkk.",
+        "...33.",
+      ]);
+    }
+
+    // nose, specks on the muzzle, and a mouth that stays shut
+    lay(1, 12, [
+      ".bbbb",
+      "bbsbb",
+      "bkbbn",
+      "bbbnn",
+      ".bnnn",
+      "..nnw",
+    ]);
+    lay(7, 17, [
+      "s.s",
+      ".s.",
+      "s..",
+    ]);
+    line(b, 4, 19, 10, 20, SHADE);
+    line(b, 11, 20, 14, 21, INK);
+    line(b, 15, 21, 18, 21, INK);
+
+    // mane below the ear
+    lay(23, 18, [
+      "...3..3........",
+      "..34.33...33.1.",
+      "..3443.3.332.11",
+      "..3343..3322112",
+      "...443.332.4132",
+      "...4433322.4422",
+      "...344.3323.442",
+      "..3443.33214443",
+      "...4433.1.4443.",
+      "....443.21444..",
+      ".....4.2244.4..",
+      ".....3.24443...",
+      ".......444.4...",
+    ]);
+
+    // the ear: when it lifts (u), its tip goes up twice as far
+    const e = buf(42, 34), u = ear ? 1 : 0, u2 = 2 * u;
+    flat(e, [
+      [24, 8.4 - u], [25, 5.4 - u], [26.4, 3.4 - u], [28, 3.6 - u], [30, 5 - u], [31.6, 5 - u], [33, 7 - u],
+      [34.6, 8.4 - u], [35.4, 11 - u], [37, 13 - u], [36.6, 15.4 - u2], [35.6, 18.4 - u2], [34, 18 - u2],
+      [32.4, 22 - u2], [31, 19.8 - u2], [29.6, 20.4 - u2], [29, 16.8 - u2], [27, 15 - u], [27, 11.6 - u],
+      [25, 10.4 - u],
+    ], FUR[3], false);
+    flat(e, [
+      [23, 7 - u], [26, 7 - u], [28, 11 - u], [31, 15 - u], [32, 22], [29, 20], [26, 13],
+    ], FUR[4]);
+    sprite(e, 28, 7 - u, [
+      "..3....",
+      ".33....",
+      "..33...",
+      "...3...",
+      "...3..3",
+      "......3",
+      ".......",
+      "....3..",
+      "....3..",
+    ], HEAD_COLOURS);
+    put(b, rim(e, 0, b), 0, 0);
+    return b;
+  };
+
+  // ---- body: sitting and looking right, without head and tail.
+  // ---- The page shows the dog mirrored, so that we see its left side
   const bodySit = () => {
-    const b = buf(64, 66);
-    flat(b, [[37, 44], [43, 44], [43, 58], [46, 60], [46, 62], [37, 62]], TAN2, false); flat(b, [[37, 56], [47, 56], [47, 63], [37, 63]], SHADE); /* far leg */
-    blob(b, [[29, 9], [40, 9], [45, 20], [47, 31], [45, 45], [35, 57], [20, 62], [12, 60], [10, 51], [15, 37], [21, 24]], FUR[1], false);
-    flat(b, [[27, 8], [31, 8], [25, 22], [19, 35], [14, 48], [10, 55], [7, 49], [13, 34], [20, 20]], FUR[0]); /* light on the back */
-    flat(b, [[30, 40], [40, 38], [40, 62], [28, 62]], FUR[2]);
-    patch(b, 3, 23, 9); patch(b, 0, 13, 27, true); patch(b, 1, 28, 33, true); patch(b, 2, 24, 26); patch(b, 2, 33, 41);
-    /* chest: a white ruff with pointed locks over the coat */
-    flat(b, [[34, 7], [60, 7], [60, 47], [44, 50], [40, 46], [41, 42], [37, 43], [38, 37], [34, 37], [36, 30], [31, 30], [34, 23], [30, 22], [33, 15]], WHITE);
-    for (const [x, y] of [[36, 24], [41, 28], [38, 33], [44, 35], [41, 39]]) sprite(b, x, y, ["#..", "#..", ".#.", ".##"], CREAMY);
-    flat(b, [[33, 9], [48, 9], [47, 13], [38, 15], [32, 14]], CREAMY); /* shadow of the head */
-    /* near leg */
-    const f = buf(64, 66); flat(f, [[38, 42], [47, 41], [46, 50], [45, 56], [48, 58], [49, 62], [39, 62], [40, 55], [39, 48]], WHITE, false); flat(f, [[38, 47], [41, 49], [42, 46], [44, 49], [47, 45], [47, 54], [44, 56], [42, 53], [40, 56], [38, 53]], TAN); flat(f, [[38, 45], [41, 50], [41, 55], [38, 57]], TAN2); toes(f, 43, 60); put(b, f, 0, 0); line(b, 38, 50, 38, 61, LINE); 
-    /* thigh and hind foot */
-    const h = buf(64, 66); blob(h, [[12, 49], [15, 42], [21, 39], [28, 41], [32, 47], [31, 54], [26, 60], [15, 61], [11, 57]], FUR[1]); flat(h, [[13, 44], [16, 40], [23, 38], [27, 40], [19, 43], [13, 51]], FUR[0]); flat(h, [[8, 54], [20, 57], [32, 51], [32, 62], [8, 62]], FUR[2]); patch(h, 3, 19, 37, true); patch(h, 1, 9, 48); patch(h, 2, 27, 50);
-    flat(h, [[17, 57], [28, 55], [35, 57], [37, 60], [36, 62], [17, 62]], WHITE, false); flat(h, [[16, 56], [26, 55], [24, 58], [27, 60], [24, 63], [16, 63]], TAN); flat(h, [[16, 60], [26, 60], [24, 63], [16, 63]], TAN2); toes(h, 30, 60); put(b, rim(h, 47, b), 0, 0);
-    /* a few locks on the outline */
-    for (const p of [[[46, 22], [50, 28], [46, 29]], [[47, 31], [50, 37], [45, 37]], [[46, 39], [47, 45], [44, 43]]]) flat(b, p, WHITE, false);
-    for (const p of [[[24, 13], [19, 22], [25, 21]], [[20, 22], [15, 31], [21, 30]], [[15, 33], [10, 41], [17, 39]], [[11, 43], [7, 51], [13, 50]]]) flat(b, p, FUR[0], false);
-    return edge(trim(b, 62), LINE); };
+    const b = buf(70, 74);
 
-  /* a plume that swings from its root at x, y */
-  const tailAt = (b, x, y, lift, len = 18) => { const t = buf(b.w, b.h), at = q => [x - q * len, y - lift * q ** 1.7], r = q => 2.2 + Math.sin(Math.min(1, q * 1.08) * Math.PI) * 2.8, run = (a, z, f) => { for (let q = a; q <= z; q += .03) f(q, ...at(q)); };
-    run(0, 1, (q, i, j) => oval(t, i, j, r(q), r(q), FUR[1])); run(0, 1, (q, i, j) => oval(t, i, j + r(q) * .75, r(q), r(q) * .5, FUR[2], true)); run(.16, .36, (q, i, j) => oval(t, i, j - 1, r(q) * .7, r(q) * .7, FUR[3], true));
-    run(.62, 1, (q, i, j) => oval(t, i, j, r(q) + 1.2, r(q) + 1.2, WHITE, true)); run(.7, 1, (q, i, j) => oval(t, i, j + r(q) * .8, r(q), r(q) * .45, CREAMY, true)); edge(t, LINE); put(b, t, 0, 0); };
+    // the far front leg, in shade
+    flat(b, [
+      [44, 42], [49.6, 42], [49.4, 50], [48.6, 57], [49, 62.6], [51, 65], [52.8, 68], [52.8, 70], [44, 70],
+    ], CREAMY, false);
+    flat(b, [
+      [42, 60], [45, 57], [46.6, 61], [47.8, 56.4], [48.6, 59.4], [51, 58], [51, 62], [48.8, 65],
+      [47.6, 62.4], [44, 65],
+    ], TAN2);
 
-  /* the whole sitting dog in a 90 x 74 box; feet at y = 70 */
+    // the trunk: the chest pushes forward and falls back to the legs, the back is one curve to a round rump
+    blob(b, [
+      [29, 9], [40, 9], [48, 18], [53, 27], [51, 35], [47, 42], [42, 49], [36, 55], [30, 66], [12, 68],
+      [6, 62], [5.6, 55], [8, 47], [13, 39], [18.6, 31], [22.6, 23], [24.6, 15],
+    ], FUR[1], false);
+
+    // light on the back, in one run down to the rump
+    const LIGHT = [
+      [24, 8], [31, 8], [28, 18], [24.6, 28], [19, 37], [14.4, 46], [11, 53], [11.4, 55.6], [8.4, 57],
+      [8.6, 60], [6.4, 62], [5, 66], [2, 66], [2, 45], [14, 30], [21, 18],
+    ];
+    flat(b, LIGHT, FUR[0]);
+
+    // the near front leg: shoulder and elbow, white paw ahead of the elbow, copper in between
+    const leg = buf(70, 74);
+    blob(leg, [
+      [36, 38], [42, 34], [47.4, 39], [47.6, 46], [46, 53], [45.4, 61], [46.4, 67], [43.8, 67], [40.6, 62],
+      [38.4, 57], [35.4, 52], [34, 45],
+    ], FUR[1]);
+    flat(leg, [[33, 45], [36.8, 50], [40, 55], [42, 62], [43, 70], [32, 70]], FUR[2]);
+    flat(leg, [
+      [39, 61], [45.6, 61], [47.4, 64.6], [49.6, 67.4], [49.6, 70], [42.6, 70], [41, 66],
+    ], WHITE, false);
+    flat(leg, [
+      [36, 61], [38, 55], [39.8, 59], [41.6, 53.4], [43, 58], [44.8, 54.6], [47, 59], [47, 62], [45.2, 65.4],
+      [43.8, 62.4], [42.4, 65.8], [41, 63], [39, 65],
+    ], TAN);
+    flat(leg, [[36, 61], [38, 55], [39.8, 60], [41, 63.4], [39, 66]], TAN2);
+    toes(leg, 45, 68);
+    put(b, rim(leg, 56, b), 0, 0);
+
+    // the chest: a white ruff that hangs over the legs in points, with a few tufts and the head's shadow
+    flat(b, [
+      [32, 7], [64, 7], [64, 44], [49.6, 51], [48, 45.4], [45.4, 50], [43.6, 43], [40.6, 46], [40, 39],
+      [36.4, 40.6], [37, 34], [32.4, 35], [34, 28.6], [30.6, 29], [32.6, 22], [32, 16],
+    ], WHITE);
+    for (const [x, y] of [[37, 26], [43, 30], [48, 25], [40, 35], [47, 35], [44, 41]]) {
+      sprite(b, x, y, [
+        "#..",
+        "#..",
+        ".#.",
+        ".##",
+      ], CREAMY);
+    }
+    flat(b, [[33, 9], [50, 9], [49, 13], [38, 15], [32, 14]], CREAMY);
+
+    // The thigh meets the elbow, and the toes of the hind foot stand under it. The narrow wedge that stays
+    // open before them shows that the dog sits
+    const thigh = buf(70, 74);
+    blob(thigh, [
+      [5.6, 56], [9, 48], [16, 45], [25, 44], [31, 49], [36, 55.4], [33.6, 60], [30, 65], [14, 69], [7.6, 66],
+      [5.8, 61],
+    ], FUR[1]);
+    flat(thigh, [
+      [5, 63], [16, 65.6], [25, 64], [29, 60.4], [30, 62], [33, 57.6], [37, 57], [37, 70], [5, 70],
+    ], FUR[2]);
+    flat(thigh, [[11, 66], [22, 64], [24, 70], [11, 70]], FUR[2], false);
+    flat(thigh, [[23, 64.6], [26.6, 63], [31.4, 64.4], [34.4, 67.4], [34.4, 70], [23, 70]], WHITE, false);
+    sprite(thigh, 10, 63, [ // the copper runs out in a point towards the back
+      "..............tt..",
+      "............tttt..",
+      ".........t.tttttt.",
+      "........tttttttttt",
+      ".....t.ttttttttt..",
+      "....ttttddddddddtt",
+      "..dddddddddddddd..",
+    ], HEAD_COLOURS);
+    toes(thigh, 29, 68);
+    put(b, thigh, 0, 0);
+
+    // only the fold at the knee gets a line, slanted and frayed
+    flat(b, [
+      [37, 57], [36, 52.6], [33, 48.6], [28.4, 44], [30.4, 48.4], [27.6, 47.6], [31.6, 52], [29, 52],
+      [33, 55.6], [31.4, 56.4], [34, 58.4],
+    ], FUR[2]);
+    flat(b, LIGHT, FUR[0]);
+
+    // a few locks on the outline: white on the chest, grey on the back
+    flat(b, [[49, 17], [54.6, 25], [50, 27]], WHITE, false);
+    flat(b, [[51, 26], [54.6, 33], [49, 36]], WHITE, false);
+    flat(b, [[49, 35], [51, 41], [46, 42]], WHITE, false);
+    flat(b, [[24.6, 13], [20.8, 21], [25, 21.6]], FUR[0], false);
+    flat(b, [[22, 24], [16.2, 32.6], [21, 32.4]], FUR[0], false);
+    flat(b, [[15, 35], [9.6, 43], [15, 43]], FUR[0], false);
+    flat(b, [[8, 47], [4, 54], [9, 54]], FUR[0], false);
+
+    merle(b);
+    b.d.fill(0, 70 * b.w); // nothing below the feet
+    return edge(b, LINE);
+  };
+
+  // ---- tail: a plume with a light curl, locks along its lower edge, and a white tip that runs into the grey
+  // ---- in points. Drawn from its root at x, y: backwards and upwards. A wag bends the whole drawing
+  const tailAt = (b, x, y, wag) => {
+    const t = buf(b.w, b.h);
+    const bend = ([u, v]) => {
+      const a = (wag * .34 - .04) * Math.min(1, Math.max(0, u / 16));
+      return [x - (u * Math.cos(a) - v * Math.sin(a)), y - (u * Math.sin(a) + v * Math.cos(a))];
+    };
+    const part = (points, c, only) => flat(t, points.map(bend), c, only);
+
+    part([ // the whole plume
+      [0, 5], [5, 4], [10, 4], [13.6, 5.6], [16.2, 8.8], [17.8, 12.6], [20, 18], [21.6, 13.4], [22.8, 9],
+      [21.6, 8.4], [23, 4.4], [20.6, 4], [20.4, -.2], [17.6, 0], [15.4, -3.6], [12.2, -2.8], [9.4, -5.4],
+      [5, -4.4], [0, -3],
+    ], FUR[1], false);
+    part([ // shade below
+      [0, -.8], [8, -1], [13, .6], [17, 3.6], [20, 8], [25, 9], [25, -8], [0, -8],
+    ], FUR[2]);
+    part([ // light, then the dark top
+      [5, 5], [6, 1.6], [10, 1.8], [13.6, 3.6], [16, 7], [13, 8],
+    ], FUR[0]);
+    part([
+      [4, 5], [4, 1.4], [7, 2.6], [9, 1.4], [10.4, 3], [13.4, 3.4], [15, 5.4], [12, 6],
+    ], FUR[3]);
+    part([ // the white tip and its shade
+      [15, 13], [16.8, 9.4], [13.4, 5.2], [18, 8], [15, 1.6], [19.6, 6.4], [18, .4], [21.4, 4.6], [26, 4],
+      [26, 20], [15, 20],
+    ], WHITE);
+    part([
+      [19.6, 3], [20, 8], [19.4, 10], [20.2, 13], [19.4, 17], [25, 17], [25, 2],
+    ], CREAMY);
+    edge(t, LINE);
+    put(b, t, 0, 0);
+  };
+
+  // the head grows out of the body: it gets an outline only where it stands before the sky
+  const join = (b, head, x, y) => {
+    const h = buf(b.w, b.h);
+    put(h, head, x, y, true);
+    const before = h.d.slice();
+    edge(h, LINE);
+    h.d = h.d.map((c, i) => c && !before[i] && b.d[i] ? 0 : c);
+    put(b, h, 0, 0);
+  };
+
+  // ---- the whole sitting dog in a box of 90 x 82, with its feet at y = 78
   const BODY = bodySit();
-  const sitting = ({ wag = 0, mouth = 1, lid = 0, ear = 0, nod = 0 } = {}) => { const b = buf(90, 74); tailAt(b, 31, 65, 6 + wag * 7); put(b, BODY, 18, 8); put(b, headSide(mouth, lid, ear), 41, 0 + nod); return b; };
+  const sitting = ({ wag, lid, ear, nod }) => {
+    const b = buf(90, 82);
+    tailAt(b, 28, 71, wag);
+    put(b, BODY, 18, 8);
+    join(b, headSide(lid, ear), 41, nod);
+    return b;
+  };
 
-  /* ---- the big picture: a still part, painted once per size, and a moving part ---- */
-  const DUSK = ["#3a2740", "#5b3b4e", "#8a5560", "#b8736a", "#dd9376", "#eda184"].map(col), BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  const NIGHT = col("#241c35"), PLUM = col("#47335a"), DEEP = col("#3a2740"), DARK = col("#2d1f33"), CREAM = col("#fbe7b8"), GOLD = col("#ffce7a"), PEACH = col("#f4b896"), WOOD = col("#a8643f"), WOOD2 = col("#7a4434"), WOOD3 = col("#c98552"), LEAF = col("#5f7a5a");
-  /* a run of colours, blended with a fixed pattern of dots */
-  const mixed = (x, y) => (BAYER[y % 4 * 4 + x % 4] + .5) / 16, shadeOf = (c, q, x, y) => { const n = c.length - 1, i = Math.min(n, Math.floor(q * n)); return c[q * n - i > mixed(x, y) ? Math.min(n, i + 1) : i]; };
-  const sky = (b, c) => { for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) dot(b, x, y, shadeOf(c, y / b.h, x, y)); };
-  /* what the dog does by itself: blinks, wags in bursts, now and then lifts an ear */
-  const life = t => ({ wag: t % 7 < 3 ? Math.round((Math.sin(t * 13) + 1) * 2) / 4 : 0, lid: t % 4.3 < .16 || t % 11.1 < .16 ? 1 : 0, ear: t % 9 > 8.5 ? 1 : 0, nod: Math.sin(t * 1.5) > .3 ? 1 : 0 });
-  const memo = f => { const m = {}; return o => m[JSON.stringify(o)] ||= f(o); }, sit = memo(sitting);
+  // what the dog does by itself: wags in bursts, blinks, now and then lifts an ear, nods
+  const life = t => ({
+    wag: t % 7 < 3 ? Math.round((Math.sin(t * 13) + 1) * 2) / 4 : 0,
+    lid: t % 4.3 < .16 || t % 11.1 < .16 ? 1 : 0,
+    ear: t % 9 > 8.5 ? 1 : 0,
+    nod: Math.sin(t * 1.5) > .3 ? 1 : 0,
+  });
 
-  /* where things stand, the same for both pictures: the hill, the dog and the moon or sun */
+  // ---- the dog in the light of each season
+
+  // Nothing else in the picture has a black outline, so the dog's takes a darker shade of the fur it borders.
+  // Each kind of fur has its shade in the same place in both lists
+  const KINDS = [
+    [WHITE, CREAMY, SHADE], FUR.slice(0, 3), FUR.slice(3), [TAN, TAN2, TAN3], [SKIN], [BLACK, INK],
+  ];
+  const DUSK_EDGE = cols("#7d5f7c", "#433c60", "#211a33", "#5c2a26", "#7d4a5c", "#1d1a2e");
+  const SPRING_EDGE = cols("#8a7f9e", "#47536f", "#22243a", "#74401f", "#a06068", "#1d1a2e");
+
+  const KIND = new Map(KINDS.flatMap((list, kind) => list.map(c => [c, kind])));
+  const soften = (b, shades) => {
+    const before = b.d.slice();
+    before.forEach((c, i) => {
+      if (c !== LINE) return;
+      // which fur does this point of the outline touch most? Straight neighbours count three times
+      const count = shades.map(() => 0);
+      for (let v = -1; v < 2; v++) {
+        for (let u = -1; u < 2; u++) {
+          const kind = KIND.get(before[i + v * b.w + u]);
+          if (kind >= 0) count[kind] += u && v ? 1 : 3;
+        }
+      }
+      const most = Math.max(...count);
+      if (most) b.d[i] = shades[count.lastIndexOf(most)];
+    });
+    return b;
+  };
+
+  // evening light: white towards lilac (cream would fade into the moon), grey towards violet, deeper copper.
+  // Eye, nose and outline stay
+  const EVENING = new Map([
+    [WHITE, col("#f0e0e6")],
+    [CREAMY, col("#d3bfcf")],
+    [SHADE, col("#a290b4")],
+    [FUR[0], col("#b2b0cf")],
+    [FUR[1], col("#8b8eb1")],
+    [FUR[2], col("#6b6b8e")],
+    [FUR[3], col("#3a3452")],
+    [FUR[4], col("#2b253e")],
+    [TAN, col("#bd6539")],
+    [TAN2, col("#8c4330")],
+    [TAN3, col("#cd8150")],
+    [SKIN, col("#dc9ea4")],
+  ]);
+
+  // every pose is drawn once and then kept
+  const memo = draw => {
+    const kept = {};
+    return pose => kept[JSON.stringify(pose)] ||= draw(pose);
+  };
+  const sitInSpring = memo(pose => soften(sitting(pose), SPRING_EDGE));
+  const sitAtDusk = memo(pose => {
+    const b = soften(sitting(pose), DUSK_EDGE);
+    b.d = b.d.map(c => EVENING.get(c) || c);
+    return b;
+  });
+  //#endregion
+
+  //#region Scene: where things stand, the same in both seasons
+
+  // `lay` works it all out for a picture of W x H:
+  // dx: middle of the dog, top: the hill under it, ground(x): height of the near hill,
+  // hill(x) and far(x): the hills behind it, mx, my and r: middle and radius of the moon or sun
+  const isWide = W => W > 170;
   const place = {
-    lay(W, H) { const wide = W > 170; this.dx = Math.round(W * (wide ? .72 : .6)); this.top = Math.round(H * .845); this.ground = x => this.top + (1 - Math.exp(-(((x - this.dx) / (wide ? 74 : 62)) ** 2))) * H * .1; this.r = wide ? 41.4 : 36.4; this.mx = this.dx - 6; this.my = this.top - 47; } };
+    lay(W, H) {
+      const wide = isWide(W);
+      this.dx = Math.round(Math.min(W * (wide ? .72 : .6), W - 48)); // 48: room for the tail
+      this.top = Math.round(H * .845);
+      this.ground = x => {
+        const q = (x - this.dx) / (wide ? 74 : 62);
+        return this.top + (1 - Math.exp(-(q ** 2))) * H * .1;
+      };
+      this.hill = x => H * .81 + Math.sin(x * .045 + 4) * 4;
+      this.far = x => H * .74 + Math.sin(x * .028 + 1) * 7 + Math.sin(x * .07) * 2;
+      this.r = wide ? 41.4 : 36.4;
+      this.mx = this.dx - 6;
+      this.my = this.top - 51;
+    },
+  };
+
+  const sky = (b, colours) => {
+    for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) dot(b, x, y, shadeOf(colours, y / b.h, x, y));
+  };
+
+  // a hill: one colour from height(x) down to the lower edge
+  const hills = (b, height, c) => {
+    for (let x = 0; x < b.w; x++) rect(b, x, height(x), 1, b.h, c);
+  };
+  //#endregion
+
+  //#region Plants: one drawing for both seasons, in two sets of colours, so that everything keeps its spot
+
+  // ---- what each season brings. The light comes from the right, where moon and sun stand
+  // crown   of the large tree, from light to dark
+  // wood    its trunk, and the lit side of that
+  // far     draws a tree on the far hill; one in four stands out
+  // air     what drifts through the air: two pixels
+  // near    one of them close by, flat and on its side, in the colours of hue
+  // grass   tip, blade and foot
+  // flower  stands at x, y, is h high and sways s to the side
+
+  const GRASS = col("#63a653"), GRASS2 = col("#4d8f4a"), FRESH = col("#93cb6c");
+  const LEAFY = cols("#7db870", "#68a363", "#9acd83"), PINK = cols("#f6b0c0", "#e58aa4", "#fcd3da");
+
+  const SPRING = {
+    crown: cols("#fff0f0", "#fcd3da", "#f6b0c0", "#e58aa4", "#c96a8a"),
+    wood: cols("#6d4650", "#8d6063"),
+    far: (b, x, y, r, i) => roundTree(b, x, y, r, i % 4 === 2 ? PINK : LEAFY),
+    air: cols("#f6b0c0", "#fcd3da"),
+    near: [
+      [
+        ".hl.",
+        "hllp",
+        ".pp.",
+      ], [
+        ".h",
+        "hl",
+        "lp",
+        "p.",
+      ],
+    ],
+    hue: { h: col("#fcd3da"), l: col("#f6b0c0"), p: col("#e58aa4") },
+    grass: [FRESH, GRASS, GRASS2],
+    flower(b, x, y, h, s) { // a tulip
+      line(b, x, y, x + s, y - h - 1, GRASS2);
+      sprite(b, x + s - 1, y - h - 4, [
+        "r.r",
+        "rrr",
+        "ddr",
+      ], { r: RED, d: RED2 });
+    },
+  };
+
+  const AUTUMN = {
+    crown: cols("#dd8a52", "#bd6a48", "#9a5048", "#7a4049", "#56304a"),
+    wood: cols("#33233f", "#54374c"),
+    far: (b, x, y, r, i) => bareTree(b, x, y, r, i, i % 4 === 2),
+    air: cols("#8a2f38", "#ffbe6b"),
+    near: [
+      [
+        "..hl.",
+        "shllp",
+        "..pp.",
+      ], [
+        ".s",
+        ".h",
+        "hl",
+        "lp",
+        ".p",
+      ],
+    ],
+    hue: { h: col("#ffb35c"), l: col("#d9743a"), p: col("#93363a"), s: col("#56304a") },
+    grass: [PLUM, NIGHT, NIGHT],
+    flower(b, x, y) { // a toadstool
+      sprite(b, x - 1, y - 3, [
+        ".rr.",
+        "rprr",
+        ".ss.",
+        ".ss.",
+      ], { r: RED, p: PEACH, s: col("#c9a08c") });
+    },
+  };
+
+  // ---- trees on the far hill. x, y: foot of the trunk, r: size
+
+  const roundTree = (b, x, y, r, [plain, shade, light]) => {
+    const lobes = (list, c) => {
+      for (const [u, v, k] of list) oval(b, x + u * r, y + v * r, k * r, k * r, c);
+    };
+    rect(b, x, y - r, 1, r + 2, col("#8d6063"));
+    lobes([[-.55, -1.3, .75], [.6, -1.35, .7], [0, -2, .85]], shade);
+    lobes([[-.5, -1.5, .45], [.65, -1.5, .5], [.1, -2.15, .6]], plain);
+    oval(b, x + r * .3, y - r * 2.35, r * .3, r * .25, light);
+  };
+
+  // The same trees in autumn, about as high and wide: small, medium and large.
+  // #: wood, t: twig, l: one of the last leaves
+  const BARE = [
+    [
+      "....t....",
+      ".t..#..l.",
+      ".t..#..t.",
+      "..#.#.#..",
+      "l.#.##..t",
+      ".#.##..#.",
+      "..#.#.#..",
+      "...###...",
+      "....#....",
+      "....#....",
+      "....#....",
+      "....#....",
+    ], [
+      ".....t.....",
+      ".t...#..t..",
+      ".t..#...t.l",
+      "..#.#..#..t",
+      "l.#..#.#.#.",
+      ".t.#.#.##..",
+      "..##.##....",
+      "...#.#...t.",
+      "....##..#..",
+      ".....###...",
+      ".....##....",
+      ".....#.....",
+      ".....#.....",
+      ".....#.....",
+      ".....#.....",
+    ], [
+      "......t......",
+      "..t...#..l...",
+      "..t...#..t...",
+      "l..#..#.#...t",
+      ".t.#..##...t.",
+      "..##..#...#..",
+      "...#..#.#.#..",
+      "...##.#.##...",
+      ".t..#.#.#...l",
+      "..#.###.....t",
+      "...#.##....#.",
+      "....###...#..",
+      "......#.##...",
+      "......##.....",
+      "......#......",
+      "......#......",
+      "......#......",
+      "......#......",
+    ],
+  ];
+
+  // the one that stands out has a tuft of leaves on every twig. c: plain, d: shade, l: light
+  const LEAVES = [
+    [
+      ".cc.",
+      "cccd",
+      ".dd.",
+    ], [
+      "cl.",
+      "ccc",
+      ".dd",
+    ], [
+      ".c..",
+      "ccl.",
+      "ddcd",
+    ], [
+      "ccc",
+      "dcc",
+      ".d.",
+    ],
+  ];
+
+  // leaves on the ground, three ways: x and y from the foot of the tree, and how many pixels
+  const FALLEN = [
+    [[-3, 2, 2], [2, 3, 1]],
+    [[1, 2, 2], [4, 3, 2], [-4, 3, 1]],
+    [[-2, 3, 2], [3, 2, 1]],
+  ];
+
+  const bareTree = (b, x, y, r, i, leafy) => {
+    const tree = BARE[r < 4.3 ? 0 : r < 5.4 ? 1 : 2], rows = i % 3 === 1 ? mirrored(tree) : tree;
+    const left = x - (rows[0].length >> 1), top = y + 2 - rows.length;
+    const c = col("#9c5149"), d = col("#7d434d"), l = col("#cf7c48");
+    sprite(b, left, top, rows, { "#": col("#46304a"), t: col("#5b3d52"), l });
+
+    if (leafy) {
+      tree.forEach((row, v) => [...row].forEach((k, u) => {
+        const high = v < rows.length * .55 && (u + v * 2) % 3 === 0;
+        if (k !== "t" && k !== "l" && !(k === "#" && high)) return;
+        const across = rows === tree ? u : row.length - 1 - u;
+        sprite(b, left + across - 1, top + v - 1, LEAVES[(u * 5 + v * 3) % 4], { c, d, l });
+      }));
+    }
+    for (const [u, v, w] of FALLEN[i % 3]) rect(b, x + u, y + v, w, 1, leafy ? c : d);
+  };
+
+  // ---- the large tree at the left edge, where the dog can see it. All measures from the foot of its trunk
+
+  // Part of its crown: one mass with a scalloped edge.
+  // lumps: x, y and radius. bunches: x, y and which one: 0 to 2 in bright petals or leaves, 3 to 5 in shade
+  const BUNCHES = [
+    [
+      ".oo.",
+      "oo.o",
+      ".o..",
+    ], [
+      ".o",
+      "oo",
+    ], [
+      "oo.",
+      ".oo",
+    ],
+  ];
+  const crown = (b, x, y, colours, lumps, bunches) => {
+    const [brightest, light, plain, shade, dark] = colours;
+    const mass = (dx, dy, k, c) => {
+      for (const [u, v, r] of lumps) oval(b, x + u + dx, y + v + dy, r * k, r * k * .88, c);
+    };
+    mass(0, 1, 1, dark);
+    mass(0, 0, 1, shade);
+    mass(1, -1.5, .84, plain);
+    for (const [u, v, r] of lumps) {
+      if (r > 5) oval(b, x + u + r * .25, y + v - r * .4, r * .55, r * .36, light);
+    }
+    for (const [u, v, k] of bunches) {
+      const isDark = k > 2;
+      sprite(b, x + u + (isDark ? 0 : 3), y + v, BUNCHES[k % 3], isDark ? shade : brightest);
+    }
+  };
+
+  const largeTree = (b, x, y, look) => {
+    const [bark, lit] = look.wood;
+    const limb = (u0, v0, u1, v1, w) => {
+      line(b, x + u0, y + v0, x + u1, y + v1, bark, w);
+      line(b, x + u0, y + v0, x + u1, y + v1, lit, 1);
+    };
+
+    // the back of the crown
+    crown(b, x, y, look.crown, [
+      [3, -48, 8], [-10, -50, 9.5], [16, -43, 5.5], [-3, -38, 6.5], [-16, -38, 6.5],
+    ], []);
+
+    // trunk, foot and branches
+    limb(0, 0, -1, -24, 4);
+    rect(b, x - 2, y - 6, 6, 2, bark);
+    rect(b, x - 3, y - 4, 8, 6, bark);
+    rect(b, x - 2, y - 6, 1, 8, lit);
+    limb(0, -22, 12, -38, 2);
+    limb(0, -24, -10, -40, 2);
+    limb(6, -32, 22, -38, 2);
+    limb(0, -27, -2, -46, 2);
+
+    // the front of the crown, and what hangs below it
+    crown(b, x, y, look.crown, [
+      [27, -38, 4], [22, -42, 5.5], [15, -47, 6.5], [10, -54, 6.5], [2, -60, 7], [-8, -62, 7],
+      [-17, -56, 7], [6, -48, 6.5], [-3, -52, 8], [-12, -49, 7], [-19, -45, 5.5],
+    ], [
+      [25, -40, 1], [19, -45, 0], [12, -50, 0], [7, -57, 0], [-2, -64, 0], [-12, -66, 0], [-7, -56, 0],
+      [3, -51, 1], [18, -40, 4], [10, -45, 5], [2, -55, 3], [-2, -47, 4], [-9, -57, 5],
+    ]);
+    crown(b, x, y, look.crown, [
+      [18, -34, 3.5], [14, -35, 4], [-8, -38, 5], [-14, -37, 4],
+    ], [
+      [12, -37, 1], [-11, -40, 2],
+    ]);
+  };
+
+  // ---- everything together
+  const plants = {
+    // the foot of the large tree
+    root(W) {
+      const x = isWide(W) ? 17 : 6;
+      return [x, Math.round(place.ground(x)) + 4];
+    },
+
+    // what stands still: the far trees and the large one
+    still(b, look) {
+      const [x, y] = this.root(b.w);
+      for (let i = 0; i < b.w / 17; i++) {
+        const u = Math.round(i * 17 + hash(i + 3) * 11);
+        const hidden = Math.abs(u - place.dx) < 52 || u < x + 30; // behind the dog or the large tree
+        if (hidden || hash(i + 31) < .25) continue;
+        look.far(b, u, place.hill(u) + 2, 3.5 + hash(i + 60) * 3, i);
+      }
+      largeTree(b, x, y, look);
+    },
+
+    // what lies in the grass, daisies or fallen leaves: draw(x, y, i) for each, never two in one spot
+    strewn(W, H, draw) {
+      const taken = [];
+      for (let i = 0; i < W / 9; i++) {
+        const x = Math.round(hash(i + 5) * W);
+        const y = Math.round(place.ground(x) + 5 + hash(i + 50) * H * .055);
+        const near = ([u, v]) => Math.abs(u - x) < 5 && Math.abs(v - y) < 4;
+        if (y >= H - 8 || taken.some(near)) continue;
+        taken.push([x, y]);
+        draw(x, y, i);
+      }
+    },
+
+    // draw(x, y, width) for each cloud; they stay above the tree
+    clouds(W, H, t, draw) {
+      for (const [across, down, w] of [[.08, .5, 26], [.44, .42, 18], [.9, .3, 24]]) {
+        const x = (across * W + t * .8) % (W + 40) - 30;
+        draw(x, Math.round(Math.min(H * down, this.root(W)[1] - 74)), w);
+      }
+    },
+
+    // what moves: petals or leaves, the dog, grass and flowers
+    move(b, t, look, dog) {
+      const pose = life(t);
+      this.drift(b, t, look.air);
+      put(b, dog(pose), place.dx - 40, place.top - 76, true);
+      this.meadow(b, t, look);
+      this.visit(b, t % 31 - 14, pose.nod, look);
+    },
+
+    // petals or leaves blow from the tree towards the dog, and pass behind it
+    drift(b, t, air) {
+      const [tx, ty] = this.root(b.w);
+      for (let i = 0; i < 9; i++) {
+        const q = (t * (.045 + hash(i) * .02) + hash(i + 40)) % 1;
+        const x = tx + 8 + hash(i + 60) * 16 + q * b.w * (.5 + hash(i + 9) * .45);
+        const y = ty - 48 + q * (hash(i + 20) * 34 - 6) + Math.sin(t * 1.3 + i * 2) * 3;
+        if (y >= place.ground(x) + 3) continue;
+        dot(b, x, y, air[0]);
+        if (Math.sin(t * 2.2 + i) > -.3) dot(b, x + 1, y, air[1]);
+      }
+    },
+
+    // blades of grass that sway, and here and there a flower
+    meadow(b, t, { grass: [tip, blade, foot], flower }) {
+      const [tx] = this.root(b.w);
+      for (let i = 0; i < b.w / 4; i++) {
+        const x = Math.round(i * 4 + hash(i + 7) * 3), y = Math.round(place.ground(x));
+        const h = 2 + Math.floor(hash(i + 70) ** 2 * 5), sway = Math.sin(t * .9 + x * .06) * 1.3;
+        for (let k = 0; k < h; k++) {
+          const c = k > h - 2 && h > 4 ? tip : k ? blade : foot;
+          dot(b, x + sway * (k / h) ** 2 * (h / 3), y - k + 1, c);
+        }
+        const free = Math.abs(x - place.dx) > 48 && Math.abs(x - tx) > 9;
+        if (i % 11 === 5 && free) flower(b, x, y, h, sway);
+      }
+    },
+
+    // Every 31 seconds one petal or leaf comes all the way to the dog, rests on its nose and drops into the
+    // grass. The dog sits closer to us than the tree, so it grows on its way: slowly, then fast.
+    // p: seconds since it left the tree
+    visit(b, p, nod, { near, hue }) {
+      if (p <= 0) return;
+      const [tx, ty] = this.root(b.w);
+      const x0 = tx + 26, y0 = ty - 42, x1 = place.dx - 31, y1 = place.top - 66 + nod;
+      const q = Math.min(1, p / 4.6); // the flight, from 0 to 1
+      const e = (1 - Math.cos(Math.PI * q ** 1.4)) / 2; // the same, with a gentle start and end
+      const fall = Math.max(0, p - 9); // seconds since it left the nose
+      const sway = Math.sin(p * 4) * (fall ? Math.min(1, fall) * 2 : (1 - e) * 2);
+      const x = x0 + (x1 - x0) * e - fall * 6 + sway;
+      const y = y0 + (y1 - y0) * e - Math.sin(e * Math.PI) * 14 + fall * fall * 13;
+      if (fall && y > place.ground(x)) return;
+
+      const sizes = [
+        [["l"], ["p"]],
+        [["ll"], ["l", "p"]],
+        [[".ll", "ppl"], ["l.", "lp", ".p"]],
+        near,
+      ];
+      const size = sizes[e < .25 ? 0 : e < .55 ? 1 : e < .85 ? 2 : 3];
+      const rows = size[q < 1 || fall ? Math.floor(p * 5) % 2 : 0]; // it turns as it flies
+      sprite(b, Math.round(x - rows[0].length / 2), Math.round(y) - rows.length + 1, rows, hue);
+    },
+  };
+  //#endregion
+
+  //#region Seasons: dusk and spring. `still` is painted once per size, `move` is drawn over it every time
 
   const dusk = {
-    still(b) { const { w: W, h: H } = b, wide = W > 170; place.lay(W, H); sky(b, DUSK);
-      for (let i = 0; i < W * H / 330; i++) { const x = hash(i) * W, y = hash(i + 99) ** 1.4 * H * .55; if (x > W * (wide ? .42 : 2) || y > H * (wide ? .34 : .42) || y < H * .035) dot(b, x, y, i % 3 ? col("#c9a08c") : CREAM); }
-      const { r, mx, my } = place; oval(b, mx, my, r + 3, r + 3, PEACH); oval(b, mx, my, r, r, CREAM); for (const [x, y, q] of [[-20, -16, 6], [-28, 6, 4], [14, -24, 5], [25, -4, 3], [-6, -28, 3]]) oval(b, mx + x, my + y, q, q * .85, col("#f5d9a6"));
-      for (let x = 0; x < W; x++) { rect(b, x, H * .74 + Math.sin(x * .028 + 1) * 7 + Math.sin(x * .07) * 2, 1, H, col("#a56a70")); }
-      const hill = x => H * .81 + Math.sin(x * .045 + 4) * 4; for (let x = 0; x < W; x++) rect(b, x, hill(x), 1, H, col("#7d5163"));
-      for (let i = 0; i < W / 13; i++) { const x = Math.round(i * 13 + hash(i + 3) * 10); if (Math.abs(x - place.dx) < 52 || hash(i + 31) < .3) continue; const h = 8 + hash(i + 60) * 9, y = hill(x) + 2; for (let k = 0; k < h; k++) { const q = Math.round((k % 4 + 1) * .5 + k * .22); rect(b, x - q, y - h + k, q * 2 + 1, 1, col("#5f3f56")); } }
-      for (let x = 0; x < W; x++) { const y = Math.round(place.ground(x)); rect(b, x, y, 1, H, NIGHT); rect(b, x, y, 1, 1, PLUM); }
-      for (let i = 0; i < W / 5; i++) { const x = hash(i + 5) * W, y = place.ground(x) + 5 + hash(i + 50) * (H * .13); rect(b, x, y, 2 + hash(i) * 4, 1, col("#33274a")); } },
-    move(b, t) { const { w: W, h: H } = b;
-      for (const [q, h, w] of [[.08, .5, 26], [.44, .42, 18], [.9, .3, 24]]) { const x = (q * W + t * .8) % (W + 40) - 30, y = Math.round(H * h); rect(b, x, y, w, 2, PEACH); rect(b, x + 5, y - 1, Math.round(w * .5), 1, PEACH); }
-      put(b, sit({ mouth: t % 13 < 9 ? 1 : 0, ...life(t) }), place.dx - 40, place.top - 68, true);
-      for (let i = 0; i < W / 4; i++) { const x = Math.round(i * 4 + hash(i + 7) * 3), y = Math.round(place.ground(x)), h = 2 + Math.floor(hash(i + 70) ** 2 * 5), s = Math.sin(t * .9 + x * .06) * 1.3; for (let k = 0; k < h; k++) dot(b, x + s * (k / h) ** 2 * (h / 3), y - k + 1, k > h - 2 && h > 4 ? PLUM : NIGHT); if (i % 17 === 5 && Math.abs(x - place.dx) > 48) { rect(b, x + s, y - h - 1, 2, 2, RED); dot(b, x + s, y - h - 1, PEACH); } }
-      for (let i = 0; i < 9; i++) { const x = hash(i + 200) * W + Math.sin(t * .3 + i * 2) * 9, y = H * (.7 + hash(i + 230) * .2) + Math.sin(t * .5 + i) * 5; if (Math.sin(t * 1.1 + i * 2.4) > -.1) dot(b, x, y, GOLD); } } };
+    SKY: cols("#3a2740", "#5b3b4e", "#8a5560", "#b8736a", "#dd9376", "#eda184"),
 
-  /* ---- the same hill on a spring morning ---- */
-  const MORNING = ["#8fcbe8", "#a9d8ec", "#c6e6ee", "#e3f0e4", "#faefd6", "#fbdccd"].map(col), MEADOW = ["#63a653", "#7ab960", "#a3d07c", "#d3e6ab", "#fdf6e6"].map(col);
-  const SUN = col("#ffcf57"), SUN2 = col("#ffdc7d"), SUN3 = col("#fdeab4"), GRASS = MEADOW[0], GRASS2 = col("#4d8f4a"), FRESH = col("#93cb6c"), BLOOM = ["#fff0f0", "#fcd3da", "#f6b0c0", "#e58aa4", "#c96a8a"].map(col), BARK = col("#6d4650"), BARK2 = col("#8d6063");
-  /* a crown of blossom: one mass with a scalloped edge, lit from above left, with small bunches of petals placed by hand */
-  const crown = (b, x, y, lumps, bunches) => {
-    const all = (dx, dy, k, c, only) => { for (const [u, v, r] of lumps) oval(b, x + u + dx, y + v + dy, r * k, r * k * .88, c, only); };
-    all(0, 1, 1, BLOOM[4]); all(0, 0, 1, BLOOM[3]); all(-1, -1.5, .84, BLOOM[2]);
-    for (const [u, v, r] of lumps) if (r > 5) oval(b, x + u - r * .25, y + v - r * .4, r * .55, r * .36, BLOOM[1]);
-    for (const [u, v, k] of bunches) sprite(b, x + u, y + v, [[".oo.", "oo.o", ".o.."], [".o", "oo"], ["oo.", ".oo"]][k % 3], BLOOM[k > 2 ? 3 : 0]); };
-  const roundTree = (b, x, y, r, c, d, l) => { rect(b, x, y - r, 1, r + 2, BARK2); for (const [u, v, k] of [[-.55, -1.3, .75], [.6, -1.35, .7], [0, -2, .85]]) { oval(b, x + u * r, y + v * r, k * r, k * r, d); } for (const [u, v, k] of [[-.6, -1.5, .5], [.5, -1.5, .45], [-.1, -2.15, .6]]) oval(b, x + u * r, y + v * r, k * r, k * r, c); oval(b, x - r * .3, y - r * 2.35, r * .3, r * .25, l); };
-  const spring = {
-    still(b) { const { w: W, h: H } = b, wide = W > 170; place.lay(W, H); sky(b, MORNING);
+    still(b) {
+      const { w: W, h: H } = b, wide = isWide(W);
+      place.lay(W, H);
+      sky(b, this.SKY);
+
+      // stars, clear of the name
+      for (let i = 0; i < W * H / 330; i++) {
+        const x = hash(i) * W, y = hash(i + 99) ** 1.4 * H * .55;
+        const beside = x > W * (wide ? .56 : 2), below = y > H * (wide ? .34 : .42), above = y < H * .035;
+        if (beside || below || above) dot(b, x, y, i % 3 ? col("#c9a08c") : CREAM);
+      }
+
+      // the moon and its craters
       const { r, mx, my } = place;
-      fill(b, (x, y) => { const q = Math.hypot(x - mx, y - my) - r; return q < 3 || q < 13 && (13 - q) / 13 * .62 > mixed(x, y); }, mx - r - 13, my - r - 13, mx + r + 13, my + r + 13, SUN3);
-      oval(b, mx, my, r, r, SUN2); oval(b, mx + 1, my + 2, r - 3, r - 3, SUN);
-      for (let x = 0; x < W; x++) rect(b, x, H * .74 + Math.sin(x * .028 + 1) * 7 + Math.sin(x * .07) * 2, 1, H, col("#bcdcae"));
-      const hill = x => H * .81 + Math.sin(x * .045 + 4) * 4; for (let x = 0; x < W; x++) rect(b, x, hill(x), 1, H, col("#98cb86"));
-      for (let i = 0; i < W / 17; i++) { const x = Math.round(i * 17 + hash(i + 3) * 11); if (Math.abs(x - place.dx) < 52 || x < this.root(W)[0] + 30 || hash(i + 31) < .25) continue; const s = 3.5 + hash(i + 60) * 3; i % 4 === 2 ? roundTree(b, x, hill(x) + 2, s, BLOOM[2], BLOOM[3], BLOOM[1]) : roundTree(b, x, hill(x) + 2, s, col("#7db870"), col("#68a363"), col("#9acd83")); }
-      this.tree(b);
-      for (let x = 0; x < W; x++) { const y = Math.round(place.ground(x)); for (let j = y; j < H; j++) dot(b, x, j, shadeOf(MEADOW, Math.max(0, (j - place.top - 5) / (H - place.top - 6)), x, j)); rect(b, x, y, 1, 1, FRESH); }
-      const free = [];       for (let i = 0; i < W / 9; i++) { const x = Math.round(hash(i + 5) * W), y = Math.round(place.ground(x) + 5 + hash(i + 50) * H * .055); if (y < H - 8 && !free.some(([u, v]) => Math.abs(u - x) < 5 && Math.abs(v - y) < 4)) free.push([x, y]) && i % 3 ? sprite(b, x, y, [".w.", "wyw", ".w."], { w: WHITE, y: GOLD }) : rect(b, x, y, 3, 1, FRESH); } },
-    /* the tree stands at the left edge, where the dog can see it */
-    root(W) { const x = W > 170 ? 17 : 6; return [x, Math.round(place.ground(x)) + 4]; },
-    tree(b) { const [x, y] = this.root(b.w), limb = (u0, v0, u1, v1, w) => { line(b, x + u0, y + v0, x + u1, y + v1, BARK, w); line(b, x + u0, y + v0, x + u1, y + v1, BARK2, 1); };
-      crown(b, x, y, [[3, -48, 8], [-10, -50, 9.5], [16, -43, 5.5], [-3, -38, 6.5], [-16, -38, 6.5]], []);
-      limb(0, 0, -1, -24, 4); rect(b, x - 2, y - 6, 6, 2, BARK); rect(b, x - 3, y - 4, 8, 6, BARK); rect(b, x - 2, y - 6, 1, 8, BARK2); limb(0, -22, 12, -38, 2); limb(0, -24, -10, -40, 2); limb(6, -32, 22, -38, 2); limb(0, -27, -2, -46, 2);
-      crown(b, x, y, [[27, -38, 4], [22, -42, 5.5], [15, -47, 6.5], [10, -54, 6.5], [2, -60, 7], [-8, -62, 7], [-17, -56, 7], [6, -48, 6.5], [-3, -52, 8], [-12, -49, 7], [-19, -45, 5.5]], [[25, -40, 1], [19, -45, 0], [12, -50, 0], [7, -57, 0], [-2, -64, 0], [-12, -66, 0], [-7, -56, 0], [3, -51, 1], [18, -40, 4], [10, -45, 5], [2, -55, 3], [-2, -47, 4], [-9, -57, 5]]);
-      crown(b, x, y, [[18, -34, 3.5], [14, -35, 4], [-8, -38, 5], [-14, -37, 4]], [[12, -37, 1], [-11, -40, 2]]); },
-    move(b, t) { const { w: W, h: H } = b, [tx, ty] = this.root(W);
-      for (const [q, h, w] of [[.08, .5, 26], [.44, .42, 18], [.9, .3, 24]]) { const x = (q * W + t * .8) % (W + 40) - 30, y = Math.round(Math.min(H * h, ty - 74)); /* above the tree */ rect(b, x, y, w, 2, WHITE); rect(b, x + 5, y - 1, Math.round(w * .5), 1, WHITE); rect(b, x + 8, y - 2, Math.round(w * .25), 1, WHITE); rect(b, x + 2, y + 2, w - 5, 1, col("#dcebf0")); }
-      /* petals blow from the tree towards the dog; now and then one rests on its nose */
-      for (let i = 0; i < 9; i++) { const q = (t * (.045 + hash(i) * .02) + hash(i + 40)) % 1, x = tx + 8 + hash(i + 60) * 16 + q * W * (.5 + hash(i + 9) * .45), y = ty - 48 + q * (hash(i + 20) * 34 - 6) + Math.sin(t * 1.3 + i * 2) * 3; if (y < place.ground(x) + 3) { dot(b, x, y, BLOOM[2]); if (Math.sin(t * 2.2 + i) > -.3) dot(b, x + 1, y, BLOOM[1]); } }
-      const l = life(t); put(b, sit({ mouth: t % 13 < 9 ? 1 : 0, ...l }), place.dx - 40, place.top - 68, true);
-      for (let i = 0; i < W / 4; i++) { const x = Math.round(i * 4 + hash(i + 7) * 3), y = Math.round(place.ground(x)), h = 2 + Math.floor(hash(i + 70) ** 2 * 5), s = Math.sin(t * .9 + x * .06) * 1.3; for (let k = 0; k < h; k++) dot(b, x + s * (k / h) ** 2 * (h / 3), y - k + 1, k > h - 2 && h > 4 ? FRESH : k ? GRASS : GRASS2); if (i % 11 === 5 && Math.abs(x - place.dx) > 48 && Math.abs(x - tx) > 9) { line(b, x, y, x + s, y - h - 1, GRASS2); sprite(b, x + s - 1, y - h - 4, ["r.r", "rrr", "ddr"], { r: RED, d: RED2 }); } }
-      const p = t % 31 - 14; if (p > 0 && p < 11) { const f = p < 4 ? 1 - p / 4 : 0, a = Math.max(0, p - 9), nx = place.dx - 29, ny = place.top - 58 + l.nod, x = nx + (tx + 26 - nx) * f - a * 6, y = ny + (ty - 42 - ny) * f - Math.sin(f * Math.PI) * 14 + a * a * 13; sprite(b, x, y - 1, [".ll", "ppl"], { l: BLOOM[2], p: BLOOM[3] }); } } };
+      oval(b, mx, my, r + 3, r + 3, PEACH);
+      oval(b, mx, my, r, r, CREAM);
+      for (const [x, y, q] of [[-20, -16, 6], [-28, 6, 4], [14, -24, 5], [25, -4, 3], [-6, -28, 3]]) {
+        oval(b, mx + x, my + y, q, q * .85, col("#f5d9a6"));
+      }
 
-  /* ---- three icons of 40 x 34. `p` is the time in seconds since an icon began to play (it rests from 3.4 on), `n` counts its turns, `paw` lets the dog lend a hand ---- */
-  const PAW = ["...kk.kk...", ".kkwwkwwkk.", "kwkwwkwwkwk", "kwwwwkwwwwk", "kwwwwwwwwck", "kwwwwwwwwck", ".kwwwwwwck.", ".kwwwwwwck.", ".kwtwwtwck.", ".ktttwttdk.", ...Array(16).fill(".kttttttdk.")];
-  const pawAt = (b, x, y, p, from, to) => { const q = Math.min(1, Math.max(0, Math.min(p - from, to - p) * 5)); if (q) sprite(b, x, y + Math.round((1 - q) * (34 - y)), PAW, { k: LINE, w: WHITE, c: CREAMY, t: TAN, d: TAN2 }); };
-  const SCREEN = col("#1a1428"), TILE = ["#ef6f5e", "#ffce7a", "#8fdcf5", "#f4b896", "#8fb08a", "#c79bd0"].map(col), SLATE = col("#2f4a48"), SLATE2 = col("#3a5a56");
+      hills(b, place.far, col("#a56a70"));
+      hills(b, place.hill, col("#7d5163"));
+      plants.still(b, AUTUMN);
 
-  /* laptop: a new line of code types itself */
-  const CODE = [[0, 5, RED, 8, CREAM], [2, 6, GOLD, 4, EYE, 5, CREAM], [2, 3, EYE, 9, GOLD], [4, 7, CREAM, 5, RED], [2, 4, GOLD, 6, CREAM, 3, EYE], [0, 3, RED, 6, EYE]];
-  const laptop = (b, p, n, paw, t) => {
-    rect(b, 6, 1, 28, 19, FUR[2]); rect(b, 5, 2, 30, 18, FUR[2]); rect(b, 6, 1, 28, 1, FUR[0]); rect(b, 7, 3, 26, 15, SCREEN); rect(b, 7, 20, 26, 1, FUR[4]);
-    flat(b, [[4, 21], [35.5, 21], [39, 28], [.5, 28]], FUR[1], false); for (let j = 0; j < 3; j++) for (let x = 6 - j; x < 34 + j; x += 2) dot(b, x, 22 + j * 2 - (j > 1 ? 1 : 0), FUR[3]); rect(b, 16, 26, 8, 1, FUR[2]); rect(b, 1, 28, 38, 2, FUR[2]); rect(b, 1, 28, 38, 1, FUR[0]);
-    const typed = p < 2.4 ? Math.floor(p * 9) : 99;
-    for (let r = 0; r < 4; r++) { const l = CODE[(n + r) % 6]; let x = 9 + l[0], left = r === 3 ? typed : 99; for (let k = 1; k < l.length; k += 2) { const w = Math.min(l[k], Math.max(0, left)); rect(b, x, 5 + r * 3, w, 1, l[k + 1]); left -= l[k]; x += w + (left > 0 ? 1 : 0); } if (r === 3 && (p < 2.4 || t % 1.2 < .7)) rect(b, Math.min(x + 1, 31), 13, 1, 2, WHITE); }
-    if (paw) pawAt(b, 21, 22 + (p < 2.4 ? Math.floor(p * 9) % 2 : 0), p, .1, 2.8); };
+      // the near hill, with a lit edge, dark stripes and fallen leaves
+      for (let x = 0; x < W; x++) {
+        const y = Math.round(place.ground(x));
+        rect(b, x, y, 1, H, NIGHT);
+        rect(b, x, y, 1, 1, PLUM);
+      }
+      for (let i = 0; i < W / 5; i++) {
+        const x = hash(i + 5) * W, y = place.ground(x) + 5 + hash(i + 50) * (H * .13);
+        rect(b, x, y, 2 + hash(i) * 4, 1, col("#33274a"));
+      }
+      plants.strewn(W, H, (x, y, i) => {
+        rect(b, x, y, 2, 1, i % 3 ? col("#7c3f42") : col("#5a3245"));
+        if (i % 2) dot(b, x + 1, y - 1, col("#8f4b41"));
+      });
+    },
 
-  /* phone: app tiles drop into place, one of them hops */
-  const phone = (b, p, n, paw) => {
-    rect(b, 12, 1, 17, 32, FUR[0]); rect(b, 11, 2, 19, 30, FUR[0]); rect(b, 28, 3, 2, 29, FUR[1]); rect(b, 12, 32, 17, 1, FUR[1]); rect(b, 13, 4, 15, 24, SCREEN); rect(b, 18, 2, 5, 1, FUR[2]); rect(b, 18, 30, 5, 1, FUR[2]);
-    const wig = p > 2.1 && p < 2.9 ? Math.round(Math.sin((p - 2.1) * 16)) : 0;
-    for (let i = 0; i < 6; i++) { const q = (p - .25 - (5 - i) * .22) / .3; if (q <= 0) continue; const x = 15 + i % 2 * 6 + (i === 5 ? wig : 0), y0 = 6 + (i >> 1) * 7, y = Math.round(q < 1 ? y0 - (1 - q * q) * (y0 + 4) : y0), c = TILE[(i + n) % 6]; for (let j = 0; j < 5; j++) for (let k = 0; k < 5; k++) if (y + j > 3) dot(b, x + k, y + j, c); if (y > 2) dot(b, x + 1, y + 1, WHITE); }
-    if (paw) pawAt(b, 18, 26 - (p > 1.9 && p < 2.2 ? 3 : 0), p, 1.3, 3.1); };
+    move(b, t) {
+      plants.clouds(b.w, b.h, t, (x, y, w) => {
+        rect(b, x, y, w, 2, PEACH);
+        rect(b, x + 5, y - 1, Math.round(w * .5), 1, PEACH);
+      });
+      plants.move(b, t, AUTUMN, sitAtDusk);
+    },
+  };
 
-  /* blackboard: 1 + 1 = 10 */
-  const SUM = [[4, 0, ".#.|##.|.#.|.#.|.#.|.#.|###"], [9, 1, "..#..|..#..|#####|..#..|..#.."], [16, 0, ".#.|##.|.#.|.#.|.#.|.#.|###"], [21, 2, "####|....|####"], [27, 0, ".#.|##.|.#.|.#.|.#.|.#.|###"], [32, 0, ".##.|#..#|#..#|#..#|#..#|#..#|.##."]];
-  const board = (b, p, n, paw) => {
-    line(b, 9, 25, 6, 33, WOOD2, 2); line(b, 30, 25, 33, 33, WOOD2, 2); rect(b, 1, 2, 38, 23, WOOD); rect(b, 1, 2, 38, 1, WOOD3); rect(b, 3, 4, 34, 18, SLATE); for (const [x, y, w] of [[5, 6, 7], [24, 5, 9], [8, 19, 10], [27, 18, 7]]) rect(b, x, y, w, 1, SLATE2); rect(b, 0, 24, 40, 2, WOOD3); rect(b, 0, 26, 40, 1, WOOD2);
-    let tip = null; SUM.forEach(([x, y, g], i) => { const q = (p - .2 - i * .26 - (i > 3 ? .7 : 0)) / .24; let k = 0; const rows = g.split("|"), all = g.split("#").length - 1; rows.forEach((r, j) => [...r].forEach((c, u) => { if (c === "#" && k++ < q * all) { dot(b, x + u, 9 + y + j, i > 3 ? GOLD : WHITE); if (q < 1) tip = [x + u, 9 + y + j]; } })); });
-    const at = tip || (p < 2.7 ? [25, 15] : [34, 16]); if (tip || paw && p < 3) { line(b, at[0] + 1, at[1] + 1, at[0] + 2, at[1] + 2, WHITE); }
-    if (paw) pawAt(b, Math.min(29, at[0] - 1), at[1] + 2, p, .05, 3.1); };
+  const spring = {
+    SKY: cols("#8fcbe8", "#a9d8ec", "#c6e6ee", "#e3f0e4", "#faefd6", "#fbdccd"),
+    MEADOW: [GRASS, ...cols("#7ab960", "#a3d07c", "#d3e6ab", "#fdf6e6")], // from the hill down to the page
+
+    still(b) {
+      const { w: W, h: H } = b;
+      place.lay(W, H);
+      sky(b, this.SKY);
+
+      // the sun, with a glow that thins out in dots
+      const { r, mx, my } = place, glow = r + 13;
+      fill(b, (x, y) => {
+        const q = Math.hypot(x - mx, y - my) - r;
+        return q < 3 || q < 13 && (13 - q) / 13 * .62 > mixed(x, y);
+      }, mx - glow, my - glow, mx + glow, my + glow, col("#fdeab4"));
+      oval(b, mx, my, r, r, col("#ffdc7d"));
+      oval(b, mx + 1, my + 2, r - 3, r - 3, col("#ffcf57"));
+
+      hills(b, place.far, col("#bcdcae"));
+      hills(b, place.hill, col("#98cb86"));
+      plants.still(b, SPRING);
+
+      // the near hill, which fades into the page, with a lit edge, daisies and tufts
+      for (let x = 0; x < W; x++) {
+        const y = Math.round(place.ground(x));
+        for (let j = y; j < H; j++) {
+          const q = Math.max(0, (j - place.top - 5) / (H - place.top - 6));
+          dot(b, x, j, shadeOf(this.MEADOW, q, x, j));
+        }
+        rect(b, x, y, 1, 1, FRESH);
+      }
+      plants.strewn(W, H, (x, y, i) => {
+        if (i % 3 === 0) return rect(b, x, y, 3, 1, FRESH);
+        sprite(b, x, y, [
+          ".w.",
+          "wyw",
+          ".w.",
+        ], { w: WHITE, y: GOLD });
+      });
+    },
+
+    move(b, t) {
+      plants.clouds(b.w, b.h, t, (x, y, w) => {
+        rect(b, x, y, w, 2, WHITE);
+        rect(b, x + 5, y - 1, Math.round(w * .5), 1, WHITE);
+        rect(b, x + 8, y - 2, Math.round(w * .25), 1, WHITE);
+        rect(b, x + 2, y + 2, w - 5, 1, col("#dcebf0"));
+      });
+      plants.move(b, t, SPRING, sitInSpring);
+    },
+  };
+  //#endregion
+
+  //#region Icons: laptop, phone and blackboard, 40 x 34
+
+  // Icons and stops of the road are all drawn by a function with the same arguments:
+  // p: seconds since it began to play; from 3.4 on it rests, complete
+  // n: counts its turns
+  // t: seconds that keep running, also at rest
+  // light: whether it is spring (only the road uses this)
+
+  const TILE = [RED, GOLD, EYE, PEACH, ...cols("#8fb08a", "#c79bd0")];
+
+  // ---- a laptop: a new line of code types itself
+  // each line: how far it is indented, then the length and colour of each word
+  const CODE = [
+    [0, 5, RED, 8, CREAM],
+    [2, 6, GOLD, 4, EYE, 5, CREAM],
+    [2, 3, EYE, 9, GOLD],
+    [4, 7, CREAM, 5, RED],
+    [2, 4, GOLD, 6, CREAM, 3, EYE],
+    [0, 3, RED, 6, EYE],
+  ];
+  const laptop = (b, p, n, t) => {
+    // the lid
+    rect(b, 6, 1, 28, 19, FUR[2]);
+    rect(b, 5, 2, 30, 18, FUR[2]);
+    rect(b, 6, 1, 28, 1, FUR[0]);
+    rect(b, 7, 3, 26, 15, SCREEN);
+    rect(b, 7, 20, 26, 1, FUR[4]);
+
+    // keys, touchpad and front edge
+    flat(b, [[4, 21], [35.5, 21], [39, 28], [.5, 28]], FUR[1], false);
+    for (const [y, x0, x1] of [[22, 6, 34], [24, 5, 35], [25, 4, 36]]) {
+      for (let x = x0; x < x1; x += 2) dot(b, x, y, FUR[3]);
+    }
+    rect(b, 16, 26, 8, 1, FUR[2]);
+    rect(b, 1, 28, 38, 2, FUR[2]);
+    rect(b, 1, 28, 38, 1, FUR[0]);
+
+    // four lines of code; the last one is being typed
+    const typing = p < 2.4;
+    for (let row = 0; row < 4; row++) {
+      const [indent, ...words] = CODE[(n + row) % 6], last = row === 3;
+      let x = 9 + indent, left = last && typing ? Math.floor(p * 9) : 99;
+      for (let k = 0; k < words.length; k += 2) {
+        const w = Math.min(words[k], Math.max(0, left));
+        rect(b, x, 5 + row * 3, w, 1, words[k + 1]);
+        left -= words[k];
+        x += w + (left > 0 ? 1 : 0);
+      }
+      if (last && (typing || t % 1.2 < .7)) rect(b, Math.min(x + 1, 31), 13, 1, 2, WHITE); // the cursor
+    }
+  };
+
+  // ---- a phone: app tiles drop into place, and the last one wiggles
+  const phone = (b, p, n) => {
+    rect(b, 12, 1, 17, 32, FUR[0]);
+    rect(b, 11, 2, 19, 30, FUR[0]);
+    rect(b, 28, 3, 2, 29, FUR[1]);
+    rect(b, 12, 32, 17, 1, FUR[1]);
+    rect(b, 13, 4, 15, 24, SCREEN);
+    rect(b, 18, 2, 5, 1, FUR[2]);
+    rect(b, 18, 30, 5, 1, FUR[2]);
+
+    const wiggle = p > 2.1 && p < 2.9 ? Math.round(Math.sin((p - 2.1) * 16)) : 0;
+    for (let i = 0; i < 6; i++) {
+      const q = (p - .25 - (5 - i) * .22) / .3; // its fall, from 0 to 1
+      if (q <= 0) continue;
+      const x = 15 + i % 2 * 6 + (i === 5 ? wiggle : 0), home = 6 + (i >> 1) * 7;
+      const y = Math.round(q < 1 ? home - (1 - q * q) * (home + 4) : home);
+      for (let j = 0; j < 5; j++) if (y + j > 3) rect(b, x, y + j, 5, 1, TILE[(i + n) % 6]);
+      if (y > 2) dot(b, x + 1, y + 1, WHITE);
+    }
+  };
+
+  // ---- a blackboard: 1 + 1 = 10
+  // each sign: x, y, and its rows from top to bottom
+  const SUM = [
+    [4, 0, [".#.", "##.", ".#.", ".#.", ".#.", ".#.", "###"]],
+    [9, 1, ["..#..", "..#..", "#####", "..#..", "..#.."]],
+    [16, 0, [".#.", "##.", ".#.", ".#.", ".#.", ".#.", "###"]],
+    [21, 2, ["####", "....", "####"]],
+    [27, 0, [".#.", "##.", ".#.", ".#.", ".#.", ".#.", "###"]],
+    [32, 0, [".##.", "#..#", "#..#", "#..#", "#..#", "#..#", ".##."]],
+  ];
+  const board = (b, p) => {
+    // legs, frame, slate with smudges, ledge
+    line(b, 9, 25, 6, 33, WOOD2, 2);
+    line(b, 30, 25, 33, 33, WOOD2, 2);
+    rect(b, 1, 2, 38, 23, WOOD);
+    rect(b, 1, 2, 38, 1, WOOD3);
+    rect(b, 3, 4, 34, 18, col("#2f4a48"));
+    for (const [x, y, w] of [[5, 6, 7], [24, 5, 9], [8, 19, 10], [27, 18, 7]]) {
+      rect(b, x, y, w, 1, col("#3a5a56"));
+    }
+    rect(b, 0, 24, 40, 2, WOOD3);
+    rect(b, 0, 26, 40, 1, WOOD2);
+
+    // the signs appear dot by dot; the answer, in gold, takes a moment
+    let tip = null;
+    SUM.forEach(([x, y, rows], i) => {
+      const answer = i > 3, q = (p - .2 - i * .26 - (answer ? .7 : 0)) / .24;
+      const dots = [];
+      rows.forEach((row, j) => [...row].forEach((c, k) => {
+        if (c === "#") dots.push([x + k, 9 + y + j]);
+      }));
+      dots.forEach(([u, v], k) => {
+        if (k >= q * dots.length) return;
+        dot(b, u, v, answer ? GOLD : WHITE);
+        if (q < 1) tip = [u, v];
+      });
+    });
+    if (tip) line(b, tip[0] + 1, tip[1] + 1, tip[0] + 2, tip[1] + 2, WHITE); // the chalk
+  };
+
   const ICONS = { laptop, phone, board };
+  //#endregion
 
-  /* ---- on the page: 12 pictures a second, and only of what is in view ---- */
-  const root = document.documentElement, orb = document.getElementById("orb"), LOOKS = { dusk, spring }, TOLD = { dusk: "at dusk, in front of a big moon", spring: "on a spring morning, in front of a big sun, looking at a tree in blossom" };
-  let look = root.dataset.look, was = look, fade = 1; /* fade: how far the picture has changed from `was` into `look` */
-  const FRAMES = new Map([[FUR[0], col("#8f9dba")], [FUR[1], col("#7685a6")], [FUR[2], col("#5f6c8b")]]); /* darker metal on the light page */
-  const calm = matchMedia("(prefers-reduced-motion: reduce)"), views = [];
-  const paint = (v, k, b) => { if (!v.still[k]) LOOKS[k].still(v.still[k] = buf(v.w, v.h)); b.d.set(v.still[k].d); LOOKS[k].move(b, calm.matches ? 4.6 : v.t); return b; };
-  const show = v => { if (!v.w) return; const b = buf(v.w, v.h); if (v.icon) { v.icon(b, calm.matches ? 9 : v.t - v.from, v.turn, v.paw, calm.matches ? 0 : v.t); if (look === "spring") b.d.forEach((c, i) => { if (FRAMES.has(c)) b.d[i] = FRAMES.get(c); }); }
-    else { paint(v, look, b); if (fade < 1) { const o = paint(v, was, buf(v.w, v.h)); for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (mixed(x, y) > fade) b.d[y * b.w + x] = o.d[y * b.w + x]; } }
-    v.out.putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer), b.w, b.h), 0, 0); };
-  const size = v => { const w = v.el.clientWidth, h = v.el.clientHeight; if (!w || !h) return; if (v.icon) { [v.w, v.h] = [40, 34]; } else { const s = Math.max(3, Math.round(w / 285)); [v.w, v.h] = [Math.ceil(w / s), Math.ceil(h / s)]; }
-    if (v.el.width !== v.w || v.el.height !== v.h) { v.el.width = v.w; v.el.height = v.h; v.still = {}; if (!v.icon) { place.lay(v.w, v.h); const q = w / v.w, { mx, my, r } = place; Object.assign(orb.style, { left: (mx - r) * q + "px", top: (my - r) * q + "px", width: r * 2 * q + "px", height: r * 2 * q + "px" }); } } show(v); };
-  const of = el => views.find(v => v.el === el), sized = new ResizeObserver(l => l.forEach(e => size(of(e.target)))), seen = new IntersectionObserver(l => { l.forEach(e => { of(e.target).seen = e.isIntersecting; }); go(); });
-  for (const el of document.querySelectorAll("canvas")) { const v = { el, out: el.getContext("2d"), icon: ICONS[el.dataset.icon], t: 1, from: -9, turn: 0, paw: false, seen: false }; views.push(v); sized.observe(el); seen.observe(el); }
-  /* the icons play one after another, then rest; in every second round one of them gets a paw. Pointing at one plays it at once */
-  const icons = views.filter(v => v.icon), play = (v, paw) => { v.from = v.t; v.turn++; v.paw = paw; };
-  icons.forEach(v => v.el.closest("article").addEventListener("pointerenter", () => { if (v.t - v.from > 3.4) play(v, Math.random() < .2); }));
-  let timer = 0, last = 0, clock = 0, next = 0;
-  const step = now => { timer = 0; if (calm.matches || !views.some(v => v.seen)) return; timer = requestAnimationFrame(step); if (now - last < 80) return; const dt = Math.min(.2, (now - last) / 1000); last = now;
-    if (icons.some(v => v.seen)) { clock += dt; if (clock > 1 + next % 3 * 3.6 + Math.floor(next / 3) * 18) { const round = Math.floor(next / 3), v = icons[next++ % 3]; if (v.seen && v.t - v.from > 3.4) play(v, round % 2 === 1 && (round >> 1) % 3 === icons.indexOf(v)); } }
-    for (const v of views) if (v.seen) { v.t += dt; show(v); } fade = Math.min(1, fade + dt / .7); };
-  function go() { if (calm.matches) views.forEach(show); else if (!timer) timer = requestAnimationFrame(step); }
-  calm.addEventListener("change", go);
-  const turn = to => { was = look; look = root.dataset.look = to; fade = calm.matches || was === to ? 1 : 0; document.querySelector("meta[name=theme-color]").content = to === "spring" ? "#8fcbe8" : "#3a2740"; document.getElementById("view").setAttribute("aria-label", "Pixel art: an Australian Shepherd sits on a hill " + TOLD[to]); orb.setAttribute("aria-label", to === "spring" ? "Change to dusk" : "Change to a spring morning"); go(); };
-  /* pressing the moon or sun holds until the page is loaded again: nothing is stored */
+  //#region Road: the four stops of the career, 42 high and as wide as their column. They join into one strip
+
+  const TURF = col("#5d4a72"), TURF2 = col("#47335a"); // in spring these turn green, see FRAMES
+  const SEA = col("#4f7fa6"), SEA2 = col("#7fb2cf"), TAR = col("#4d4c68");
+  const VAN = col("#5f9a8b"), VAN2 = col("#467a70");
+  const BRICK = col("#c4694f"), BRICK2 = col("#9c4a40");
+  const LIT = GOLD; // a window with the light on
+
+  const turf = (b, y) => {
+    rect(b, 0, y, b.w, 40 - y, TURF);
+    rect(b, 0, 39, b.w, 1, TURF2);
+    for (let x = 0; x < b.w; x += 2) dot(b, x, 40, TURF2);
+  };
+
+  const wheel = (b, x, y, r) => {
+    oval(b, x, y, r + .3, r + .3, FUR[3]); // .3 makes it round instead of a cog
+    dot(b, x, y, FUR[0]);
+  };
+
+  // ---- a train: its windows light up one after another. c: the middle
+  const train = (b, p) => {
+    const c = b.w >> 1, y = p < 1.6 && p % .4 < .2 ? 1 : 0; // y: it rattles
+
+    // track
+    turf(b, 36);
+    rect(b, 0, 36, b.w, 2, WOOD2);
+    for (let x = 1; x < b.w; x += 4) rect(b, x, 36, 2, 2, WOOD3);
+    rect(b, 0, 35, b.w, 1, FUR[1]);
+
+    // the arm to the wire
+    line(b, c - 9, 14 + y, c - 5, 10, FUR[2]);
+    line(b, c - 5, 10, c - 1, 14 + y, FUR[2]);
+    rect(b, c - 9, 9, 9, 1, FUR[2]);
+
+    for (const x of [-15, -9, 6, 12]) wheel(b, c + x, 33, 2);
+
+    // body, roof and stripes
+    flat(b, [
+      [c - 19, 15 + y], [c + 12, 15 + y], [c + 19, 25 + y], [c + 19, 32 + y], [c - 19, 32 + y],
+    ], RED, false);
+    rect(b, c - 19, 14 + y, 31, 2, FUR[2]);
+    rect(b, c - 19, 27 + y, 38, 2, CREAM);
+    rect(b, c - 19, 30 + y, 38, 2, RED2);
+
+    // windows, windscreen and headlight
+    for (let i = 0; i < 4; i++) rect(b, c - 17 + i * 6, 18 + y, 5, 6, p > .3 + i * .35 ? LIT : SCREEN);
+    flat(b, [[c + 9, 18 + y], [c + 13, 18 + y], [c + 17, 24 + y], [c + 9, 24 + y]], SCREEN, false);
+    rect(b, c + 17, 29 + y, 2, 2, p > 1.7 ? LIT : CREAM);
+  };
+
+  // ---- a delivery van: the parcel behind its open door hops out through the roof and back in
+  const van = (b, p) => {
+    const c = b.w >> 1;
+    const y = p <= 1.4 || p >= 2 ? 0 : p < 1.6 ? 2 : p < 1.8 ? 0 : 1; // y: it sags when the parcel lands
+
+    // road
+    turf(b, 38);
+    rect(b, 0, 35, b.w, 3, TAR);
+    for (let x = 1; x < b.w; x += 8) rect(b, x, 36, 4, 1, CREAM);
+
+    // the back, with an open door
+    rect(b, c - 18, 16 + y, 23, 17, VAN);
+    rect(b, c - 18, 16 + y, 23, 1, SEA2);
+    rect(b, c - 18, 30 + y, 23, 3, VAN2);
+    rect(b, c - 13, 18 + y, 11, 11, SCREEN);
+    rect(b, c - 13, 29 + y, 11, 1, FUR[1]);
+
+    // the hatch in the roof
+    if (p > .15 && p < 1.5) {
+      rect(b, c - 13, 16 + y, 11, 2, SCREEN);
+      rect(b, c - 14, 12 + y, 1, 5, SEA2);
+      rect(b, c - 2, 12 + y, 1, 5, SEA2);
+    }
+
+    // the parcel
+    const q = (p - .3) / 1.1, hop = q > 0 && q < 1 ? 4 * q * (1 - q) * 20 : 0;
+    const top = Math.round(21 + y - hop);
+    rect(b, c - 12, top, 9, 8, WOOD3);
+    rect(b, c - 9, top, 2, 7, CREAM);
+    rect(b, c - 12, top + 7, 9, 1, WOOD);
+
+    // the cab: body, window and headlight
+    flat(b, [
+      [c + 5, 19 + y], [c + 12, 19 + y], [c + 16, 25 + y], [c + 19, 27 + y], [c + 19, 33 + y],
+      [c + 5, 33 + y],
+    ], VAN, false);
+    rect(b, c + 5, 30 + y, 14, 3, VAN2);
+    flat(b, [[c + 7, 21 + y], [c + 11.5, 21 + y], [c + 14.5, 26 + y], [c + 7, 26 + y]], SCREEN, false);
+    rect(b, c + 17, 28 + y, 2, 2, LIT);
+
+    wheel(b, c - 11, 33, 3);
+    wheel(b, c + 11, 33, 3);
+  };
+
+  // ---- a container ship between two quays: one more container comes down
+  const container = (b, x, y, c) => {
+    rect(b, x, y, 6, 4, c);
+    rect(b, x, y + 3, 6, 1, FUR[3]);
+    dot(b, x + 2, y + 1, FUR[3]);
+    dot(b, x + 4, y + 1, FUR[3]);
+  };
+  const ship = (b, p, n, t) => {
+    const c = b.w >> 1, y = Math.sin(t * 1.3) > 0 ? 1 : 0; // y: it bobs
+
+    // the stacks, and the container on its cable
+    [3, 4, 2, 2].forEach((high, i) => {
+      for (let j = 0; j < high; j++) container(b, c - 8 + i * 6, 23 - j * 4 + y, TILE[(i * 2 + j * 3) % 6]);
+    });
+    const q = Math.min(1, Math.max(0, (p - .3) / 1.5));
+    const top = Math.round(-5 + q * 20) + (q === 1 ? y : 0);
+    if (q < 1) rect(b, c + 6, 0, 1, Math.max(0, top), FUR[1]);
+    container(b, c + 4, top, RED);
+
+    // bridge and funnel
+    rect(b, c - 18, 13 + y, 8, 15, CREAMY);
+    rect(b, c - 19, 12 + y, 10, 1, FUR[2]);
+    rect(b, c - 17, 15 + y, 6, 2, SCREEN);
+    rect(b, c - 17, 20 + y, 2, 2, LIT);
+    rect(b, c - 14, 20 + y, 2, 2, LIT);
+    rect(b, c - 15, 8 + y, 3, 4, RED2);
+
+    // hull
+    flat(b, [[c - 20, 27 + y], [c + 20, 27 + y], [c + 15, 38 + y], [c - 17, 38 + y]], FUR[3], false);
+    flat(b, [[c - 18, 33 + y], [c + 18, 33 + y], [c + 15, 38 + y], [c - 17, 38 + y]], RED2, false);
+
+    // water with waves that roll by, and the quays
+    rect(b, 0, 36, b.w, 4, SEA);
+    for (let x = 0; x < b.w; x += 2) dot(b, x, 40, SEA);
+    for (let x = Math.floor(t * 2) % 9 - 9; x < b.w; x += 9) {
+      rect(b, x, 36, 4, 1, SEA2);
+      rect(b, x + 5, 38, 3, 1, SEA2);
+    }
+    for (const x of [0, b.w - 2]) {
+      rect(b, x, 35, 2, 5, FUR[2]);
+      rect(b, x, 35, 2, 1, FUR[0]);
+    }
+  };
+
+  // ---- a campus with a homing pigeon. It takes off from the low roof with an invoice in its beak, flies
+  // ---- round the clock tower while the hands race, and lands where it began: teaching and freelance work
+  // ---- go on at once
+
+  const BIRD = {
+    g: FUR[1], h: col("#c3cee0"), d: FUR[2], b: FUR[3], // body, wing, head, tips and bars
+    n: VAN, u: col("#8a6aa5"), // its shiny neck
+    e: GOLD, k: SCREEN, r: RED, // eye, beak, feet
+    w: WHITE, o: FUR[2], l: FUR[1], // the invoice: paper, edge, lines
+  };
+  const INVOICE = [
+    "ooooo",
+    "owwwo",
+    "ollwo",
+    "owwwo",
+    "olllo",
+    "owwwo",
+    "ooooo",
+  ];
+  const HEAD = [
+    ".ddd.",
+    "dedd.",
+    "kdddd",
+  ];
+  const PERCHED = [
+    ".nnuu......",
+    ".gunhhhh...",
+    "ggghhhhhhh..",
+    "gggghhbhhbh.",
+    ".ggghhhbhhbb",
+    "..gggggggggb",
+    "...r.r......",
+  ];
+  const FLYING = [
+    ".ddd..........",
+    "dednn.........",
+    "kddnuggggggggb",
+    "...uggggggggbb",
+    "....gggggg....",
+  ];
+  const WING_UP = [
+    "......hhb",
+    ".....hhhb",
+    "....hhhb.",
+    "...hhhhb.",
+    "..hhhhb..",
+    "..hhhhh..",
+    "..hhhhh..",
+    "...hhh...",
+  ];
+  const WING_LEVEL = [
+    ".......hhbb",
+    "...hhhhhhb.",
+    "..hhhhhhb..",
+    "..hhhhh....",
+  ];
+  const WING_DOWN = [
+    "..hhhhh..",
+    "..hhhhh..",
+    "...hhhhb.",
+    "....hhhb.",
+    ".....hhbb",
+    "......hb.",
+  ];
+  // one beat of the wings: y of the wing, and its drawing
+  const FLAP = [[3, WING_UP], [8, WING_LEVEL], [10, WING_DOWN], [8, WING_LEVEL]];
+
+  const BIKE = [ // w: wheel, f: frame, h: handlebars, s: saddle
+    "........hh...",
+    "..ss.....f...",
+    "...fffffff...",
+    ".wwf...f.fww.",
+    "w..wf.f..w.fw",
+    "w..wfff..w..w",
+    ".ww.......ww.",
+  ];
+
+  // the flight: x and y from the middle of the tower, and how much further x goes where there is more room
+  const WAY = [
+    [-11, 13, 0], [-11, 9, -8], [-8, 7, -6], [0, 7, 0], [9, 7, 8], [13, 8, 18], [11, 13, 18], [3, 18, 4],
+    [-5, 15, 0], [-11, 13, 0],
+  ];
+  const wayAt = (q, room) => {
+    const at = Math.min(.9999, Math.max(0, q)) * (WAY.length - 1), i = Math.floor(at);
+    const [p0, p1, p2, p3] = [-1, 0, 1, 2].map(k => {
+      const [x, y, more] = WAY[(i + k + WAY.length) % WAY.length];
+      return [x + more * room, y];
+    });
+    return [0, 1].map(m => curve(p0[m], p1[m], p2[m], p3[m], at - i));
+  };
+
+  const campus = (b, p, n, t, light) => {
+    const narrow = b.w < 60, c = narrow ? 21 : Math.round(b.w * .42); // c: the middle of the tower
+    const room = Math.max(0, Math.min(1, (b.w - 60) / 50));
+    const q = Math.min(1, Math.max(0, p - .2) / 3); // the flight, from 0 to 1
+
+    // grounds: grass, flowers, bikes and a tree, as far as there is room
+    turf(b, 35);
+    if (!narrow) {
+      const season = light ? SPRING : AUTUMN, metal = { w: FUR[1], h: FUR[2], s: FUR[2] };
+      for (let x = 2; x < b.w; x += 7) dot(b, x, 34, TURF);
+      for (const x of [c - 33, c - 27]) season.flower(b, x, 34, 3, 0);
+      sprite(b, c + 26, 28, BIKE, { ...metal, f: RED });
+      if (c + 70 < b.w) {
+        const [, lit, plain, shade] = AUTUMN.crown;
+        roundTree(b, c + 63, 33, 7, light ? LEAFY : [plain, shade, lit]);
+        sprite(b, c + 41, 28, BIKE, { ...metal, f: VAN });
+      }
+    }
+
+    const fly = () => {
+      const bird = buf(20, 20), [wingY, wing] = FLAP[Math.floor(p * 9) % 4];
+      sprite(bird, 0, 8, INVOICE, BIRD);
+      sprite(bird, 4, 6, FLYING, BIRD);
+      sprite(bird, 6, wingY, wing, BIRD);
+      const [x, y] = wayAt(q, room), toTheRight = wayAt(q + .01, room)[0] > wayAt(q - .01, room)[0];
+      put(b, bird, c + x - 10, y - 9, toTheRight);
+    };
+    const flying = q > 0 && q < 1, behind = q > .2 && q < .45; // behind the tower, or before it
+    if (behind) fly();
+
+    // three storeys of brick
+    rect(b, c + 5, 12, 17, 23, BRICK);
+    rect(b, c + 5, 11, 18, 2, FUR[2]);
+    for (const y of [15, 21, 27]) {
+      for (const x of [7, 12, 17]) rect(b, c + x, y, 4, 4, LIT);
+      rect(b, c + 6, y + 4, 16, 1, BRICK2);
+    }
+    rect(b, c + 5, 33, 17, 2, BRICK2);
+
+    // a glass wing with the entrance
+    rect(b, c - 20, 20, 16, 15, FUR[2]);
+    rect(b, c - 21, 19, 17, 2, FUR[3]);
+    for (const [x, lower] of [[-19, LIT], [-15, SCREEN], [-11, SCREEN], [-7, LIT]]) {
+      rect(b, c + x, 22, 3, 4, LIT);
+      rect(b, c + x, 27, 3, 8, lower);
+    }
+    rect(b, c - 15, 35, 7, 4, WOOD3);
+
+    // the tower between them, and its clock
+    rect(b, c - 5, 3, 11, 32, BRICK2);
+    rect(b, c - 6, 1, 13, 2, FUR[2]);
+    for (const y of [18, 24, 30]) rect(b, c, y, 1, 3, LIT);
+    oval(b, c, 9, 4.3, 4.3, CREAM);
+    const hand = (angle, length, colour) =>
+      line(b, c, 9, c + Math.sin(angle) * length, 9 - Math.cos(angle) * length, colour);
+    hand(q * Math.PI * 2 + 2.1, 2, WOOD2);
+    hand(q * Math.PI * 2 * 4, 3, FUR[4]);
+
+    if (flying && !behind) fly();
+    if (!flying) {
+      const nod = t % 3.4 > 3 ? 1 : 0;
+      sprite(b, c - 17, 12, PERCHED, BIRD);
+      sprite(b, c - 21, 11 + nod, INVOICE, BIRD);
+      sprite(b, c - 18, 9 + nod, HEAD, BIRD);
+    }
+  };
+
+  const STOPS = { train, van, ship, campus };
+  //#endregion
+
+  //#region Page: shows the drawings, 12 times a second and only what is in view
+
+  const LOOKS = { dusk, spring };
+  const TOLD = { // the picture, for screen readers
+    dusk: "at dusk in autumn, in front of a big moon, looking at a tree with rust-brown leaves",
+    spring: "on a spring morning, in front of a big sun, looking at a tree in blossom",
+  };
+  // icons and road on the light page: darker metal, green grass
+  const FRAMES = new Map([
+    [FUR[0], col("#8f9dba")],
+    [FUR[1], col("#7685a6")],
+    [FUR[2], col("#5f6c8b")],
+    [TURF, col("#98cb86")],
+    [TURF2, col("#7bb36a")],
+  ]);
+
+  const root = document.documentElement, orb = document.getElementById("orb");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"); // calm.matches: nothing moves
+
+  let look = root.dataset.look, was = look;
+  let fade = 1; // how far the picture has changed from `was` into `look`
+
+  // ---- one view for each canvas
+  const views = [...document.querySelectorAll("canvas")].map(el => {
+    const name = el.dataset.icon;
+    return {
+      el,
+      out: el.getContext("2d"),
+      icon: ICONS[name] || STOPS[name], // nothing for the big picture
+      stop: name in STOPS,
+      w: 0,
+      h: 0,
+      still: {}, // the big picture's still part, per look
+      t: 1, // seconds it has been in view
+      from: -9, // when it began to play
+      turn: 0, // how often it has played
+      seen: false,
+    };
+  });
+  const viewOf = el => views.find(v => v.el === el);
+
+  // ---- drawing
+
+  const drawScene = (v, name) => {
+    const b = buf(v.w, v.h);
+    if (!v.still[name]) {
+      v.still[name] = buf(v.w, v.h);
+      LOOKS[name].still(v.still[name]);
+    }
+    b.d.set(v.still[name].d);
+    LOOKS[name].move(b, calm.matches ? 4.6 : v.t);
+    return b;
+  };
+
+  const drawPicture = v => {
+    const b = drawScene(v, look);
+    if (fade === 1) return b;
+    const old = drawScene(v, was);
+    for (let y = 0; y < b.h; y++) {
+      for (let x = 0; x < b.w; x++) if (mixed(x, y) > fade) b.d[y * b.w + x] = old.d[y * b.w + x];
+    }
+    return b;
+  };
+
+  const drawIcon = v => {
+    const b = buf(v.w, v.h), light = look === "spring";
+    if (calm.matches) v.icon(b, 9, v.turn, 0, light);
+    else v.icon(b, v.t - v.from, v.turn, v.t, light);
+    if (light) b.d = b.d.map(c => FRAMES.get(c) || c);
+    return b;
+  };
+
+  const show = v => {
+    if (!v.w) return;
+    const b = v.icon ? drawIcon(v) : drawPicture(v);
+    v.out.putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer), b.w, b.h), 0, 0);
+  };
+
+  // ---- size: how many pixels a drawing gets in the room it has
+
+  const size = v => {
+    const width = v.el.clientWidth, height = v.el.clientHeight;
+    if (!width || !height) return;
+    const scale = Math.max(3, Math.round(width / 285));
+    const [w, h] = v.stop ? [Math.round(width / 3), 42]
+      : v.icon ? [40, 34]
+      : [Math.ceil(width / scale), Math.ceil(height / scale)];
+    if (v.w !== w || v.h !== h) {
+      v.w = v.el.width = w;
+      v.h = v.el.height = h;
+      v.still = {};
+      if (!v.icon) placeOrb(w, h, width / w);
+    }
+    show(v);
+  };
+
+  // the button lies exactly over the moon or sun
+  const placeOrb = (w, h, scale) => {
+    place.lay(w, h);
+    const { mx, my, r } = place;
+    Object.assign(orb.style, {
+      left: (mx - r) * scale + "px",
+      top: (my - r) * scale + "px",
+      width: r * 2 * scale + "px",
+      height: r * 2 * scale + "px",
+    });
+  };
+
+  // ---- time
+
+  const REST = 3.4, TURN = 3.6, PAUSE = 7.2; // seconds: a drawing plays, the next begins, a round ends
+  const play = v => {
+    if (v.t - v.from <= REST) return;
+    v.from = v.t;
+    v.turn++;
+  };
+
+  // in each row, icons and road, the drawings play one after another and then rest
+  const rows = [false, true].map(stop => ({
+    views: views.filter(v => v.icon && v.stop === stop),
+    clock: 0,
+    next: 0,
+  }));
+  const playRow = (row, dt) => {
+    const n = row.views.length, round = Math.floor(row.next / n), inRound = row.next % n;
+    row.clock += dt;
+    if (row.clock <= 1 + inRound * TURN + round * (n * TURN + PAUSE)) return;
+    const v = row.views[inRound];
+    row.next++;
+    if (v.seen) play(v);
+  };
+
+  let timer = 0, last = 0;
+  const step = now => {
+    timer = 0;
+    if (calm.matches || !views.some(v => v.seen)) return;
+    timer = requestAnimationFrame(step);
+    if (now - last < 80) return;
+    const dt = Math.min(.2, (now - last) / 1000);
+    last = now;
+
+    for (const row of rows) if (row.views.some(v => v.seen)) playRow(row, dt);
+    for (const v of views) {
+      if (!v.seen) continue;
+      v.t += dt;
+      show(v);
+    }
+    fade = Math.min(1, fade + dt / .7);
+  };
+  const go = () => {
+    if (calm.matches) views.forEach(show);
+    else if (!timer) timer = requestAnimationFrame(step);
+  };
+
+  // ---- dusk or spring. Pressing the moon or sun holds until the page is loaded again: nothing is stored
+
+  const turn = to => {
+    const light = to === "spring";
+    was = look;
+    look = root.dataset.look = to;
+    fade = calm.matches || was === to ? 1 : 0;
+    document.querySelector("meta[name=theme-color]").content = light ? "#8fcbe8" : "#3a2740";
+    document.getElementById("view").setAttribute(
+      "aria-label",
+      "Pixel art: Misty, an Australian Shepherd, sits on a hill " + TOLD[to]);
+    orb.setAttribute("aria-label", light ? "Change to dusk" : "Change to a spring morning");
+    go();
+  };
+
+  // ---- "Say hello": once the page has come to rest, the title shows that this is the place
+
+  const reach = document.getElementById("reach");
+  const greet = () => {
+    let at = -1, still = 0;
+    const wait = () => {
+      still = scrollY === at ? still + 1 : 0;
+      at = scrollY;
+      if (still < 8) requestAnimationFrame(wait);
+      else reach.classList.add("here");
+    };
+    reach.classList.remove("here");
+    requestAnimationFrame(wait);
+  };
+
+  // ---- start
+
+  const sized = new ResizeObserver(list => list.forEach(e => size(viewOf(e.target))));
+  const seen = new IntersectionObserver(list => {
+    for (const e of list) viewOf(e.target).seen = e.isIntersecting;
+    go();
+  });
+  for (const v of views) {
+    sized.observe(v.el);
+    seen.observe(v.el);
+    if (v.icon) v.el.parentNode.addEventListener("pointerenter", () => play(v));
+  }
+  const daylight = matchMedia("(prefers-color-scheme: light)");
+  daylight.addEventListener("change", () => turn(daylight.matches ? "spring" : "dusk"));
   orb.addEventListener("click", () => turn(look === "spring" ? "dusk" : "spring"));
-  matchMedia("(prefers-color-scheme: light)").addEventListener("change", e => turn(e.matches ? "spring" : "dusk"));
+  calm.addEventListener("change", go);
+  document.querySelector("#hero .btn").addEventListener("click", greet);
   turn(look);
+  //#endregion
 }
 </script>
 </body>

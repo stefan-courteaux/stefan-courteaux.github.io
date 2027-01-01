@@ -128,7 +128,8 @@
   /* Drift is Pin's opposite: all three on Auto, nothing held */
   $("drift").onclick = () => {
     if (slowly()) { S.slow = false; paint(); save(); return; }
-    S.slow = true; if (drifting()) return release(); /* off, slow, fast, off; the next visit opens at the pace Drift was left at, or slow */
+    if (!(S.pin && S.drift && S.auto && S.color === "auto")) S.slow = true; /* a pinned Drift goes on at the pace it had */
+    if (drifting()) return release(); /* off, slow, fast, off; the next visit opens at the pace Drift was left at, or slow */
     keep(); S.color = "auto"; setPin(""); if (!S.drift) driftInfs(); if (!S.auto) driftScenes(); reel.nod(["inf", "scene", "color"], true);
   };
   const setColor = id => {
@@ -226,11 +227,11 @@
   })();
 
   /* presentation: U leaves only the picture and the name; U again or any other key brings the buttons back and does nothing else.
-     Modifiers, shortcuts and volume keys don't count, so that a screenshot can be taken */
+     Space still plays and pauses. Modifiers, shortcuts and volume keys don't count, so that a screenshot can be taken */
   let focused = null;
   addEventListener("keydown", e => {
     const bare = $("player").classList.contains("bare"), u = e.key.toLowerCase() === "u";
-    if (e.metaKey || e.ctrlKey || e.altKey || /^(Shift|Control|Alt|AltGraph|Meta|Fn|CapsLock|Dead|Unidentified|PrintScreen|Audio.*|Media.*|Brightness.*)$/.test(e.key) || !bare && !u) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || /^(Shift|Control|Alt|AltGraph|Meta|Fn|CapsLock|Dead|Unidentified|PrintScreen|Audio.*|Media.*|Brightness.*)$/.test(e.key) || (bare ? e.code === "Space" : !u)) return;
     e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; /* a key held down switches once */
     if (!bare) { tour.stop(); show(null); focused = document.activeElement; focused?.blur(); }
     $("player").classList.toggle("bare", !bare);
@@ -333,7 +334,11 @@
     }
   }
   document.addEventListener("visibilitychange", () => { if (playing && !document.hidden) { fresh(); if (ctx.state !== "running") wake(); } pump(); });
-  document.addEventListener("keydown", e => { if (e.code === "Space" && !e.target.closest("button,input")) { e.preventDefault(); if (!e.repeat) toggle(); } });
+  /* Space plays and pauses, also after a click has left the focus on a button. Only for someone going round with Tab, and in the tour, does it press the button itself */
+  let tabbed = false; addEventListener("pointerdown", () => { tabbed = false; }, true); addEventListener("keydown", e => { if (e.key === "Tab") tabbed = true; }, true);
+  const plays = e => e.code === "Space" && !e.target.closest(tabbed ? "button,a" : "#card");
+  document.addEventListener("keydown", e => { if (plays(e)) { e.preventDefault(); if (!e.repeat) toggle(); } });
+  document.addEventListener("keyup", e => { if (plays(e)) e.preventDefault(); }); /* Firefox presses a button on the way up */
   const stage = $("stage");
   $("full").hidden = !document.fullscreenEnabled;
   $("full").onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : $("player").requestFullscreen()).catch(() => { $("full").hidden = true; }); };

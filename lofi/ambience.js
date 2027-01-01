@@ -39,11 +39,11 @@ const PLACES = {
       f.setValueAtTime(420, t); f.linearRampToValueAtTime(750, t + up * .65); f.linearRampToValueAtTime(2100, t + up + .1); f.setTargetAtTime(550, t + up + .2, back / 3.5); }, .3);
   },
   /* the pond: crickets left and right, still water, a frog and a plop now and then */
-  pond({ ctx, R, rnd, out, bed, sway, tone, burst, often, cricket, G, F, P }) {
+  pond({ R, rnd, out, bed, sway, tone, burst, often, cricket, G, F, P, O }) {
     const night = G(.13, out); bed("pink", F("bandpass", 600, .5, night)); sway(.09, .04, night.gain);
     cricket(4320, -.7, .085, () => rnd(.55, 1.1)); cricket(3890, .6, .06, () => rnd(.7, 1.9)); cricket(4700, .15, .025, () => rnd(.4, .8));
     often(() => rnd(7, 18), t => { const x = rnd(-.5, .5), f = rnd(95, 125), g = G(1, P(x, out)), n = 1 + (R() < .6); /* a throat closing and opening some 28 times a second */
-      for (let i = 0; i < n; i++) for (let j = 0; j < 7; j++) { const o = ctx.createOscillator(), e = G(0, F("bandpass", 520 + i * 240 + j * 22, 3, g)), at = t + i * .34 + j * .034; o.type = "sawtooth"; o.frequency.value = f * (1 + j * .012); e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(.8 * Math.sin((j + 1) / 8 * 3.14), at + .008); e.gain.linearRampToValueAtTime(0, at + .03); o.connect(e); o.start(at); o.stop(at + .04); } }, rnd(3, 7));
+      for (let i = 0; i < n; i++) for (let j = 0; j < 7; j++) { const o = O(), e = G(0, F("bandpass", 520 + i * 240 + j * 22, 3, g)), at = t + i * .34 + j * .034; o.type = "sawtooth"; o.frequency.value = f * (1 + j * .012); e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(.8 * Math.sin((j + 1) / 8 * 3.14), at + .008); e.gain.linearRampToValueAtTime(0, at + .03); o.connect(e); o.start(at); o.stop(at + .04); } }, rnd(3, 7));
     often(() => rnd(6, 15), t => { const x = rnd(-.6, .6); tone(t, .11, .2, 330, 900, x); burst(t, .05, .025, "bandpass", 1100, .8, x); if (R() < .5) tone(t + .13, .07, .09, 520, 1250, x); }, rnd(2, 6));
   },
   /* adventure: wind over the grass, and three sheep whose bells knock while they graze */
@@ -132,12 +132,12 @@ const PLACES = {
     often(() => 1.65 + rnd(-.12, .12), t => { const out = n++ % 2, rest = n % 26 > 19; breath.gain.setTargetAtTime(rest ? 0 : out ? .3 : .2, t, .14); breath.gain.setTargetAtTime(.012 * !rest, t + 1.25, .09); }, 1.5);
   },
   /* signal: oppressive. A throaty drone whose vowel shifts, far synth swells that open and close, a rare impact deep below; over that mains hum on the key note, a relay ticking, and bytes in high and low blips that spell something */
-  cyber({ ctx, R, rnd, out, sway, tone, burst, often, hum, note, G, F, P }) {
+  cyber({ R, rnd, out, sway, tone, burst, often, hum, note, G, F, P, O }) {
     const chest = G(.5), throat = G(.2, out); hum(-.05, -2, "sawtooth", chest); hum(.07, -2, "sawtooth", chest); hum(0, -3, "triangle", G(.07, out)); sway(.037, .09, throat.gain);
     for (const [f, q, v, w, d] of [[300, 5, 1, .029, 110], [760, 7, .5, .043, 260]]) { const b = F("bandpass", f, q, G(v, throat)); chest.connect(b); sway(w, d, b.frequency); }
     let turn = 0; often(() => rnd(13, 24), t => { const s = [0, 7, 0, -5][turn++ % 4], d = rnd(7, 10), x = rnd(-.5, .5), g = G(0, P(x, out)), lp = F("lowpass", 110, 2.5, g), f = note(s, -1);
       g.gain.setValueCurveAtTime(Float32Array.from({ length: 65 }, (_, i) => .075 * Math.sin((i / 64) ** .7 * Math.PI) ** 1.5), t, d); lp.frequency.setValueAtTime(110, t); lp.frequency.exponentialRampToValueAtTime(rnd(650, 1100), t + d * .4); lp.frequency.exponentialRampToValueAtTime(110, t + d);
-      for (const c of [-9, 1, 10]) { const o = ctx.createOscillator(); o.type = "sawtooth"; o.detune.value = c; o.frequency.setValueAtTime(f * .97, t); o.frequency.exponentialRampToValueAtTime(f, t + 1.4); o.connect(lp); o.start(t); o.stop(t + d + .05); } }, 4);
+      for (const c of [-9, 1, 10]) { const o = O(); o.type = "sawtooth"; o.detune.value = c; o.frequency.setValueAtTime(f * .97, t); o.frequency.exponentialRampToValueAtTime(f, t + 1.4); o.connect(lp); o.start(t); o.stop(t + d + .05); } }, 4);
     often(() => rnd(24, 45), t => { tone(t, 4.5, .3, 72, 33, 0, .03); tone(t, 1.6, .09, 145, 66, 0, .02); burst(t, 2.6, .05, "lowpass", 240, .6, 0, .04); }, rnd(9, 14));
     const g = G(.075, out), f = F("lowpass", 330, 1.2, g); hum(0, -2, "sawtooth", G(.5, f)); hum(.06, -2, "sawtooth", G(.4, f)); hum(7, -1, "sine", G(.12, f)); sway(.05, 90, f.frequency); sway(.13, .02, g.gain);
     const says = "still here "; let k = 0;
@@ -198,10 +198,11 @@ const PLACES = {
 const TRIM = { adventure: 2.4, journey: 2.4, clouds: 1.8, desert: 2.3, snow: 2, jungle: 2.8, lanterns: 2.4, study: 2.2, bars: 1.2, cyber: .8, arcade: .85, drive: .65, sea: .65, cataclysm: .6 };
 
 function createAmbience(ctx, dest) {
-  const sr = ctx.sampleRate, R = Math.random, rnd = (a, b) => a + R() * (b - a);
-  const G = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
-  const F = (type, f, q, to) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; if (to) b.connect(to); return b; };
-  const P = (x, to) => { if (!ctx.createStereoPanner) return G(1, to); const p = ctx.createStereoPanner(); p.pan.value = x; p.connect(to); return p; };
+  const sr = ctx.sampleRate, { part, source, sound } = createTidy(ctx) /* see music.js */, R = Math.random, rnd = (a, b) => a + R() * (b - a);
+  const G = (v, to) => { const g = part("Gain"); g.gain.value = v; if (to) g.connect(to); return g; };
+  const F = (type, f, q, to) => { const b = part("BiquadFilter"); b.type = type; b.frequency.value = f; b.Q.value = q; if (to) b.connect(to); return b; };
+  const P = (x, to) => { if (!ctx.createStereoPanner) return G(1, to); const p = part("StereoPanner"); p.pan.value = x; p.connect(to); return p; };
+  const O = () => source(ctx.createOscillator()), B = kind => { const s = source(ctx.createBufferSource()); s.buffer = buf(kind); return s; };
   const guard = ctx.createDynamicsCompressor(); guard.threshold.value = -9; guard.ratio.value = 12; guard.attack.value = .002; guard.release.value = .15; guard.knee.value = 4; guard.connect(dest);
   const master = G(0, guard), soften = F("lowpass", 7500, .5, master);
 
@@ -240,11 +241,11 @@ function createAmbience(ctx, dest) {
   /* one place that is sounding: its own fader, and everything it started */
   function place(id) {
     const out = G(0, soften), made = [], every = [];
-    const bed = (kind, to, rate = 1) => { const s = ctx.createBufferSource(); s.buffer = buf(kind); s.loop = true; s.playbackRate.value = rate; s.connect(to); s.start(0, R() * 7); made.push(s); return s; };
-    const sway = (f, depth, param) => { const o = ctx.createOscillator(), g = G(depth); o.frequency.value = f; o.connect(g); g.connect(param); o.start(); made.push(o); };
+    const bed = (kind, to, rate = 1) => { const s = B(kind); s.loop = true; s.playbackRate.value = rate; s.connect(to); s.start(0, R() * 7); made.push(s); return s; };
+    const sway = (f, depth, param) => { const o = O(), g = G(depth); o.frequency.value = f; o.connect(g); g.connect(param); o.start(); made.push(o); };
     /* a puff of noise; v is its level after the filter, however narrow that is */
-    const burst = (t, d, lv, type, f, q, pan, a = .001) => { const v = lv / .2 / (type === "bandpass" ? Math.sqrt(Math.min(1, 3.14 * f / q / sr)) : 1), s = ctx.createBufferSource(), g = G(0, P(pan, out)); s.buffer = buf("white"); s.connect(F(type, f, q, g)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(v * .001, t + a + d); s.start(t, R() * 7); s.stop(t + a + d + .02); };
-    const tone = (t, d, v, f0, f1, pan, a = .003) => { const o = ctx.createOscillator(), g = G(0, P(pan, out)); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + a + d * .6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(v * .001, t + a + d); o.connect(g); o.start(t); o.stop(t + a + d + .02); };
+    const burst = (t, d, lv, type, f, q, pan, a = .001) => { const v = lv / .2 / (type === "bandpass" ? Math.sqrt(Math.min(1, 3.14 * f / q / sr)) : 1), s = B("white"), g = G(0, P(pan, out)); s.connect(F(type, f, q, g)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(v * .001, t + a + d); s.start(t, R() * 7); s.stop(t + a + d + .02); };
+    const tone = (t, d, v, f0, f1, pan, a = .003) => { const o = O(), g = G(0, P(pan, out)); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + a + d * .6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(v * .001, t + a + d); o.connect(g); o.start(t); o.stop(t + a + d + .02); };
     /* call f(t) again and again, waiting gap() seconds in between */
     const now = ctx.currentTime, often = (gap, f, first = gap()) => every.push({ t: now + first, gap, f });
     /* a cricket: short trains of pulses, far off to one side */
@@ -253,14 +254,14 @@ function createAmbience(ctx, dest) {
     const wind = (kind, q, pan, lv, f0) => { const g = G(lv, P(pan, out)), f = F("bandpass", f0, q, g); bed(kind, f, rnd(.85, 1)); return (t, v, up, back, f1) => { g.gain.setTargetAtTime(v, t, up / 2.5); g.gain.setTargetAtTime(lv, t + up, back / 3); f.frequency.setTargetAtTime(f1, t, up / 2); f.frequency.setTargetAtTime(f0, t + up, back / 2.5); }; };
     const bell = (t, f, v, d, pan, parts) => { for (const [k, w] of parts) tone(t, d / Math.sqrt(k), v * w, f * k, f * k, pan, .002); };
     /* a steady tone, s semitones above the key note; it moves along when the key changes */
-    const hum = (s, o, type, to) => { const n = ctx.createOscillator(); n.type = type; n.frequency.value = note(s, o); n.connect(to); n.start(); made.push(n); hums.push([n, s, o]); };
+    const hum = (s, o, type, to) => { const n = O(); n.type = type; n.frequency.value = note(s, o); n.connect(to); n.start(); made.push(n); hums.push([n, s, o]); };
     /* a wisp of air: up seconds to appear, down seconds to vanish, gliding from f0 to f1 and from side x0 to x1 */
-    const wisp = (t, up, down, lv, f0, f1, x0, x1) => { const p = P(x0, out), g = G(0, p), f = F("bandpass", f0, 3.6, g), s = ctx.createBufferSource(), v = lv / .2 / Math.sqrt(Math.min(1, 3.14 * f0 / 3.6 / sr)), end = t + up + down;
-      s.buffer = buf("white"); s.connect(f); g.gain.setValueCurveAtTime(Float32Array.from({ length: 33 }, (_, i) => v * Math.sin(i / 32 * Math.PI) ** 2), t, up + down); f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, end);
+    const wisp = (t, up, down, lv, f0, f1, x0, x1) => { const p = P(x0, out), g = G(0, p), f = F("bandpass", f0, 3.6, g), s = B("white"), v = lv / .2 / Math.sqrt(Math.min(1, 3.14 * f0 / 3.6 / sr)), end = t + up + down;
+      s.connect(f); g.gain.setValueCurveAtTime(Float32Array.from({ length: 33 }, (_, i) => v * Math.sin(i / 32 * Math.PI) ** 2), t, up + down); f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, end);
       if (p.pan) { p.pan.setValueAtTime(x0, t); p.pan.linearRampToValueAtTime(Math.max(-1, Math.min(1, x1)), end); } s.start(t, R() * 4); s.stop(end + .05); };
     /* a whoosh: the pitch climbs from low to top and falls back while it crosses from one side to the other */
     const whoosh = (t, v, up, low, top) => { const x = R() < .5 ? -.8 : .8; wisp(t, up, up * .9, v, low, top, x, 0); wisp(t + up * .9, up, up * 1.5, v * .9, top, low, x * .1, -x); };
-    const hums = [], act = PLACES[id]({ ctx, R, rnd, out, bed, sway, burst, tone, often, cricket, wind, bell, hum, wisp, whoosh, note, G, F, P }) || {}, beat = typeof act === "function" ? act : act.beat;
+    const hums = [], act = sound(() => PLACES[id]({ ctx, R, rnd, out, bed, sway, burst, tone, often, cricket, wind, bell, hum, wisp, whoosh, note, G, F, P, O }), true) || {}, beat = typeof act === "function" ? act : act.beat;
     return { id, out, beat, see: act.see, every, hums, stop(t) { for (const n of made) try { n.stop(t); } catch {} } };
   }
 
@@ -275,10 +276,10 @@ function createAmbience(ctx, dest) {
       if (here) { here.out.gain.setValueAtTime(0, t); here.out.gain.linearRampToValueAtTime(TRIM[id] || 1, t + (cut ? .4 : 1.2)); }
     },
     tune(k) { if (k === key) return; key = k; if (here) for (const [n, s, o] of here.hums) n.frequency.setTargetAtTime(note(s, o), ctx.currentTime, .4); }, /* the key of the music */
-    see(pass) { if (here && here.see) here.see(pass); }, /* what crosses the picture, see PLACES */
+    see(pass) { if (here && here.see) sound(() => here.see(pass)); }, /* what crosses the picture, see PLACES */
     level(x) { loud = x; master.gain.setTargetAtTime(1.5 * x, ctx.currentTime, .08); },
     /* single sounds up to this moment; at zero nothing is made */
-    schedule(until) { if (here) for (const e of here.every) { if (e.t < ctx.currentTime) e.t = ctx.currentTime + R() * .05; while (e.t < until) { if (loud) e.f(e.t); e.t += e.gap(); } } },
-    beat(t, n, d) { if (here && here.beat && loud) here.beat(t, n, d); }, /* d: seconds per beat */
+    schedule(until) { if (here) for (const e of here.every) { if (e.t < ctx.currentTime) e.t = ctx.currentTime + R() * .05; while (e.t < until) { if (loud) sound(() => e.f(e.t)); e.t += e.gap(); } } },
+    beat(t, n, d) { if (here && here.beat && loud) sound(() => here.beat(t, n, d)); }, /* d: seconds per beat */
   };
 }

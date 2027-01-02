@@ -494,8 +494,8 @@ body, .band { transition: background-color .7s, color .7s; }
       <li>
         <canvas data-icon="van" role="img" aria-label="A delivery van"></canvas>
         <b>2012</b>
-        <h3>Kiala, UPS, Coyote</h3>
-        <p>From developer to architect and team lead</p>
+        <h3>Kiala, UPS</h3>
+        <p>From developer to architect</p>
       </li>
       <li>
         <canvas data-icon="ship" role="img" aria-label="A container ship"></canvas>
@@ -1825,36 +1825,74 @@ body, .band { transition: background-color .7s, color .7s; }
     rect(b, c + 17, 29 + y, 2, 2, p > 1.7 ? LIT : CREAM);
   };
 
-  // ---- a delivery van: the parcel behind its open door hops out through the roof and back in
+  // ---- a delivery van: a courier wheels a parcel to the side door, puts it in and leaves
+
+  const PARCEL = [
+    "pppttpppp",
+    "pppttpppp",
+    "pppttpppp",
+    "pppttpppp",
+    "pppttpppp",
+    "pppttpppp",
+    "pppttpppp",
+    "ddddddddd",
+  ];
+  const PARCEL_COLOURS = { p: WOOD3, t: CREAM, d: WOOD };
+
+  // c: cap, s: skin, j: jacket, t: trousers, b: shoes
+  const COURIER = [
+    "..ccc..",
+    "..cccc.",
+    "..sss..",
+    "..sss..",
+    ".jjjj..",
+    ".jjjjj.",
+    ".jjjjj.",
+    ".jjjj..",
+    ".jjjj..",
+    ".tttt..",
+  ];
+  const STANDING = [
+    "..ttt..",
+    "..ttt..",
+    "..ttt..",
+    "..bbbb.",
+  ];
+  const STRIDING = [
+    ".tt.tt.",
+    ".tt.tt.",
+    "tt...tt",
+    "bb...bb",
+  ];
+  const COURIER_COLOURS = { c: RED2, s: col("#b87d5b"), j: SEA, t: FUR[2], b: FUR[4] };
+
+  // how far p is on its way from one moment to another: 0 to 1
+  const during = (p, from, to) => Math.min(1, Math.max(0, (p - from) / (to - from)));
+
   const van = (b, p) => {
     const c = b.w >> 1;
-    const y = p <= 1.4 || p >= 2 ? 0 : p < 1.6 ? 2 : p < 1.8 ? 0 : 1; // y: it sags when the parcel lands
+    const LOADED = 2.1; // the moment the parcel is in
+    const y = p < LOADED || p >= 2.6 ? 0 : p < 2.3 ? 2 : p < 2.45 ? 0 : 1; // y: the van sags under it
 
     // road
     turf(b, 38);
     rect(b, 0, 35, b.w, 3, TAR);
     for (let x = 1; x < b.w; x += 8) rect(b, x, 36, 4, 1, CREAM);
 
-    // the back, with an open door
+    // the back, with the opening of the side door
     rect(b, c - 18, 16 + y, 23, 17, VAN);
     rect(b, c - 18, 16 + y, 23, 1, SEA2);
     rect(b, c - 18, 30 + y, 23, 3, VAN2);
     rect(b, c - 13, 18 + y, 11, 11, SCREEN);
     rect(b, c - 13, 29 + y, 11, 1, FUR[1]);
 
-    // the hatch in the roof
-    if (p > .15 && p < 1.5) {
-      rect(b, c - 13, 16 + y, 11, 2, SCREEN);
-      rect(b, c - 14, 12 + y, 1, 5, SEA2);
-      rect(b, c - 2, 12 + y, 1, 5, SEA2);
+    // The parcel in the van. The door slides shut on it, and opens again for the next one
+    if (p < .5 || p >= LOADED) sprite(b, c - 12, 21 + y, PARCEL, PARCEL_COLOURS);
+    const door = Math.round(11 * (during(p, .1, .4) - during(p, .6, .9)));
+    if (door) {
+      rect(b, c - 13, 18 + y, door, 11, VAN);
+      rect(b, c - 14 + door, 18 + y, 1, 11, VAN2);
     }
-
-    // the parcel
-    const q = (p - .3) / 1.1, hop = q > 0 && q < 1 ? 4 * q * (1 - q) * 20 : 0;
-    const top = Math.round(21 + y - hop);
-    rect(b, c - 12, top, 9, 8, WOOD3);
-    rect(b, c - 9, top, 2, 7, CREAM);
-    rect(b, c - 12, top + 7, 9, 1, WOOD);
 
     // the cab: body, window and headlight
     flat(b, [
@@ -1867,6 +1905,20 @@ body, .band { transition: background-color .7s, color .7s; }
 
     wheel(b, c - 11, 33, 3);
     wheel(b, c + 11, 33, 3);
+
+    // the courier comes in from the left, before the van, and leaves the same way
+    const here = during(p, .7, 1.6) - during(p, 2.3, 3.2);
+    if (!here) return;
+    const away = -18, x = Math.round(away + (c - 20 - away) * here), leaving = p > 2.2;
+    const lift = during(p, 1.7, LOADED) - during(p, LOADED, 2.2);
+    const legs = here < 1 && Math.floor(p * 6) % 2 ? STRIDING : STANDING;
+    rect(b, x + 7, 25, 1, 12, FUR[1]);
+    rect(b, x + 7, 36, 9, 1, FUR[1]);
+    wheel(b, x + 7, 36, 1);
+    if (p < LOADED) sprite(b, x + 8, 28 - 7 * lift, PARCEL, PARCEL_COLOURS);
+    const courier = [...COURIER, ...legs];
+    sprite(b, x, 24, leaving ? mirrored(courier) : courier, COURIER_COLOURS);
+    rect(b, x + 5, 30 - 4 * lift, 2, 1, COURIER_COLOURS.s); // the hand, which goes up with the parcel
   };
 
   // ---- a container ship between two quays: one more container comes down
@@ -1876,6 +1928,47 @@ body, .band { transition: background-color .7s, color .7s; }
     dot(b, x + 2, y + 1, FUR[3]);
     dot(b, x + 4, y + 1, FUR[3]);
   };
+
+  // every third time a whale comes up before the ship, with a container of its own
+  const WHALE = [
+    "..........qqqqqq.......",
+    "..........qqoqoq.......",
+    ".hh..hh...qqqqqq.......",
+    ".hhhhhh...oooooo.......",
+    "...hh.....hhhhhhhhhh...",
+    "...bb...hhbbbbbbbbbbh..",
+    "...bbb.bbbbbbbbbbbbbbb.",
+    "....bbbbbbbbbbbbbbkbbbb",
+    "....bbbbbbbbbbbbbbbbbbb",
+    ".....wwwwwwwwwwwwwwwww.",
+  ];
+  const WHALE_COLOURS = { q: GOLD, o: FUR[3], h: FUR[0], b: FUR[1], w: CREAMY, k: SCREEN };
+  const SPOUT = [
+    [
+      "...",
+      "...",
+      ".s.",
+      ".s.",
+    ], [
+      "s.s",
+      ".s.",
+      ".s.",
+      ".s.",
+    ], [
+      "s.s",
+      "...",
+      "s.s",
+      ".s.",
+    ],
+  ];
+  const whale = (b, p, x) => {
+    const up = during(p, 1.7, 2.1) - during(p, 2.8, 3.2);
+    if (!up) return;
+    const top = Math.round(36 - 9 * up);
+    sprite(b, x, top, WHALE.slice(0, 38 - top), WHALE_COLOURS); // the rest is below the water
+    if (p > 2.15 && p < 2.7) sprite(b, x + 18, top, SPOUT[Math.floor((p - 2.15) * 8) % 3], { s: WHITE });
+  };
+
   const ship = (b, p, n, t) => {
     const c = b.w >> 1, y = Math.sin(t * 1.3) > 0 ? 1 : 0; // y: it bobs
 
@@ -1899,6 +1992,8 @@ body, .band { transition: background-color .7s, color .7s; }
     // hull
     flat(b, [[c - 20, 27 + y], [c + 20, 27 + y], [c + 15, 38 + y], [c - 17, 38 + y]], FUR[3], false);
     flat(b, [[c - 18, 33 + y], [c + 18, 33 + y], [c + 15, 38 + y], [c - 17, 38 + y]], RED2, false);
+
+    if (n && n % 3 === 0) whale(b, p, c - 11);
 
     // water with waves that roll by, and the quays
     rect(b, 0, 36, b.w, 4, SEA);

@@ -28,7 +28,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content=
-"Pixel art: Misty, an Australian Shepherd, sits on a hill on a spring morning, in front of a big sun">
+"Pixel art: Misty, an Australian Shepherd, sits on a hill at dusk, in front of a big moon">
 <meta name="twitter:card" content="summary_large_image">
 
 <script>
@@ -38,23 +38,35 @@
     matchMedia("(prefers-color-scheme: light)").matches ? "spring" : "dusk";
 </script>
 
-<!-- a heart before the moon, 12 x 12 -->
+<!-- Misty's face before the sun, 16 x 16 -->
 <link rel="icon" href="data:image/svg+xml,
-  %3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E
-  %3Cpath fill='%23241c35' d='M0 0h12v12H0z'/%3E
-  %3Cpath fill='%23fbe7b8' d='M4 1h4v1h2v2h1v4h-1v2H8v1H4v-1H2V8H1V4h1V2h2z'/%3E
-  %3Cpath fill='%23ef6f5e' d='M3 4h2v1h2V4h2v2H8v1H7v1H5V7H4V6H3z'/%3E
+  %3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E
+  %3Cpath fill='%23241c35' d='M0 0h16v16H0z'/%3E
+  %3Cpath fill='%23ffcf57' d='M5 0h6v2h-6zM3 1h1v2h-1zM4 1h1v1h-1zM11 1h2v1h-2zM2 2h1v2h-1zM12 2h2v1h-2z
+    M1 3h1v10h-1zM13 3h2v1h-2zM14 4h1v9h-1zM0 5h1v6h-1zM15 5h1v6h-1zM2 9h1v5h-1zM13 9h1v5h-1z
+    M3 11h1v4h-1zM12 11h1v4h-1zM4 13h1v2h-1zM11 13h1v2h-1zM5 14h6v2h-6z'/%3E
+  %3Cpath fill='%233a3d56' d='M4 2h1v3h-1zM11 2h1v3h-1zM3 3h1v5h-1zM12 3h1v5h-1zM2 4h1v5h-1z
+    M13 4h1v5h-1z'/%3E
+  %3Cpath fill='%2394a2bd' d='M5 2h2v3h-2zM9 2h1v6h-1zM10 2h1v3h-1zM6 5h1v3h-1zM4 7h2v1h-2zM10 7h1v2h-1z
+    M11 7h1v1h-1zM5 8h1v1h-1z'/%3E
+  %3Cpath fill='%23fff8ec' d='M7 2h2v8h-2zM6 8h1v2h-1zM9 8h1v2h-1zM5 9h1v5h-1zM10 9h1v5h-1zM6 11h1v1h-1z
+    M9 11h1v1h-1zM6 13h4v1h-4z'/%3E
+  %3Cpath fill='%23cc7a3e' d='M4 5h2v1h-2zM10 5h2v1h-2zM3 8h2v3h-2zM11 8h2v3h-2zM4 11h1v2h-1z
+    M11 11h1v2h-1z'/%3E
+  %3Cpath fill='%2316161f' d='M4 6h1v1h-1zM11 6h1v1h-1zM6 10h4v1h-4zM7 11h2v2h-2zM6 12h1v1h-1z
+    M9 12h1v1h-1z'/%3E
+  %3Cpath fill='%238fdcf5' d='M5 6h1v1h-1zM10 6h1v1h-1z'/%3E
   %3C/svg%3E">
-<link rel="preload" href="pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="jersey-20.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="figtree.woff2" as="font" type="font/woff2" crossorigin>
 
 <style>
 /* #region Basics: fonts, colours of both looks, text */
 @font-face {
-  font-family: "Pixelify Sans";
-  font-weight: 500 600;
+  font-family: "Jersey 20";
+  font-weight: 400 600;
   font-display: swap;
-  src: url(pixelify-sans.woff2) format("woff2");
+  src: url(jersey-20.woff2) format("woff2");
 }
 @font-face {
   font-family: Figtree;
@@ -75,7 +87,7 @@
   --gold: #ffce7a;
   --dark: #241c35;
   --gut: max(20px, 5vw);
-  --px: "Pixelify Sans", "Courier New", monospace;
+  --px: "Jersey 20", "Courier New", monospace;
 }
 :root[data-look=spring] {
   color-scheme: light;
@@ -103,18 +115,43 @@ h1, h2, .btn {
   margin: 0;
   font-family: var(--px);
   font-variant-ligatures: none;
-  line-height: 1.1;
+  line-height: .95;
 }
 h1 {
-  font-size: clamp(52px, 9vw, 104px);
+  font-size: clamp(60px, 10.4vw, 120px);
   font-weight: 600;
 }
+/* a more open K than the font's own, equally wide. The real letter stays in the text, unseen */
+h1 span {
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter:
+    drop-shadow(2px 0 var(--sky))
+    drop-shadow(-2px 0 var(--sky))
+    drop-shadow(0 2px var(--sky))
+    drop-shadow(0 -2px var(--sky));
+}
+h1 span::before {
+  content: "";
+  display: inline-block;
+  width: calc(15em / 34); /* the font draws 34 pixels to the em */
+  height: calc(20em / 34);
+  margin-right: calc(-15em / 34);
+  background: currentColor;
+  --k: url("data:image/svg+xml,\
+    %3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 20' shape-rendering='crispEdges'%3E\
+    %3Cpath d='M1 0h4v20h-4zM10 0h4v2h-4zM9 2h5v1h-5zM9 3h4v1h-4zM8 4h5v1h-5zM8 5h4v1h-4zM7 6h5v1h-5z\
+      M6 7h5v1h-5zM5 8h5v1h-5zM5 9h4v2h-4zM5 11h5v1h-5zM6 12h5v1h-5zM7 13h5v1h-5zM8 14h4v1h-4z\
+      M8 15h5v1h-5zM9 16h4v1h-4zM9 17h5v1h-5zM10 18h4v2h-4z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--k) 0 0 / 100% 100%;
+  mask: var(--k) 0 0 / 100% 100%;
+}
 h2 {
-  font-size: 34px;
+  font-size: 40px;
   font-weight: 600;
 }
 article h2 {
-  font-size: 25px;
+  font-size: 29px;
   font-weight: 500;
 }
 p {
@@ -182,7 +219,7 @@ a:hover { color: var(--ink); }
   display: inline-block;
   margin: 4px;
   padding: 11px 18px;
-  font-size: 20px;
+  font-size: 23px;
   color: var(--dark);
   background: var(--b);
   text-decoration: none;
@@ -419,7 +456,7 @@ body, .band { transition: background-color .7s, color .7s; }
   <!-- the script describes the picture in full, season by season -->
   <canvas id="view" role="img" aria-label="Pixel art: Misty, an Australian Shepherd, sits on a hill"></canvas>
   <div>
-    <h1>Koromaru</h1>
+    <h1><span>K</span>oromaru</h1>
     <p>Freelance IT, teaching and pet projects.</p>
     <a class="btn" href="#contact">Say hello</a>
   </div>
@@ -514,7 +551,8 @@ body, .band { transition: background-color .7s, color .7s; }
         9320 Aalst, Belgium<br>
         VAT
         <a href="https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?ondernemingsnummer=1044800559"
-          >BE1044800559</a>
+          >BE1044800559</a><br>
+        RPR Gent - afdeling Dendermonde
       </p>
     </div>
     <div>

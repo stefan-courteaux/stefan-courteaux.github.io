@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  The page behind the QR code on the business card: one button that adds the contact.
+  Its address is printed, so it has to stay: https://koromaru.be/contact/
+  The pictures and the contact file are made by promo/brand.js in the repository, which reads the
+  details from the markup below: change them here and run it again.
+-->
+<head>
+<meta charset="utf-8">
+<title>Stefan Courteaux, Koromaru</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fdf6e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#241c35" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="site.png">
+
+<style>
+@font-face {
+  font-family: "Jersey 20";
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(../jersey-20.woff2) format("woff2");
+}
+@font-face {
+  font-family: Figtree;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(../figtree.woff2) format("woff2");
+}
+
+:root {
+  color-scheme: light dark;
+  --ground: #fdf6e6;
+  --ink: #3a2740;
+  --line: #e3cfc0;
+  --gold: #ffce7a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #241c35;
+    --ink: #fff1d0;
+    --line: #4a3b5c;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 28px 20px;
+  font: 17px/1.5 Figtree, system-ui, sans-serif;
+  text-align: center;
+  color: var(--ink);
+  background: var(--ground);
+}
+img { image-rendering: pixelated; }
+li img {
+  width: 32px;
+  height: 32px;
+}
+h1 {
+  margin: 16px 0 0;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 7px;
+}
+
+/* the same chunky corners as on the company page */
+.btn {
+  margin: 24px 4px 14px;
+  padding: 12px 22px;
+  font: 600 27px/.95 "Jersey 20", "Courier New", monospace;
+  font-variant-ligatures: none;
+  color: #241c35;
+  background: var(--gold);
+  text-decoration: none;
+  box-shadow:
+    0 -4px var(--gold),
+    0 4px var(--gold),
+    -4px 0 var(--gold),
+    4px 0 var(--gold);
+}
+.btn:hover { filter: brightness(1.1); }
+.btn:active { transform: translateY(2px); }
+.hint {
+  max-width: 21em;
+  font-size: 15px;
+  text-wrap: balance;
+}
+
+ul {
+  margin: 20px 0 16px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+li a {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 6px 0;
+  text-decoration: none;
+}
+li a:hover { text-decoration: underline; }
+address {
+  padding-top: 14px;
+  border-top: 2px solid var(--line);
+  font-size: 15px;
+  font-style: normal;
+}
+</style>
+</head>
+
+<body>
+<img src="misty.png" width="232" height="232" alt="Pixel art: Misty, an Australian Shepherd, before the moon">
+<h1>Stefan Courteaux</h1>
+<p id="does">Freelance IT and teaching</p>
+
+<a class="btn" href="stefan-courteaux.vcf">Add to contacts</a>
+<p class="hint">If your phone downloads a file, open it to save the contact.</p>
+
+<ul>
+  <li>
+    <a id="phone" href="tel:+32456330391"><img src="phone.png" alt="">+32 456 33 03 91</a>
+  <li>
+    <a id="mail" href="mailto:hello@koromaru.be"><img src="mail.png" alt="">hello@koromaru.be</a>
+  <li>
+    <a id="site" href="https://koromaru.be"><img src="site.png" alt="">koromaru.be</a>
+</ul>
+
+<address>Koromaru BV<br>Hekelgemstraat 82<br>9320 Aalst, Belgium</address>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# a contact file has Windows line endings: leave them alone
+*.vcf -text

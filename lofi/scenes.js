@@ -1,3 +1,4 @@
+/* Copyright 2026-2027 Koromaru BV. All rights reserved. Terms of use: LICENSE.txt */
 "use strict";
 /* Pixel visualizer. Scenes paint on a canvas about 96 pixels tall that CSS scales up.
    V holds what the music is doing; every scene reads it and nothing else. */

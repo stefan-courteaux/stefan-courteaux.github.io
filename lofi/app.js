@@ -1,3 +1,4 @@
+/* Copyright 2026-2027 Koromaru BV. All rights reserved. Terms of use: LICENSE.txt */
 "use strict";
 {
   /* The heart's menu. TIP_URL: your Stripe Payment Link. ANDROID_URL: the app's page on Google Play. While empty (""), Tip says "Coming soon" and the Android button is hidden.
@@ -5,7 +6,7 @@
   const TIP_URL = "https://buy.stripe.com/bJeeV652C1zw84r9wG9fW00", ANDROID_URL = "", PAGE_URL = "https://claude.ai/artifact/57vTiT4U4c99PP4rBEmGDW";
 
   const $ = id => document.getElementById(id), KEY = "lofi-drift-1";
-  const S = { on: ["asian"], bpm: 60, warmth: 55, vinyl: 35, energy: 50, space: 50, volume: 75, ambience: 40, mix: "both", scene: "journey", scenes: [], auto: false, drift: false, slow: true, melody: "00000000", color: "auto", pin: "", back: null, tab: "inf-pick", seen: false, toured: false, shown: [] }; /* shown: scenes in the order they were last on screen, most recent last; kept between visits */ /* color: a PALS id, or auto to follow the leading influence; pin: the colours showing when everything was pinned, or ""; back: what was chosen before Drift, to return to; tab: the panel last opened; seen: a panel has been opened, so the settings button need not beckon */ /* scenes: the chosen ones; scene: the one showing; auto: scenes are chosen to suit the influences; drift: influences come and go by themselves, two at a time; slow: the pace of Drift, one wave on its button or two; melody: the pads that are on, none = Auto; mix: what is heard, both, music or ambience */
+  const S = { on: ["asian"], bpm: 60, warmth: 55, vinyl: 35, energy: 50, space: 50, volume: 75, ambience: 40, mix: "both", scene: "journey", scenes: [], auto: false, drift: false, slow: true, melody: "00000000", color: "auto", pin: "", back: null, tab: "inf-pick", seen: false, toured: false, shown: [], heard: [], keys: true }; /* keys: listen to media keys, headphones and the lock screen */ /* shown: scenes in the order they were last on screen, most recent last; heard: the same for influences that played; both kept between visits */ /* color: a PALS id, or auto to follow the leading influence; pin: the colours showing when everything was pinned, or ""; back: what was chosen before Drift, to return to; tab: the panel last opened; seen: a panel has been opened, so the settings button need not beckon */ /* scenes: the chosen ones; scene: the one showing; auto: scenes are chosen to suit the influences; drift: influences come and go by themselves, two at a time; slow: the pace of Drift, one wave on its button or two; melody: the pads that are on, none = Auto; mix: what is heard, both, music or ambience */
   try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; for (const k in S) if (typeof o[k] === typeof S[k]) S[k] = o[k]; } catch {}
   S.on = [...new Set((Array.isArray(S.on) ? S.on : []).map(id => ({ renaissance: "classical", bossa: "cuban" })[id] || id))].filter(id => INFLUENCES.some(i => i.id === id));
   if (!PALS[S.pin]) S.pin = "";
@@ -15,12 +16,12 @@
   const vis = createVisuals($("view")), V = vis.V;
   const moved = id => ({ space: "adventure", kaleido: "drive", planets: "study" })[id] || id; /* scenes that were replaced */
   S.shown = Array.isArray(S.shown) ? S.shown.filter((id, i, a) => vis.SCENES[id] && a.indexOf(id) === i) : [];
+  S.heard = hear(Array.isArray(S.heard) ? S.heard.filter(id => INFLUENCES.some(i => i.id === id)) : []);
   S.scene = moved(S.scene); if (Array.isArray(S.scenes)) S.scenes = S.scenes.map(moved);
   if (!vis.SCENES[S.scene]) S.scene = "journey";
   S.scenes = (Array.isArray(S.scenes) ? S.scenes : []).filter(id => vis.SCENES[id]);
   if (!S.scenes.includes(S.scene)) S.scenes.push(S.scene);
   let ctx = null, eng = null, amb = null, spec = null, playing = false, timer = 0, off = 0;
-  const now = { chord: "", key: "", who: "" };
 
   /* ---------- controls ---------- */
   const svg = id => { const i = vis.ICONS[id], col = { a: i[0], l: i[1], m: i[2], d: i[3], D: i[3] }; let r = ""; i[4].split("|").forEach((row, y) => [...row].forEach((c, x) => { if (c !== ".") r += `<rect x="${x}" y="${y}" width="1.03" height="1.03" fill="${col[c]}"/>`; })); return `<svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges">${r}</svg>`; };
@@ -50,10 +51,18 @@
   const snap = () => { const { on, drift, scenes, scene, auto, color } = S; return { on: [...on], drift, scenes: [...scenes], scene, auto, color }; };
   const keep = () => { if (!S.pin && !drifting()) S.back = snap(); }; /* call before Drift or Pin takes over */
   const mark = (...keys) => { if (S.pin && S.back) { const m = snap(); for (const k of keys) S.back[k] = m[k]; save(); } }; /* a choice made while pinned is the listener's own too */
-  /* every visit opens in Drift, from Asian and Journey; a pinned mix stays pinned. The listener's own settings wait in S.back */
-  let opening = !S.pin; /* Journey stays for the whole first section */
-  if (opening) { if (!drifting() || !S.back) S.back = drifting() ? { on: ["asian"], drift: false, scenes: ["journey"], scene: "journey", auto: false, color: "auto" } : snap(); S.on = ["asian"]; S.drift = S.auto = true; S.color = "auto"; S.scene = "journey"; suit(); if (!S.scenes.includes("journey")) S.scenes.push("journey"); shown("journey"); save(); }
+  /* a scene for this influence that was not among the last five: one that suits everything playing if possible, else the one unseen for longest */
+  const sceneFor = id => {
+    const other = fits(id).filter(x => x !== S.scene), sounds = S.mix === "ambience" ? other.filter(x => PLACES[x]) : other, any = Object.keys(PLACES).filter(x => x !== S.scene); /* with the music off, a scene that has a sound */
+    const all = sounds.length ? sounds : any, unseen = all.filter(x => !S.shown.slice(-5).includes(x)), both = unseen.filter(x => S.on.every(i => fits(i).includes(x)));
+    return (both.length ? both : unseen.length ? unseen : all).sort((a, b) => S.shown.indexOf(a) - S.shown.indexOf(b))[0];
+  };
+  /* every visit opens in Drift: from Asian and Journey until something has been heard, after that from an influence not heard lately and a scene to suit it. A pinned mix stays pinned. The listener's own settings wait in S.back */
+  let opening = !S.pin; /* the opening scene stays for the whole first section */
+  if (opening) { if (!drifting() || !S.back) S.back = drifting() ? { on: ["asian"], drift: false, scenes: ["journey"], scene: "journey", auto: false, color: "auto" } : snap(); const first = !S.heard.length; S.on = [first ? "asian" : newFirst()]; S.drift = S.auto = true; S.color = "auto"; S.scene = first ? "journey" : sceneFor(S.on[0]); suit(); if (!S.scenes.includes(S.scene)) S.scenes.push(S.scene); shown(S.scene); save(); }
+  let tell = () => {}; /* keeps what the system shows up to date, see the media controls */
   const paint = () => {
+    tell();
     for (const b of $("infs").children) b.setAttribute("aria-pressed", S.on.includes(b.dataset.id));
     for (const b of $("scenes").children) { b.setAttribute("aria-pressed", S.scenes.includes(b.dataset.id)); b.classList.toggle("live", S.scenes.length > 1 && S.scene === b.dataset.id); }
     const n = S.scenes.length; 
@@ -98,12 +107,7 @@
   let held = 0; /* sections this scene has stayed */
   const setScene = id => { held = 0; shown(id); S.scene = vis.scene = id; paint(); save(); };
   const nextScene = () => { const all = sceneList.map(s => s.id), i = all.indexOf(S.scene); for (let k = 1; k <= all.length; k++) { const id = all[(i + k) % all.length]; if (S.scenes.includes(id)) return setScene(id); } };
-  /* a scene for this influence that was not among the last five: one that suits everything playing if possible, else the one unseen for longest */
-  const autoScene = id => {
-    const other = fits(id).filter(x => x !== S.scene), heard = S.mix === "ambience" ? other.filter(x => PLACES[x]) : other, any = Object.keys(PLACES).filter(x => x !== S.scene); /* with the music off, a scene that has a sound */
-    const all = heard.length ? heard : any, fresh = all.filter(x => !S.shown.slice(-5).includes(x)), both = fresh.filter(x => S.on.every(i => fits(i).includes(x)));
-    setScene((both.length ? both : fresh.length ? fresh : all).sort((a, b) => S.shown.indexOf(a) - S.shown.indexOf(b))[0]);
-  };
+  const autoScene = id => setScene(sceneFor(id));
   const driftScenes = () => { S.auto = true; suit(); if (fits(V.leader).includes(S.scene)) { paint(); save(); } else autoScene(V.leader); };
   $("scene-auto").onclick = () => { if (S.auto) return; keep(); driftScenes(); mark("scenes", "scene", "auto"); };
   const myScene = id => { setScene(id); mark("scenes", "scene", "auto"); };
@@ -119,7 +123,7 @@
     const b = S.back || snap(), known = (a, ok) => (Array.isArray(a) ? a : []).filter(ok); S.back = null; S.pin = ""; reel.freeze(false);
     const on = known(b.on, id => INFLUENCES.some(i => i.id === id)), scenes = known(b.scenes, id => vis.SCENES[id]);
     S.color = PALS[b.color] ? b.color : "auto"; S.auto = false; S.scenes = scenes.length ? scenes : [S.scene]; const scene = S.scenes.includes(b.scene) ? b.scene : S.scenes[0]; S.auto = !!b.auto;
-    const drift = !!b.drift && on.length > 1 && !(S.auto && S.color === "auto"); /* all three on Auto would be Drift again */
+    const drift = !!b.drift && on.length > 0 && !(S.auto && S.color === "auto"); /* all three on Auto would be Drift again */
     if (S.scene !== scene) setScene(scene);
     if (on.join() !== S.on.join()) setInfs(on, on.includes(V.leader) ? V.leader : on[0], drift); else { S.drift = drift; eng?.setDrift(drift); }
     theme(V.leader); paint(); save();
@@ -268,7 +272,6 @@
   $("reset").onclick = () => { for (const k in RESET) { $(k).value = RESET[k]; $(k).oninput(); } setMelody("00000000", true); };
 
   /* ---------- transport ---------- */
-  const status = () => { $("now").textContent = playing ? S.mix === "ambience" ? PLACES[S.scene] ? `Only the sound of ${vis.SCENES[S.scene].name}` : `${vis.SCENES[S.scene].name} has no sound yet` : [now.who, now.key, now.chord].filter(Boolean).join(" · ") || "Tuning up" : "Paused"; };
   const pump = () => { if (!eng || !playing) return; if (document.hidden) follow(heard()); const until = ctx.currentTime + (document.hidden ? 2.4 : .18); amb.tune(eng.state.tonic); amb.scene(S.scene); amb.see(document.hidden ? null : V.pass); eng.schedule(until); amb.schedule(until); };
   /* Phones interrupt the sound (a lock, a call, another app) and do not always give it back. The sound clock tells: when it stands still while we play, ask for the sound again, then show Play; the next tap builds the sound anew */
   let clock = 0, ticked = 0, asked = 0, broken = false;
@@ -283,30 +286,78 @@
   };
   function build() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-    if (ctx) { ctx.onstatechange = null; ctx.close().catch(() => {}); turnFrom = null; if (filled) $("reroll").style.setProperty("--fill", (filled = 0) + "px"); for (const b of $("infs").children) b.classList.remove("wait"); waits.clear(); sounding = S.on; broken = false; }
+    if (ctx) { ctx.onstatechange = null; ctx.close().catch(() => {}); turnFrom = bar = null; if (filled) $("reroll").style.setProperty("--fill", (filled = 0) + "px"); for (const b of $("infs").children) b.classList.remove("wait"); waits.clear(); sounding = S.on; broken = false; }
     ctx = new AC({ latencyHint: "playback" }); eng = createEngine(ctx, ctx.destination); amb = createAmbience(ctx, ctx.destination); eng.state.onBeat = amb.beat; spec = new Uint8Array(eng.analyser.frequencyBinCount);
-    eng.setInfluences(S.on, V.leader === "base" ? "" : V.leader); for (const k in SL) SL[k](S[k]); eng.setDrift(S.drift && !S.pin); eng.setPace(slowly()); setMelody(S.melody); eng.begin(); window.lofi = { eng, amb, ctx, vis };
+    eng.setInfluences(S.on, V.leader === "base" ? "" : V.leader); for (const k in SL) SL[k](S[k]); eng.setDrift(S.drift && !S.pin); eng.setPace(slowly()); setMelody(S.melody); eng.begin(); window.lofi = { eng, amb, ctx, vis, loop };
     ctx.onstatechange = () => { if (playing && ctx.state !== "running" && !document.hidden) wake(); }; return true;
   }
   function toggle() {
     if (playing && !broken && !document.hidden && stuck() > 400 && ctx.currentTime === clock) { build(); wake(); levels(); fresh(); return pump(); } /* a tap while it hangs asks for sound, not for a pause */
-    /* a music player to the phone: heard with the silent switch on, and with the volume keys of music (Safari 16.4 and up) */
-    if (!playing) try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
-    if (!playing && (!ctx || broken || !["running", "suspended"].includes(ctx.state)) && !build()) { $("now").textContent = "This browser can't play generated audio."; return; }
+    /* a music player to the phone: heard with the silent switch on, and with the volume keys of music (Safari 16.4 and up). With Media keys off it mixes with other players instead */
+    if (!playing) try { if (navigator.audioSession) navigator.audioSession.type = S.keys ? "playback" : "ambient"; } catch {}
+    if (!playing && (!ctx || broken || !["running", "suspended"].includes(ctx.state)) && !build()) { $("oops").hidden = false; return; }
+    $("oops").hidden = true;
     clearTimeout(off); playing = !playing; V.playing = playing;
-    $("play").dataset.on = playing; $("play").title = playing ? "Pause" : "Play"; $("play").setAttribute("aria-label", $("play").title); status();
+    $("play").dataset.on = playing; $("play").title = playing ? "Pause" : "Play"; $("play").setAttribute("aria-label", $("play").title);
     if (playing) {
       wake(); fresh();
-      reel.wait(); amb.scene(S.scene, true); /* the scene may have changed during the pause */ levels(); pump(); clearInterval(timer); timer = setInterval(() => { watch(); pump(); }, 40);
+      reel.wait(); amb.scene(S.scene, true); /* the scene may have changed during the pause */ levels(); pump(); clearInterval(timer); timer = setInterval(() => { watch(); pump(); progress(); }, 40);
     } else { reel.rest(); clearInterval(timer); levels(); off = setTimeout(() => ctx.suspend().catch(() => {}), 350); }
+    control();
   }
   $("play").onclick = toggle;
+
+  /* ---------- media keys, headphones, lock screen ---------- */
+  /* The system's play, pause and next do what the buttons do, whatever Mix says, from the first Play on, unless Media keys in the Sound panel is off. The silent loop is there because several browsers pass the controls only to pages with a media element, of at least 5 seconds */
+  const session = navigator.mediaSession, loop = new Audio(); let told = "", telling = 0, silence = "";
+  loop.loop = true;
+  const quiet = () => { /* ten seconds of nothing, as a WAV file */
+    const n = 160000, v = new DataView(new ArrayBuffer(44 + n)), text = (at, t) => [...t].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+    text(0, "RIFF"); v.setUint32(4, 36 + n, true); text(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); text(36, "data"); v.setUint32(40, n, true);
+    return URL.createObjectURL(new Blob([v], { type: "audio/wav" }));
+  };
+  const ACTIONS = { play: () => { if (!playing) toggle(); }, pause: () => { if (playing) toggle(); }, stop: () => { if (playing) toggle(); }, nexttrack: () => $("reroll").click() };
+  /* the system stopped or restarted the loop itself: a call, another player, headphones pulled out. Our own changes find playing already right */
+  loop.onpause = () => { if (S.keys && playing && loop.paused) toggle(); };
+  loop.onplay = () => { if (S.keys && !playing && !loop.paused) toggle(); };
+  const present = () => {
+    const key = S.on.join() + S.scene; if (!S.keys || key === told) return; told = key;
+    const c = document.createElement("canvas"), g = c.getContext("2d"), v = $("view"), n = Math.min(v.width, v.height); c.width = c.height = 512; g.imageSmoothingEnabled = false; g.drawImage(v, (v.width - n) / 2, (v.height - n) / 2, n, n, 0, 0, 512, 512);
+    try { session.metadata = new MediaMetadata({ title: S.on.map(id => INFLUENCES.find(i => i.id === id).name).join(" + ") || vis.SCENES[S.scene].name, artist: "Lo-fi Drift", album: vis.SCENES[S.scene].name, artwork: [{ src: c.toDataURL(), sizes: "512x512", type: "image/png" }] }); } catch {}
+  };
+  tell = () => { if (!S.keys || !loop.src) return; clearTimeout(telling); telling = setTimeout(present, 1000); }; /* by then the new scene is on screen */
+  /* the system's progress bar runs until Drift changes the influences, or without Drift until the next tune: Safari and Firefox refuse a bar without an end. Set again only when that moment shifts, as the system counts on by itself */
+  let bar = null;
+  const progress = anew => {
+    if (!session?.setPositionState || !S.keys || !loop.src || !eng) return;
+    const at = heard(), s = eng.span(), next = s && (s.from <= at || !bar) ? s : bar; if (!next) return; /* a change on its way is not heard yet */
+    if (!anew && bar && Math.abs(next.to - bar.to) < .5 && Math.abs(next.from - bar.from) < .5) return; bar = next;
+    const duration = Math.max(1, next.to - next.from); try { session.setPositionState({ duration, position: Math.min(Math.max(0, at - next.from), duration), playbackRate: 1 }); } catch {}
+  };
+  function control() { /* after every play and pause */
+    if (!session || !S.keys) return;
+    if (!playing) { loop.pause(); progress(true); session.playbackState = "paused"; return; }
+    if (!loop.src) loop.src = silence ||= quiet();
+    if (loop.paused) loop.play().catch(() => {});
+    for (const k in ACTIONS) try { session.setActionHandler(k, ACTIONS[k]); } catch {} /* iOS may forget those set before the sound */
+    session.playbackState = "playing"; present(); progress(true);
+  }
+  const keys = $("keys"), label = () => { keys.setAttribute("aria-checked", S.keys); keys.textContent = S.keys ? "On" : "Off"; keys.title = S.keys ? "Play, pause and next on your keyboard, headphones and lock screen work here" : "Lo-fi Drift leaves those keys to other players"; };
+  $("keys-line").hidden = !session; label();
+  keys.onclick = () => {
+    S.keys = !S.keys; label(); save();
+    if (!S.keys && loop.src) { /* let go of everything */
+      for (const k in ACTIONS) try { session.setActionHandler(k, null); } catch {}
+      loop.pause(); loop.removeAttribute("src"); loop.load(); told = ""; session.metadata = null; session.playbackState = "none"; try { session.setPositionState(); } catch {}
+    }
+    if (playing) { try { if (navigator.audioSession) navigator.audioSession.type = S.keys ? "playback" : "ambient"; } catch {} control(); }
+  };
   /* what is heard: both, music only, the sound of the scene only. The volumes keep their values; the music plays on unheard, so the picture keeps moving */
   const MIX = { both: "Music and scene", music: "Music only", ambience: "Scene only" }, mixes = Object.keys(MIX);
   function setMix(m) {
     S.mix = MIX[m] ? m : "both"; $("mix").dataset.mix = S.mix; const next = mixes[(mixes.indexOf(S.mix) + 1) % 3];
     $("mix").title = `${MIX[S.mix]}. Tap for ${MIX[next].toLowerCase()}`; $("mix").setAttribute("aria-label", "Sound: " + MIX[S.mix].toLowerCase());
-    levels(); if (S.mix === "ambience" && playing && S.auto && !S.pin && !PLACES[S.scene]) autoScene(V.leader); if (playing) status(); save();
+    levels(); if (S.mix === "ambience" && playing && S.auto && !S.pin && !PLACES[S.scene]) autoScene(V.leader); if (playing) save();
   }
   $("mix").onclick = () => setMix(mixes[(mixes.indexOf(S.mix) + 1) % 3]); setMix(S.mix);
   $("reroll").onclick = () => { if (S.mix === "ambience") setMix("both"); /* a new tune is there to be heard */ if (!playing) { opening = false; toggle(); } if (!eng) return; if (!eng.state.fresh && turnFrom === null) turnFrom = heard(); eng.reroll(); };
@@ -384,10 +435,10 @@
   function follow(at) {
     const q = eng.queue, later = []; let began = false;
     for (const e of q) {
-      if (e.t > at) { later.push(e); continue; } if ((document.hidden || at - e.t > .5) && !["cast", "chord", "who", "beat", "section", "mood"].includes(e.kind)) continue;
-      if (e.kind === "chord") { now.chord = e.vel; now.key = NOTE[eng.state.tonic] + " " + MODES[eng.state.sec.mode].label; if (V.leader !== e.inf) theme(e.inf); if (S.auto && !S.pin && !opening && (due && (held >= spell(slowly() ? 4 : 1, S.bpm) || eng.state.sec.fresh) || !(slowly() ? suits(...S.on) : suits(e.inf)))) autoScene(e.inf); due = false; status(); }
-      else if (e.kind === "step") lightPad(e.midi); else if (e.kind === "cast") { sounding = e.vel; if (S.drift && e.vel.join() !== S.on.join()) { S.on = e.vel; suit(); paint(); save(); } } /* the engine moved on to another pair */
-      else if (e.kind === "who") { now.who = e.vel; status(); } else if (e.kind === "section") { opening = false; due = began = true; held++; if (S.scenes.length > 1 && !S.pin && !S.auto) nextScene(); } else { if (e.kind === "beat" && playing && !document.hidden) reel.beat(); vis.event(e); }
+      if (e.t > at) { later.push(e); continue; } if ((document.hidden || at - e.t > .5) && !["cast", "chord", "beat", "section", "mood"].includes(e.kind)) continue;
+      if (e.kind === "chord") { if (V.leader !== e.inf) theme(e.inf); if (S.auto && !S.pin && !opening && (due && (held >= spell(slowly() ? 4 : 1, S.bpm) || eng.state.sec.fresh) || !(slowly() ? suits(...S.on) : suits(e.inf)))) autoScene(e.inf); due = false; }
+      else if (e.kind === "step") lightPad(e.midi); else if (e.kind === "cast") { sounding = e.vel; if (S.mix !== "ambience") { S.heard = hear(e.vel); save(); } if (S.drift && e.vel.join() !== S.on.join()) { S.on = e.vel; suit(); paint(); save(); } } /* the engine moved on to another pair */
+      else if (e.kind === "section") { opening = false; due = began = true; held++; if (S.scenes.length > 1 && !S.pin && !S.auto) nextScene(); } else { if (e.kind === "beat" && playing && !document.hidden) reel.beat(); vis.event(e); }
     }
     q.length = 0; q.push(...later); return began;
   }

@@ -1,3 +1,4 @@
+/* Copyright 2026-2027 Koromaru BV. All rights reserved. Terms of use: LICENSE.txt */
 "use strict";
 /* Generative lo-fi engine. Everything is synthesised with Web Audio: no samples.
    createEngine(ctx, dest) works on a live AudioContext or an OfflineAudioContext. */
@@ -145,13 +146,17 @@ const PAIRS = [["asian", "celtic"], ["asian", "native"], ["asian", "indian"], ["
   ["native", "blues"], ["native", "celtic"], ["chip", "synthwave"], ["chip", "anime"], ["chip", "classical"], ["anime", "synthwave"], ["anime", "asian"], ["mideast", "balkan"], ["mideast", "indian"], ["mideast", "jazz"],
   ["classical", "celtic"], ["classical", "jazz"], ["classical", "balkan"], ["cuban", "jazz"], ["cuban", "reggae"], ["cuban", "balkan"], ["indian", "celtic"], ["blues", "jazz"], ["blues", "reggae"], ["blues", "celtic"]];
 const heard = []; /* the order influences were last heard in, most recent last */
-const hear = ids => { for (const id of ids) { const i = heard.indexOf(id); if (i >= 0) heard.splice(i, 1); heard.push(id); } };
+const hear = ids => { for (const id of ids) { const i = heard.indexOf(id); if (i >= 0) heard.splice(i, 1); heard.push(id); } return heard.slice(); }; /* app.js keeps the answer between visits */
+const RARE = ["indian", "mideast", "balkan"]; /* Drift picks these half as often */
+const draw = ids => pick(ids.flatMap(id => RARE.includes(id) ? [id] : [id, id]));
 /* one that has not been heard for a while: any of the fresh ones, else the one heard longest ago */
-const fresh = ids => { const f = ids.filter(id => !heard.slice(-6).includes(id)); return f.length ? pick(f) : ids.slice().sort((a, b) => heard.indexOf(a) - heard.indexOf(b))[0]; };
-const partner = (id, not) => fresh(PAIRS.filter(p => p.includes(id)).map(p => p[p[0] === id ? 1 : 0]).filter(x => x !== not));
+const fresh = ids => { const f = ids.filter(id => !heard.slice(-6).includes(id)); return f.length ? draw(f) : ids.slice().sort((a, b) => heard.indexOf(a) - heard.indexOf(b))[0]; };
+const partner = (id, ...not) => fresh(PAIRS.filter(p => p.includes(id)).map(p => p[p[0] === id ? 1 : 0]).filter(x => !not.includes(x))); /* none left: undefined */
 /* Drift keeps time in minutes: n sections at 60 bpm (32 seconds each), as whole sections at this tempo */
 const spell = (n, bpm) => Math.max(1, Math.round(n * bpm / 60));
-const newPair = () => { const a = fresh(INFLUENCES.map(i => i.id)); return [a, partner(a)]; };
+const newFirst = (...not) => fresh(INFLUENCES.map(i => i.id).filter(x => !not.includes(x)));
+const newPair = (...not) => { const a = newFirst(...not); return [a, partner(a, ...not)]; };
+const about = () => .75 + R() * .5; /* no two pairs in Drift last equally long */
 
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 
@@ -435,7 +440,7 @@ function createEngine(ctx, dest) {
   };
 
   /* ---------- composition ---------- */
-  const st = { on: [], bpm: 76, tonic: Math.floor(R() * 12), sec: null, bar: 0, step: 0, next: 0, count: 0, turn: 0, force: null, voicing: null, beat: 0, energy: .5, space: .5, drift: false, stay: 0 /* sections this pair has played */, onBeat: null /* called as each beat is scheduled: (time, number, seconds per beat) */, pads: null /* the listener's own rhythm: eight half-beats, true where the leader plays; null = Auto */, tapped: -99, slow: false, led: 0 /* sections in a row for this leader */, soon: null /* what Drift plays next, known one bar ahead */, fresh: false /* New tune was pressed: make the next section as different as possible */ };
+  const st = { on: [], bpm: 76, tonic: Math.floor(R() * 12), sec: null, bar: 0, step: 0, next: 0, count: 0, turn: 0, force: null, voicing: null, beat: 0, energy: .5, space: .5, drift: false, stay: 0 /* sections this pair has played */, vary: about() /* how long it lasts, against the usual */, left: [] /* the last two that Drift took out, latest first */, since: 0 /* when it began */, solo: false /* the one that stayed plays alone for a moment */, onBeat: null /* called as each beat is scheduled: (time, number, seconds per beat) */, pads: null /* the listener's own rhythm: eight half-beats, true where the leader plays; null = Auto */, tapped: -99, slow: false, led: 0 /* sections in a row for this leader */, soon: null /* what Drift plays next, known one bar ahead */, fresh: false /* New tune was pressed: make the next section as different as possible */ };
   const past = []; /* the last four tunes, latest first */
   const keysPast = []; /* and their keys */
   const lastVar = {}; /* the backing and beat each influence last had */
@@ -489,20 +494,22 @@ function createEngine(ctx, dest) {
   const varsOf = (T, inf) => { if (!T.vars[inf.id]) { const l = lastVar[inf.id] || [-1, -1], o = x => pick([0, 1, 2].filter(y => y !== x)); lastVar[inf.id] = [o(l[0]), o(l[1])]; T.vars[inf.id] = [chance(.3) ? -1 : lastVar[inf.id][0], lastVar[inf.id][1]]; } return T.vars[inf.id]; };
   const beatOf = (T, inf) => { const n = varsOf(T, inf)[1]; return n && BEATS[inf.id] ? { ...inf, ...BEATS[inf.id][n - 1] } : inf; };
 
-  /* what Drift plays after this section, or null for the same again: a second influence joins the opening one, later one of the pair is swapped after some two minutes, or four when Drift is slow */
-  const lasts = () => spell(4, st.bpm) * (st.slow ? 2 : 1); /* sections a pair plays */
+  /* what Drift plays after this section, or null for the same again: a second influence joins the opening one, later one of the pair is swapped after some two minutes, or four when Drift is slow, give or take a quarter. After one swap in four the one that stays first plays alone for half a minute. The two that left last do not come back yet; without another partner a new pair starts */
+  const lasts = () => Math.max(1, Math.round(spell(4, st.bpm) * (st.slow ? 2 : 1) * st.vary)); /* sections a pair plays */
+  const joined = (id, ...not) => { const p = partner(id, ...not); return p ? [id, p] : newPair(id, ...not); };
+  const due = () => st.on.length === 1 ? spell(st.solo ? 1 : 2, st.bpm) : lasts(); /* sections until Drift changes the influences */
   function comingUp() {
     if (!st.drift || st.force !== null || st.fresh) return null;
-    if (st.on.length === 1) return st.stay >= spell(2, st.bpm) ? [st.on[0], partner(st.on[0])] : null;
-    if (st.on.length < 2 || st.stay < lasts()) return null;
-    const [gone, stays] = st.on; hear(st.on); return [stays, partner(stays, gone)];
+    if (st.on.length === 1) return st.stay >= due() ? joined(st.on[0], ...st.left) : null;
+    if (st.on.length < 2 || st.stay < due()) return null;
+    const [gone, stays] = st.on; hear(st.on); return chance(.25) ? [stays] : joined(stays, gone, st.left[0]);
   }
 
   function newSection() {
     let swap = false;
     const next = st.soon || comingUp(); st.soon = null;
-    if (next) { swap = st.on.length > 1; st.on = next; st.turn = swap ? 0 : 1; st.stay = 0; } /* after a swap the one that stays leads first; in the opening the one that joins does */
-    st.stay++;
+    if (next) { const gone = st.on.filter(x => !next.includes(x)); swap = gone.length > 0; st.left = [...gone, ...st.left].slice(0, 2); st.solo = next.length === 1; st.vary = about(); st.on = next; st.turn = swap ? 0 : 1; st.stay = 0; } /* after a swap the one that stays leads first; in the opening the one that joins does */
+    if (!st.stay++) st.since = st.next;
     const act = st.on.map(id => byId[id]);
     let L = BASE;
     if (act.length) L = (st.force && act.find(a => a.id === st.force)) || act[st.turn++ % act.length];
@@ -512,7 +519,7 @@ function createEngine(ctx, dest) {
     const guests = act.filter(a => a !== L).sort(() => R() - .5).slice(0, 2);
     const fresh = st.fresh; st.fresh = false;
     if (st.tune) st.tune.k++;
-    const long = lasts(), turn = !st.tune || fresh || swap || st.tune.k >= (!st.drift ? 6 : long > 10 ? long / 2 : 99); /* at a quick tempo a pair plays so many sections that it gets a second tune halfway */ if (turn) st.tune = newTune(L);
+    const long = lasts(), turn = !st.tune || fresh || swap || st.tune.k >= (!st.drift ? 6 : long > 10 ? long / 2 : 99); /* at a quick tempo a pair plays so many sections that it gets a second tune halfway */ if (turn) { st.tune = newTune(L); st.tune.at = st.next; }
     const T = st.tune, arr = arrangements(L).includes(T.arr) ? T.arr : "full";
     const mode = turn ? T.mode : pick(L.modes); if (st.count && !fresh && chance(L.upbeat ? .5 : .35)) st.tonic = mod(st.tonic + pick(L.upbeat ? [1, 2] : [5, 7, -2, 3]), 12);
     const degs = turn ? T.degs : pick(MODES[mode].progs), prog = degs.map(d => chordOf(mode, d));
@@ -591,7 +598,6 @@ function createEngine(ctx, dest) {
         add(s, (t, d) => { if (byHand()) return; lead(who.inst, t, m, vel, n.len * d, leadBus); emit(t, "lead", who.inf.id, m, vel); });
       }
     }
-    if (side === 0) add(0, t => { const w = byHand() ? S.cast[0] : who; emit(t, "who", w.inf.id, 0, w.label); });
 
     if (intro > 0 && arr !== "airy") [S.L, ...S.guests].filter(i => i.ost && varsOf(st.tune, i)[0] >= 0).slice(0, 2).forEach((inf, k) => ostinato(inf, varsOf(st.tune, inf)[0], ch, v, half ? b >> 1 : b, wide, (k ? .7 : 1) * (byHand() ? .7 : 1) /* steps back for the listener's own melody */, thin, half ? b % 2 === 0 : true, add));
     return ev;
@@ -695,12 +701,17 @@ function createEngine(ctx, dest) {
   return {
     analyser, queue, state: st, schedule, buses: { drums, keysBus, bassBus, leadBus, ostBus, percBus, vinylBus },
     begin(t = ctx.currentTime + .08) { st.next = t; },
-    setInfluences(ids, added) { st.on = ids.slice(); st.force = added || ""; st.stay = 0; st.soon = null; },
+    setInfluences(ids, added) { st.on = ids.slice(); st.force = added || ""; st.stay = 0; st.soon = null; st.solo = false; st.left = []; st.vary = about(); },
     setMelody(bits, tapped) { st.pads = bits.some(x => x) ? bits : null; if (tapped) st.tapped = st.next; },
     setPace(slow) { st.slow = slow; }, /* changes come half as often */
     setDrift(x) { st.drift = x; if (!x) st.soon = null; }, /* swap one influence of the pair now and then, see comingUp */
     changeAt: () => st.next + (st.step ? 16 - st.step : 0) * 15 / st.bpm, /* when the next bar, and so a new tune, begins */
-    reroll() { if (st.fresh) return; /* a change is already on its way */ st.soon = null; turnOver(); newKey(); st.voicing = null; st.force = ""; if (st.drift) { hear(st.on); st.on = newPair(); st.turn = st.stay = 0; } },
+    /* when the influences playing now began and when Drift will change them; without Drift the same for the tune. Null while a change waits for the bar */
+    span() {
+      if (!st.sec || !st.stay || st.fresh || st.force !== null) return null;
+      const bar = 240 / st.bpm; const drift = st.drift && st.on.length, left = drift ? due() - st.stay : 5 - st.tune.k; return { from: drift ? st.since : st.tune.at, to: st.next + (8 - st.bar) * bar - st.step * bar / 16 + Math.max(0, left) * 8 * bar };
+    },
+    reroll() { if (st.fresh) return; /* a change is already on its way */ st.soon = null; turnOver(); newKey(); st.voicing = null; st.force = ""; if (st.drift) { hear(st.on); st.left = st.on.slice(-2); st.on = newPair(...st.on); st.turn = st.stay = 0; st.vary = about(); } },
     setBpm(b) { st.bpm = b; glide(echo.delayTime, 60 / b * .75); },
     setWarmth(w) { glide(tone.frequency, 15000 * (1000 / 15000) ** w); glide(shelf.gain, w * 5); glide(drive.gain, .3 + w * .4); glide(post.gain, 1.1 - w * .35); },
     setEnergy(x) { st.energy = x; }, /* heard from the next bar */

@@ -1,3 +1,4 @@
+/* Copyright 2026-2027 Koromaru BV. All rights reserved. Terms of use: LICENSE.txt */
 "use strict";
 /* Quiet background sound for the scenes. Everything is synthesised, like the music, and nothing loops audibly: beds of noise
    breathe on slow, unrelated waves and single sounds come at random moments. createAmbience(ctx, dest) works on a live or an

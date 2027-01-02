@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Copyright 2026-2027 Koromaru BV. All rights reserved. Terms of use: LICENSE.txt -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -42,7 +43,8 @@ h1{font-size:39px;line-height:.92;font-weight:600;margin:0}
 h2{font-size:24px;font-weight:500;line-height:1.05;margin:0}
 p{margin:4px 0 0}
 #title{position:absolute;left:var(--gut);top:calc(var(--gut) - 6px);max-width:calc(100% - var(--gut)*2 - var(--bw)*3 - 24px);pointer-events:none;text-shadow:2px 0 var(--ground),-2px 0 var(--ground),0 2px var(--ground),0 -2px var(--ground),3px 3px var(--ground)}
-#now{min-height:1.45em}
+/* always in the picture, also in presentation mode: whoever films the app shows where it lives */
+#site{margin:2px 0 0;font:500 21px/1 var(--px)}
 
 button,a.ctl{--b:var(--soft);font-size:20px;color:var(--ink);background:var(--b);border:0;border-radius:0;min-height:44px;padding:8px;margin:4px;cursor:pointer;
   box-shadow:0 -4px var(--b),0 4px var(--b),-4px 0 var(--b),4px 0 var(--b)}
@@ -55,7 +57,6 @@ button:active,a.ctl:active{transform:translateY(2px)}
 #player .ctl[aria-expanded=true]{--b:var(--ink);color:var(--ground)}
 /* --gut is the gap to every window edge, measured to the visible edge of a control */
 /* one joined group: tour, support menu, full screen */
-#now{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #corner{--second:color-mix(in srgb,var(--soft) 55%,var(--ground));--first:var(--second);--heart:var(--second);--last:var(--soft);position:absolute;right:calc(var(--gut) + 4px);top:calc(var(--gut) + 4px);display:flex;box-shadow:-4px 0 var(--first),4px 0 var(--last)}
 #corner .ctl{width:var(--bw);margin:0;box-shadow:0 -4px var(--b),0 4px var(--b)}
 #info{--b:var(--first)}#support{--b:var(--heart)}
@@ -141,6 +142,8 @@ button:active,a.ctl:active{transform:translateY(2px)}
 #reset,#melody-auto,#color-auto,#scene-auto,#inf-auto{margin:0 0 0 auto;padding:2px 12px;min-height:36px;font-size:19px}
 #sound-panel header,#color-panel header,#scene-panel header,#inf-panel header{align-items:center}
 #melody{display:grid;grid-template:44px auto/1fr auto;align-items:center;margin:0 4px}#melody>:first-child{font:500 21px/1.03 var(--px)}#melody-auto[hidden],#melody-v[hidden]{display:none}
+#keys-line{display:flex;align-items:center;justify-content:space-between;margin:12px 4px 0}#keys-line span{font:500 21px/1.03 var(--px)}#keys-line[hidden]{display:none}
+#keys{margin:0 -4px 0 0;padding:2px 12px;min-width:64px;min-height:36px;font-size:19px}#keys[aria-checked=true]{--b:var(--accent);color:var(--ground)}
 #pads{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:6px -4px 0}
 #pads button{min-width:0;min-height:36px;padding:0;touch-action:manipulation}
 #pads .now{--b:color-mix(in srgb,var(--soft) 60%,var(--ink))}#pads .now[aria-pressed=true]{--b:var(--ink)}
@@ -168,7 +171,7 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
 .opt svg{width:20px;height:20px;flex:none;fill:var(--accent)}
 .opt b{display:block;font:500 21px/1 var(--px)}
 .opt small{display:block;font:13px/1.25 Figtree,system-ui,sans-serif;overflow-wrap:anywhere}.opt.url small{user-select:text;-webkit-user-select:text}
-#privacy{margin:12px 8px 4px;font-size:13px;line-height:1.35;opacity:.8}
+#privacy{margin:12px 8px 4px;font-size:13px;line-height:1.35;opacity:.8}#privacy a{color:inherit}
 .opt[aria-disabled=true]{--b:color-mix(in srgb,var(--soft) 55%,var(--ground));cursor:default;filter:none}
 .opt[aria-disabled=true] svg{fill:currentColor}
 
@@ -198,8 +201,8 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
 #card div{display:flex;align-items:center;gap:6px}#card div i{width:8px;height:8px;background:var(--soft)}#card div i.on{background:var(--accent)}
 #card button{padding:2px 14px;min-height:36px}#card #tour-next{--b:var(--accent);color:var(--ground)}#card i:last-of-type{margin-right:auto}#card #tour-end{margin-right:12px}
 #card>i{position:absolute;left:var(--at);bottom:-12px;width:12px;height:8px;margin-left:-6px;background:var(--accent)}
-/* presentation: the picture and the name alone. Hidden, not removed, so that the scenes keep their measures */
-#player.bare :is(#now,#corner,#settings,#look,#modes,#motes,#transport){visibility:hidden}
+/* presentation: the picture, the name and the address alone. Hidden, not removed, so that the scenes keep their measures */
+#player.bare :is(#corner,#settings,#look,#modes,#motes,#transport){visibility:hidden}
 #player.bare{cursor:none}
 /* six buttons and a half next to each other */
 @media(max-width:390px){#player{--bw:50px}}
@@ -219,7 +222,7 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
 <div id="player">
   <div id="stage">
     <canvas id="view" role="img" aria-label="Pixel art scene reacting to the music"></canvas>
-    <div id="title"><h1>Lo-fi Drift</h1><p id="now">Press play and it composes as it goes</p></div>
+    <div id="title"><h1>Lo-fi Drift</h1><p id="site">koromaru.be/lofi</p><p id="oops" role="alert" hidden>This browser can't play generated audio.</p></div>
     <div id="corner">
       <button type="button" class="ctl" id="info" aria-label="Quick tour" title="Quick tour" aria-expanded="false" aria-controls="card"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M4 0h2v2h-2zM3 3h3v5h1v2h-4v-2h1v-3h-1z"/></svg></button>
       <button type="button" class="ctl" id="support" aria-label="Support and share" title="Support and share" aria-expanded="false" aria-controls="support-panel"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 1h3v1h2v-1h3v1h1v3h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-1h-1v-3h1z"/></svg></button>
@@ -250,7 +253,7 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
     <button type="button" id="share" class="opt"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M4 0h2v1h1v1h1v1h-2v4h-2v-4h-2v-1h1v-1h1zM0 5h2v3h6v-3h2v5h-10z"/></svg><span><b>Share</b><small aria-live="polite"></small></span></button>
     <button type="button" id="bookmark" class="opt"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M2 0h6v10h-1v-1h-1v-1h-2v1h-1v1h-1z"/></svg><span><b>Bookmark</b><small aria-live="polite"></small></span></button>
     <a id="android" class="opt" target="_blank" rel="noopener"><svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M1 1h1v1h1v1h4v-1h1v-1h1v2h-1v1h1v1h1v4h-10v-4h1v-1h1v-1h-1zM2 6v1h2v-1zM6 6v1h2v-1z"/></svg><span><b>Android app</b><small></small></span></a>
-    <p id="privacy">Your settings stay on this device.<br>No cookies, no tracking.</p>
+    <p id="privacy">Your settings stay on this device.<br>No cookies, no tracking.<br><a href="LICENSE.txt" target="_blank" rel="noopener">Use in videos and streams</a></p>
   </section>
   <section class="panel" id="scene-panel" aria-label="Scenes" hidden>
     <header><h2>Scenes</h2><p id="scene-hint"></p><button type="button" id="scene-auto" title="Let the music pick the scenes">Auto</button></header>
@@ -274,6 +277,7 @@ input::-moz-range-thumb{width:20px;height:32px;background:var(--ink);border:0;bo
     <div class="line" title="How loud the music is"><label for="volume">Music</label><input type="range" id="volume" min="0" max="100" value="75"><output id="volume-v" for="volume"></output></div>
     <div class="line" title="How loud the sound of the scene is"><label for="ambience">Scene</label><input type="range" id="ambience" min="0" max="100" value="40"><output id="ambience-v" for="ambience"></output></div>
     <div id="melody" role="group" aria-label="Melody: tap when the lead should play"><span>Melody</span><span id="melody-v">Auto</span><button type="button" id="melody-auto" title="Let the app write the melody" hidden>Auto</button><div id="pads"></div></div>
+    <div id="keys-line"><span id="keys-name">Media keys</span><button type="button" id="keys" role="switch" aria-labelledby="keys-name"></button></div>
   </section>
 </div>
 <script src="music.js"></script>
